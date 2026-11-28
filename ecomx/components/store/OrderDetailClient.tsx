@@ -6,6 +6,9 @@ import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import * as Icons from "@/components/Icons";
 import { tw } from "@/lib/theme";
+import MobileStackHeader from "@/components/store/mobile/MobileStackHeader";
+import { MOBILE_SAFE_TOP } from "@/lib/store/mobile-chrome";
+import { backOrHome } from "@/lib/store/store-navigation";
 import { ROUTES } from "@/lib/routes";
 import { useMyOrder, useMyOrderMutations, MY_ORDER_KEY } from "@/hooks/useOrders";
 import { useOrderTracking } from "@/hooks/useOrderTracking";
@@ -73,21 +76,30 @@ export default function OrderDetailClient({ id }: { id: string }) {
     setCancelOpen(false);
   };
 
+  const handleBack = () => backOrHome(router);
+  const goHome = () => router.push(ROUTES.home);
+
   if (isLoading) {
     return (
-      <div className={`${tw.pageTopOffset} flex min-h-[50vh] items-center justify-center`}>
-        <p className="text-sm text-muted">Loading order...</p>
+      <div className={`${MOBILE_SAFE_TOP} flex min-h-[50vh] flex-col md:pt-[var(--page-top)]`}>
+        <MobileStackHeader onBack={handleBack} onHome={goHome} title="Order" />
+        <div className="flex flex-1 items-center justify-center">
+          <p className="text-sm text-muted">Loading order...</p>
+        </div>
       </div>
     );
   }
 
   if (isError || !order) {
     return (
-      <div className={`${tw.pageTopOffset} mx-auto max-w-[900px] px-4 py-12 text-center`}>
+      <div className={`${MOBILE_SAFE_TOP} md:pt-[var(--page-top)]`}>
+        <MobileStackHeader onBack={handleBack} onHome={goHome} title="Order" />
+        <div className="mx-auto max-w-[900px] px-4 py-12 text-center">
         <p className="mb-4 text-sm text-muted">Order not found.</p>
         <button type="button" onClick={() => router.push(ROUTES.orders)} className={tw.btnPrimary}>
           Back to Orders
         </button>
+        </div>
       </div>
     );
   }
@@ -95,12 +107,13 @@ export default function OrderDetailClient({ id }: { id: string }) {
   const address = orderAddress(order);
 
   return (
-    <div className={`${tw.pageTopOffset} min-h-screen ${tw.sectionBg} pb-24`}>
+    <div className={`min-h-screen ${tw.sectionBg} pb-24 ${MOBILE_SAFE_TOP} md:pt-[var(--page-top)]`}>
+      <MobileStackHeader onBack={handleBack} onHome={goHome} title={order.orderNumber} />
       <div className="mx-auto max-w-[900px] px-4 pt-2 sm:px-6">
         <button
           type="button"
           onClick={() => router.push(ROUTES.orders)}
-          className={`${tw.storeBackLink} mb-6`}
+          className={`${tw.storeBackLink} mb-6 hidden md:inline-flex`}
         >
           <Icons.ChevronLeft /> My Orders
         </button>

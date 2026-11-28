@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowUpLeft, ChevronLeft, Clock, Search, X } from "lucide-react";
+import { ArrowUpLeft, ChevronLeft, Clock, Home, Search, X } from "lucide-react";
 import StoreImage from "@/components/StoreImage";
 import { useDebounce } from "@/hooks/useDebounce";
 import { useProducts } from "@/hooks/useProducts";
@@ -180,6 +180,17 @@ export default function MobileSearchScreen({
           aria-label="Back"
         >
           <ChevronLeft className="h-6 w-6" strokeWidth={2.2} />
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            onClose();
+            router.push(ROUTES.home);
+          }}
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-0 bg-transparent"
+          aria-label="Go to home"
+        >
+          <Home className="h-5 w-5" strokeWidth={2} />
         </button>
         <div className="flex h-12 min-w-0 flex-1 items-center gap-2 rounded-lg border border-gray-200 bg-white ps-3 pe-1.5">
           <Search className="h-5 w-5 shrink-0 text-gray-400" strokeWidth={2} aria-hidden />

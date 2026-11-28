@@ -1,7 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import { createPortal } from "react-dom";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { COOKIE_PREFERENCES_OPEN_EVENT } from "@/lib/store/cookie-consent";
 import CookieConsentBar from "@/components/store/CookieConsentBar";
 import CookiePreferencesModal from "@/components/store/CookiePreferencesModal";
@@ -18,7 +17,24 @@ const DEFAULT_PREFS: CookieConsentPreferences = {
   advertising: false,
 };
 
+function subscribeClientMounted() {
+  return () => {};
+}
+
+function getClientMountedSnapshot() {
+  return true;
+}
+
+function getServerMountedSnapshot() {
+  return false;
+}
+
 export default function CookieConsentHost() {
+  const mounted = useSyncExternalStore(
+    subscribeClientMounted,
+    getClientMountedSnapshot,
+    getServerMountedSnapshot
+  );
   const showBar = useShowCookieBanner();
   const { record } = useCookieConsentState();
   const { acceptAll, rejectAll, saveCustom } = useCookieConsentActions();
@@ -41,10 +57,9 @@ export default function CookieConsentHost() {
     return () => window.removeEventListener(COOKIE_PREFERENCES_OPEN_EVENT, onOpen);
   }, []);
 
-  if (!showBar && !prefsOpen) return null;
-  if (typeof document === "undefined") return null;
+  if (!mounted || (!showBar && !prefsOpen)) return null;
 
-  const layer = (
+  return (
     <>
       {showBar ? (
         <CookieConsentBar
@@ -76,6 +91,4 @@ export default function CookieConsentHost() {
       />
     </>
   );
-
-  return createPortal(layer, document.body);
 }

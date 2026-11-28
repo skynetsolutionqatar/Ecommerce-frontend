@@ -3,6 +3,7 @@
 import type { Product, WishlistItem } from "@/lib/types";
 import type { useProductGallery } from "@/hooks/useProductGallery";
 import { productImageSurfaceClass } from "@/lib/store/product-image-utils";
+import MobileBackHomeButtons from "@/components/store/mobile/MobileBackHomeButtons";
 import StoreImage from "../../StoreImage";
 import * as Icons from "../../Icons";
 
@@ -12,6 +13,8 @@ interface ProductGalleryProps {
   isWishlisted: boolean;
   onWishlistToggle: (item: WishlistItem) => void;
   gallery: ReturnType<typeof useProductGallery>;
+  onBack?: () => void;
+  onHome?: () => void;
 }
 
 export default function ProductGallery({
@@ -20,7 +23,10 @@ export default function ProductGallery({
   isWishlisted,
   onWishlistToggle,
   gallery,
+  onBack,
+  onHome,
 }: ProductGalleryProps) {
+  const showMobileNav = Boolean(onBack && onHome);
   const {
     activeIndex,
     thumbOffset,
@@ -110,8 +116,18 @@ export default function ProductGallery({
       {/* Main image + controls */}
       <div className="flex flex-1 flex-col gap-2">
         <div className={`relative flex flex-1 overflow-hidden rounded-xl border border-gray-200 min-h-[280px] md:min-h-[420px] ${productImageSurfaceClass}`}>
+          {showMobileNav ? (
+            <div className="absolute left-3 top-[max(12px,env(safe-area-inset-top))] z-20 md:hidden">
+              <MobileBackHomeButtons onBack={onBack!} onHome={onHome!} variant="photo" />
+            </div>
+          ) : null}
+
           {/* Badges — same row */}
-          <div className="absolute left-3 top-3 z-10 flex flex-row flex-wrap items-center gap-1.5">
+          <div
+            className={`absolute z-10 flex flex-row flex-wrap items-center gap-1.5 ${
+              showMobileNav ? "left-3 top-[calc(max(12px,env(safe-area-inset-top))+52px)] md:left-3 md:top-3" : "left-3 top-3"
+            }`}
+          >
             {discount ? (
               <span
                 className="rounded px-2 py-0.5 text-[12px] md:text-[11px] font-bold text-white"

@@ -2,27 +2,28 @@
 
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
-import { isStandaloneDisplay } from "@/lib/store/display-mode";
 import { isPhoneViewport } from "@/lib/store/mobile-chrome";
 
+const HTML_CLASS = "store-mobile-browser-chrome";
+
 /**
- * On phone browsers (not installed PWA), nudge document scroll so Chrome/Safari collapse
- * the URL bar — same immersion pattern as large retail mobile sites.
+ * Collapses the mobile browser URL bar on scroll (no PWA). Renders nothing — safe for SSR/hydration.
  */
 export default function MobileBrowserChrome() {
   const pathname = usePathname() ?? "/";
 
   useEffect(() => {
     const root = document.documentElement;
-    const standalone = isStandaloneDisplay();
-    root.classList.toggle("store-display-standalone", standalone);
-    root.classList.toggle("store-display-browser", !standalone && isPhoneViewport());
 
-    if (standalone || !isPhoneViewport()) return;
+    if (!isPhoneViewport()) {
+      root.classList.remove(HTML_CLASS);
+      return;
+    }
+
+    root.classList.add(HTML_CLASS);
 
     const collapseAddressBar = () => {
-      const y = window.scrollY;
-      if (y < 2) {
+      if (window.scrollY < 2) {
         window.scrollTo(0, 1);
       }
     };
@@ -31,17 +32,23 @@ export default function MobileBrowserChrome() {
     const t1 = window.setTimeout(collapseAddressBar, 50);
     const t2 = window.setTimeout(collapseAddressBar, 300);
 
-    const onResize = () => {
-      const vh = window.visualViewport?.height;
-      if (vh != null && window.innerHeight > vh + 40) collapseAddressBar();
+    const onViewportResize = () => {
+      const layoutHeight = window.innerHeight;
+      const visualHeight = window.visualViewport?.height;
+      if (visualHeight != null && layoutHeight > visualHeight + 40) {
+        collapseAddressBar();
+      }
     };
-    window.visualViewport?.addEventListener("resize", onResize);
+
+    window.visualViewport?.addEventListener("resize", onViewportResize);
+    window.addEventListener("orientationchange", collapseAddressBar);
 
     return () => {
       window.clearTimeout(t1);
       window.clearTimeout(t2);
-      window.visualViewport?.removeEventListener("resize", onResize);
-      root.classList.remove("store-display-standalone", "store-display-browser");
+      window.visualViewport?.removeEventListener("resize", onViewportResize);
+      window.removeEventListener("orientationchange", collapseAddressBar);
+      root.classList.remove(HTML_CLASS);
     };
   }, [pathname]);
 

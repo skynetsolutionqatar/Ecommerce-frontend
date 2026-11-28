@@ -1,4 +1,4 @@
-/** Mobile web app shell — matches ecommerce-mobile-app tab bar footprint; installable PWA for standalone chrome. */
+/** Mobile web app shell — matches ecommerce-mobile-app tab bar footprint (not PWA). */
 export const MOBILE_TAB_BAR_HEIGHT_PX = 88;
 export const MOBILE_TAB_DEALS_OVERHANG_PX = 26;
 
@@ -19,6 +19,15 @@ export function shouldShowMobileTabBar(pathname: string): boolean {
   );
 }
 
+/** Stack routes that use in-page back/home instead of the store header (matches native app). */
+export function isMobileStackRoute(pathname: string): boolean {
+  return (
+    pathname.startsWith("/product/") ||
+    pathname.startsWith("/pages/") ||
+    (pathname.startsWith("/orders/") && pathname !== "/orders")
+  );
+}
+
 /** Store header is hidden on mobile where tab screens provide their own chrome (matches native tabs). */
 export function shouldHideStoreHeaderOnMobile(pathname: string): boolean {
   return (
@@ -26,7 +35,8 @@ export function shouldHideStoreHeaderOnMobile(pathname: string): boolean {
     pathname === "/shop" ||
     pathname === "/checkout" ||
     pathname === "/account" ||
-    pathname.startsWith("/account/")
+    pathname.startsWith("/account/") ||
+    isMobileStackRoute(pathname)
   );
 }
 

@@ -22,6 +22,7 @@ import {
   getProductTrustBadges,
   getRecommendedLabel,
 } from "@/lib/store/product-display";
+import { MOBILE_SAFE_TOP } from "@/lib/store/mobile-chrome";
 import { tw } from "@/lib/theme";
 import type { Product, WishlistItem } from "@/lib/types";
 
@@ -32,6 +33,7 @@ interface ProductPageProps {
   onWishlistToggle: (item: WishlistItem) => void;
   isWishlisted: (productId: string) => boolean;
   onBack: () => void;
+  onHome: () => void;
   onProductClick: (product: Product) => void;
 }
 
@@ -42,6 +44,7 @@ export default function ProductPage({
   onWishlistToggle,
   isWishlisted,
   onBack,
+  onHome,
   onProductClick,
 }: ProductPageProps) {
   const [reviewOpen, setReviewOpen] = useState(false);
@@ -90,9 +93,14 @@ export default function ProductPage({
   };
 
   return (
-    <div className={`${tw.pageTopOffset} min-h-screen pb-10`} style={{ background: "#f1f3f6" }}>
-      <div className={`${tw.storeContainer} flex flex-col gap-3 pt-4`}>
-        <ProductBreadcrumb crumbs={crumbs} onNavigateBack={onBack} />
+    <div
+      className={`min-h-screen pb-10 ${MOBILE_SAFE_TOP} md:pt-[var(--page-top)]`}
+      style={{ background: "#f1f3f6" }}
+    >
+      <div className={`${tw.storeContainer} flex flex-col gap-3 pt-2 md:pt-4`}>
+        <div className="hidden md:block">
+          <ProductBreadcrumb crumbs={crumbs} onNavigateBack={onBack} />
+        </div>
 
         <div className="rounded-2xl border border-gray-100 bg-white px-4 py-6 shadow-sm sm:px-6 md:px-8 lg:py-8">
           {product.sku ? (
@@ -108,6 +116,8 @@ export default function ProductPage({
               isWishlisted={isWishlisted(product.id)}
               onWishlistToggle={onWishlistToggle}
               gallery={gallery}
+              onBack={onBack}
+              onHome={onHome}
             />
 
             <ProductPurchasePanel

@@ -52,9 +52,9 @@ describe("cookie consent", () => {
     cookieDoc.jar.clear();
   });
 
-  it("shows banner while consent state is pending or unanswered", () => {
+  it("hides banner while pending and shows when unanswered", () => {
     expect(getCookieConsentSnapshot()).toBe("pending");
-    expect(shouldShowCookieConsentBanner("pending")).toBe(true);
+    expect(shouldShowCookieConsentBanner("pending")).toBe(false);
     expect(shouldShowCookieConsentBanner(null)).toBe(true);
   });
 

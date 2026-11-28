@@ -187,9 +187,9 @@ export function isCookieConsentAnswered(snapshot: CookieConsentSnapshot): boolea
   return snapshot !== null && snapshot !== "pending";
 }
 
-/** Show until we have a saved decision (includes pre-hydrate `pending` so the bar is not stuck hidden). */
+/** Show only when storage is loaded and the user has not answered (not while `pending`). */
 export function shouldShowCookieConsentBanner(snapshot: CookieConsentSnapshot): boolean {
-  return !isCookieConsentAnswered(snapshot);
+  return snapshot === null;
 }
 
 export function saveCookieConsent(
@@ -255,6 +255,7 @@ export function subscribeCookieConsent(listener: () => void): () => void {
       invalidateSnapshotCache();
       listener();
     };
+    hydrate();
     queueMicrotask(hydrate);
     requestAnimationFrame(hydrate);
 
