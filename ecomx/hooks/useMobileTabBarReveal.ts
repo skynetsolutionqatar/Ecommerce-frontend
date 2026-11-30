@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 const SCROLL_DELTA_PX = 10;
 const TOP_ALWAYS_SHOW_PX = 40;
@@ -19,19 +19,23 @@ function readScrollTop(target: EventTarget | null): number | null {
   return null;
 }
 
+function scrollKey(target: EventTarget | null): EventTarget {
+  if (!target || target === document) return document.documentElement;
+  if (target instanceof Element && (target === document.body || target === document.documentElement)) {
+    return document.documentElement;
+  }
+  return target;
+}
+
 /**
- * Reveal the bottom tab bar when the user is "active" (scroll up, at top, idle after scroll, tap).
- * Hide while scrolling down in nested or window scroll containers.
+ * Reveal the bottom tab bar when the user is active; hide on scroll-down (window + nested panes).
+ * Per-scroller deltas avoid iOS/Android bugs when mixing page scroll with category pane scroll.
  */
 export function useMobileTabBarReveal(forceVisible = false) {
   const [visible, setVisible] = useState(true);
-  const lastYRef = useRef(0);
+  const lastYByScroller = useRef(new WeakMap<EventTarget, number>());
   const idleTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const scrollingRef = useRef(false);
-
-  const reveal = useCallback(() => {
-    setVisible(true);
-  }, []);
 
   useEffect(() => {
     if (forceVisible) {
@@ -48,14 +52,17 @@ export function useMobileTabBarReveal(forceVisible = false) {
     };
 
     const onScroll = (e: Event) => {
+      const key = scrollKey(e.target);
       const scrollTop = readScrollTop(e.target);
       if (scrollTop == null) return;
 
-      const last = lastYRef.current;
+      const map = lastYByScroller.current;
+      const last = map.get(key) ?? scrollTop;
       const delta = scrollTop - last;
+      map.set(key, scrollTop);
+
       if (Math.abs(delta) < SCROLL_DELTA_PX) return;
 
-      lastYRef.current = scrollTop;
       scrollingRef.current = true;
 
       if (scrollTop <= TOP_ALWAYS_SHOW_PX) {
@@ -70,30 +77,32 @@ export function useMobileTabBarReveal(forceVisible = false) {
     };
 
     const onVisibility = () => {
-      if (document.visibilityState === "visible") {
-        setVisible(true);
-      } else {
-        setVisible(false);
-      }
+      setVisible(document.visibilityState === "visible");
     };
 
     const onUserActive = () => {
       if (!scrollingRef.current) setVisible(true);
     };
 
+    const onViewportResize = () => {
+      setVisible(true);
+    };
+
     document.addEventListener("scroll", onScroll, { capture: true, passive: true });
     document.addEventListener("visibilitychange", onVisibility);
     document.addEventListener("touchstart", onUserActive, { passive: true });
     document.addEventListener("pointerdown", onUserActive, { passive: true });
+    window.visualViewport?.addEventListener("resize", onViewportResize);
 
     return () => {
       document.removeEventListener("scroll", onScroll, { capture: true });
       document.removeEventListener("visibilitychange", onVisibility);
       document.removeEventListener("touchstart", onUserActive);
       document.removeEventListener("pointerdown", onUserActive);
+      window.visualViewport?.removeEventListener("resize", onViewportResize);
       if (idleTimerRef.current) clearTimeout(idleTimerRef.current);
     };
   }, [forceVisible]);
 
-  return { visible: forceVisible || visible, reveal };
+  return { visible: forceVisible || visible };
 }

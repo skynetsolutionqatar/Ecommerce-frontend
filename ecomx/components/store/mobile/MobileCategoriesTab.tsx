@@ -224,7 +224,7 @@ export default function MobileCategoriesTab({
 
           <div
             ref={paneRef}
-            className="min-h-0 flex-1 overflow-y-auto p-3.5"
+            className="mobile-scroll-pane min-h-0 flex-1 overflow-y-auto p-3.5"
             style={{
               paddingBottom: `calc(${MOBILE_TAB_BAR_HEIGHT_PX}px + env(safe-area-inset-bottom, 0px) + 20px)`,
             }}

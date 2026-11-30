@@ -136,7 +136,9 @@ export default function MobileCartScreen({
         <div className="pt-[max(8px,env(safe-area-inset-top))]" />
       )}
 
-      <div className={`min-h-0 flex-1 overflow-y-auto px-4 pt-3.5 ${hasItems ? "pb-28" : "pb-8"}`}>
+      <div
+        className={`mobile-scroll-pane min-h-0 flex-1 overflow-y-auto px-4 pt-3.5 ${hasItems ? "pb-28" : "pb-8"}`}
+      >
         {hasItems ? (
           <div className="flex flex-col gap-3">
             <button

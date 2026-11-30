@@ -99,7 +99,8 @@ function TabItem({
     </>
   );
 
-  const className = "flex min-w-0 flex-1 flex-col items-center gap-0.5 pt-1";
+  const className =
+    "flex min-h-[48px] min-w-0 flex-1 flex-col items-center justify-end gap-0.5 pt-1";
 
   if (href) {
     return (

@@ -367,7 +367,13 @@ html:not(:has(.admin-shell)) {
   }
 
   .store-shell--mobile-web .store-mobile-main {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 0;
     padding-bottom: var(--mobile-tab-bar-space);
+    overscroll-behavior-y: auto;
+    -webkit-overflow-scrolling: touch;
   }
 
   .store-shell--mobile-web .store-mobile-main:has(.mobile-account-tab) {
@@ -386,9 +392,14 @@ html:not(:has(.admin-shell)) {
   }
 
   .store-shell--mobile-web .mobile-store-tab-bar {
-    padding-bottom: env(safe-area-inset-bottom, 0px);
-    transform: translateZ(0);
+    transform: translate3d(0, 0, 0);
     backface-visibility: hidden;
+    will-change: transform, opacity;
+  }
+
+  .store-shell--mobile-web .mobile-scroll-pane {
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-y: contain;
   }
 
   .store-shell--mobile-web .cookie-consent-bar {

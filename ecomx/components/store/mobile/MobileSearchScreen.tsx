@@ -235,7 +235,7 @@ export default function MobileSearchScreen({
         </div>
       ) : null}
 
-      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-[max(24px,env(safe-area-inset-bottom))]">
+      <div className="mobile-scroll-pane min-h-0 flex-1 overflow-y-auto overscroll-contain pb-[max(24px,env(safe-area-inset-bottom))]">
         {typing && isFetching && rows.length === 0 ? (
           <SuggestionSkeleton />
         ) : rows.length === 0 ? (

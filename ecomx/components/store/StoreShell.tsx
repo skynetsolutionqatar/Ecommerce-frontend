@@ -66,7 +66,7 @@ export default function StoreShell({ children }: { children: ReactNode }) {
         onCategorySelect={handleCategorySelect}
       />
 
-      <main className="store-mobile-main min-h-0 flex-1">{children}</main>
+      <main className="store-mobile-main min-h-0 w-full flex-1">{children}</main>
       <div className="hidden md:block">
         <Footer />
       </div>
