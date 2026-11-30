@@ -1,8 +1,7 @@
 export type CheckoutPaymentMethodId =
   | "cash_on_delivery"
   | "debit_credit_card"
-  | "apple_pay"
-  | "google_pay"
+  | "apple_pay";
   // | "samsung_pay";
 
 export type CheckoutPaymentOption = {
@@ -35,13 +34,6 @@ export const CHECKOUT_PAYMENT_OPTIONS: CheckoutPaymentOption[] = [
     description: "Pay securely with Apple Wallet",
     available: false,
     glyph: "",
-  },
-  {
-    id: "google_pay",
-    label: "Google Pay",
-    description: "Fast checkout with Google",
-    available: false,
-    glyph: "G",
   },
   // {
   //   id: "samsung_pay",

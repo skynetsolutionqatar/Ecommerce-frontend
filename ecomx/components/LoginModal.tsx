@@ -439,20 +439,24 @@ export default function LoginModal({
 
   const compactAuthHeader = !user && !success && (mode === "login" || mode === "register");
 
+  const dismissModal = () => onClose();
+
   return (
     <div
       role="dialog"
       aria-modal="true"
-      onClick={onClose}
-      className="fixed inset-0 z-[500] overflow-y-auto overscroll-y-contain bg-black/50 backdrop-blur-sm animate-fade-in"
+      className="fixed inset-0 z-[500] flex min-h-[100dvh] items-center justify-center overflow-y-auto overscroll-y-contain p-3 sm:p-4"
     >
-      <div
-        className="flex min-h-[100dvh] min-h-screen items-center justify-center p-3 sm:p-4"
-        onClick={onClose}
-      >
+      <button
+        type="button"
+        aria-label="Close dialog"
+        className="absolute inset-0 cursor-default bg-black/50 backdrop-blur-sm animate-fade-in"
+        onClick={dismissModal}
+      />
       <div
         onClick={(e) => e.stopPropagation()}
-        className="relative flex max-h-[min(90dvh,620px)] w-full max-w-[400px] flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-[0_24px_64px_rgba(15,23,42,0.22)] animate-fade-up"
+        onMouseDown={(e) => e.stopPropagation()}
+        className="relative z-10 flex max-h-[min(90dvh,620px)] w-full max-w-[400px] flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-[0_24px_64px_rgba(15,23,42,0.22)] animate-fade-up"
       >
         {/* Header */}
         <div
@@ -474,20 +478,28 @@ export default function LoginModal({
 
           <button
             type="button"
-            onClick={onClose}
-            className={`absolute flex cursor-pointer items-center justify-center rounded-full border border-white/20 bg-white/10 text-white backdrop-blur-sm transition-colors hover:bg-white/20 ${
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              dismissModal();
+            }}
+            className={`absolute z-20 flex cursor-pointer items-center justify-center rounded-full border border-white/20 bg-white/10 text-white backdrop-blur-sm transition-colors hover:bg-white/20 ${
               compactAuthHeader ? "right-2.5 top-2.5 h-8 w-8" : "right-3 top-3 h-9 w-9"
             }`}
             title="Close"
+            aria-label="Close"
           >
-            <X className="h-4 w-4" />
+            <X className="pointer-events-none h-4 w-4" />
           </button>
 
           {(mode === "forgot" || mode === "reset") && (
             <button
               type="button"
-              onClick={() => (initialMode === "reset" ? onClose() : switchMode("login"))}
-              className="absolute left-4 top-4 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-white/20 bg-white/10 text-lg text-white backdrop-blur-sm transition-colors hover:bg-white/20"
+              onClick={(e) => {
+                e.stopPropagation();
+                initialMode === "reset" ? dismissModal() : switchMode("login");
+              }}
+              className="absolute left-3 top-3 z-20 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-white/20 bg-white/10 text-lg text-white backdrop-blur-sm transition-colors hover:bg-white/20"
               title="Back to Sign In"
             >
               ←
@@ -931,7 +943,6 @@ export default function LoginModal({
             </form>
           )}
         </div>
-      </div>
       </div>
     </div>
   );
