@@ -1,45 +1,48 @@
 "use client";
 
-import { useCallback, useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import StoreProductCard from "@/components/store/StoreProductCard";
 import MobileTabTitleHeader from "@/components/store/mobile/MobileTabTitleHeader";
+import {
+  mobileListingFiltersFromParams,
+  mobileSortToQuery,
+  MobileListingFilters,
+  MobileShopFilterSheet,
+  MobileShopListingToolbar,
+  MobileShopQuickChips,
+  MobileShopSortSheet,
+  MobileShopViewToggle,
+  parseMobileListingSort,
+  type MobileListingSort,
+} from "@/components/store/mobile/MobileShopListingChrome";
 import { useProducts } from "@/hooks/useProducts";
+import { useShopFilterMeta } from "@/hooks/useShopFilterMeta";
+import { useMobileShopViewMode } from "@/hooks/useMobileShopViewMode";
 import { apiProductDiscountPercent } from "@/lib/store/api-product-display";
-import { MOBILE_TAB_BAR_HEIGHT_PX } from "@/lib/store/mobile-chrome";
-import { ROUTES } from "@/lib/routes";
+import { topBrands } from "@/lib/store/category-insights";
+import { ROUTES, shopUrl } from "@/lib/routes";
 import { PRODUCT_STATUS } from "@/lib/Constant";
 import type { ApiProduct } from "@/types/product.types";
 
-type DealSort = "discount" | "price-asc" | "price-desc" | "newest";
+function parseDealsSort(params: URLSearchParams): MobileListingSort | "discount" {
+  if (params.get("sort") === "discount") return "discount";
+  return parseMobileListingSort(params);
+}
 
-const SORTS: { value: DealSort; label: string }[] = [
-  { value: "discount", label: "Biggest discount" },
-  { value: "price-asc", label: "Price: low to high" },
-  { value: "price-desc", label: "Price: high to low" },
-  { value: "newest", label: "Newest" },
-];
-
-const DEALS_QUERY = {
-  status: PRODUCT_STATUS.ACTIVE,
-  hasDiscount: true,
-  limit: 60,
-  sortBy: "createdAt" as const,
-  sortOrder: "desc" as const,
-};
-
-function sortDeals(products: readonly ApiProduct[], sort: DealSort): ApiProduct[] {
-  const list = [...products];
-  switch (sort) {
-    case "discount":
-      return list.sort((a, b) => apiProductDiscountPercent(b) - apiProductDiscountPercent(a));
-    case "price-asc":
-      return list.sort((a, b) => a.price - b.price);
-    case "price-desc":
-      return list.sort((a, b) => b.price - a.price);
-    case "newest":
-      return list;
+function dealsSortToApi(sort: MobileListingSort | "discount") {
+  if (sort === "discount") {
+    return { sortBy: "createdAt" as const, sortOrder: "desc" as const };
   }
+  return mobileSortToQuery(sort);
+}
+
+function sortDealsClient(products: readonly ApiProduct[], sort: MobileListingSort | "discount"): ApiProduct[] {
+  const list = [...products];
+  if (sort === "discount") {
+    return list.sort((a, b) => apiProductDiscountPercent(b) - apiProductDiscountPercent(a));
+  }
+  return list;
 }
 
 export default function MobileDealsTab({
@@ -58,13 +61,106 @@ export default function MobileDealsTab({
   isWishlisted: (id: string) => boolean;
 }) {
   const router = useRouter();
-  const [sort, setSort] = useState<DealSort>("discount");
-  const { data, isLoading, isError, refetch } = useProducts(DEALS_QUERY);
+  const searchParams = useSearchParams();
+  const [sortOpen, setSortOpen] = useState(false);
+  const [filterOpen, setFilterOpen] = useState(false);
+  const [sort, setSort] = useState<MobileListingSort | "discount">(() => parseDealsSort(searchParams));
+  const [filterDraft, setFilterDraft] = useState<MobileListingFilters>(() =>
+    mobileListingFiltersFromParams(searchParams)
+  );
+  const [activeChip, setActiveChip] = useState<string | undefined>();
+  const { viewMode, setViewMode } = useMobileShopViewMode();
+  const gridClass = viewMode === "grid" ? "grid grid-cols-2 gap-2.5" : "grid grid-cols-1 gap-3";
+
+  const appliedFilters = useMemo(() => mobileListingFiltersFromParams(searchParams), [searchParams]);
+  const { brands: catalogBrands } = useShopFilterMeta();
+
+  const sortQuery = dealsSortToApi(sort);
+  const query = useMemo(
+    () => ({
+      status: PRODUCT_STATUS.ACTIVE,
+      hasDiscount: true,
+      limit: 60,
+      ...sortQuery,
+      ...(appliedFilters.brand ? { brand: appliedFilters.brand } : {}),
+      ...(appliedFilters.isNew ? { isNew: true } : {}),
+      ...(appliedFilters.bestseller ? { isBestSeller: true } : {}),
+      ...(appliedFilters.maxPrice != null ? { maxPrice: appliedFilters.maxPrice } : {}),
+    }),
+    [appliedFilters, sortQuery]
+  );
+
+  const { data, isLoading, isError, refetch } = useProducts(query);
   const products = useMemo(
-    () => sortDeals(data?.products ?? [], sort),
+    () => sortDealsClient(data?.products ?? [], sort),
     [data?.products, sort]
   );
-  const count = products.length;
+  const resultCount = data?.pagination?.total ?? products.length;
+
+  const brands = useMemo(() => {
+    const fromProducts = topBrands(products);
+    if (fromProducts.length) return fromProducts;
+    return catalogBrands.slice(0, 16);
+  }, [catalogBrands, products]);
+
+  const quickChips = useMemo(() => {
+    const chips: { key: string; label: string }[] = [{ key: "discount", label: "Biggest discount" }];
+    if (appliedFilters.maxPrice === 300) chips.push({ key: "max300", label: "Under QAR 300" });
+    brands.slice(0, 4).forEach((b) => chips.push({ key: `brand:${b}`, label: b }));
+    return chips;
+  }, [appliedFilters.maxPrice, brands]);
+
+  const buildDealsUrl = useCallback(
+    (s: MobileListingSort | "discount", f: MobileListingFilters) =>
+      shopUrl({
+        deals: true,
+        sort: s === "discount" ? "discount" : s,
+        brand: f.brand,
+        isNew: f.isNew || undefined,
+        isBestSeller: f.bestseller || undefined,
+        maxPrice: f.maxPrice,
+      }),
+    []
+  );
+
+  useEffect(() => {
+    setSort(parseDealsSort(searchParams));
+    setFilterDraft(mobileListingFiltersFromParams(searchParams));
+  }, [searchParams]);
+
+  const onSortChange = (next: MobileListingSort) => {
+    setSort(next);
+    router.replace(buildDealsUrl(next, appliedFilters), { scroll: false });
+  };
+
+  const openFilters = () => {
+    setFilterDraft(mobileListingFiltersFromParams(searchParams));
+    setFilterOpen(true);
+  };
+
+  const onApplyFilters = () => {
+    setFilterOpen(false);
+    router.replace(buildDealsUrl(sort, filterDraft), { scroll: false });
+  };
+
+  const onClearFilters = () => {
+    const cleared: MobileListingFilters = { sale: false, isNew: false, bestseller: false };
+    setFilterDraft(cleared);
+    router.replace(buildDealsUrl(sort, cleared), { scroll: false });
+  };
+
+  const onQuickChip = (key: string | undefined) => {
+    setActiveChip(key);
+    if (!key) return;
+    const next = { ...appliedFilters };
+    if (key === "discount") {
+      router.replace(buildDealsUrl("discount", next), { scroll: false });
+      return;
+    }
+    if (key === "max300") next.maxPrice = appliedFilters.maxPrice === 300 ? undefined : 300;
+    else if (key.startsWith("brand:")) next.brand = key.slice(6);
+    router.replace(buildDealsUrl(sort, next), { scroll: false });
+  };
 
   const handleOpen = useCallback(
     (product: ApiProduct) => {
@@ -77,47 +173,32 @@ export default function MobileDealsTab({
     [onProductClick, router]
   );
 
+  const sheetSort: MobileListingSort = sort === "discount" ? "relevance" : sort;
+
   return (
-    <div className="min-h-[100dvh] bg-[#f1f3f6] md:hidden">
+    <div className="mobile-deals-tab mobile-shop-listing flex h-full min-h-0 flex-1 flex-col overflow-hidden bg-[#f1f3f6] md:hidden">
       <MobileTabTitleHeader title="Deals" cartCount={cartCount} onCartOpen={onCartOpen}>
-        {count > 0 ? (
+        {resultCount > 0 ? (
           <p className="-mt-1 text-[13px] text-gray-500">
-            {count} {count === 1 ? "offer" : "offers"} · prices include VAT
+            {resultCount} {resultCount === 1 ? "offer" : "offers"} · prices include VAT
           </p>
         ) : null}
-        <div
-          className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-0.5"
-          role="radiogroup"
-          aria-label="Sort deals"
-        >
-          {SORTS.map((option) => {
-            const selected = sort === option.value;
-            return (
-              <button
-                key={option.value}
-                type="button"
-                role="radio"
-                aria-checked={selected}
-                onClick={() => setSort(option.value)}
-                className={`shrink-0 rounded-full border px-3 py-1.5 text-xs font-bold ${
-                  selected
-                    ? "border-[#0a255d] bg-[#0a255d] text-white"
-                    : "border-gray-200 bg-white text-gray-700"
-                }`}
-              >
-                {option.label}
-              </button>
-            );
-          })}
-        </div>
       </MobileTabTitleHeader>
 
-      <div
-        className="px-4 pt-4"
-        style={{ paddingBottom: MOBILE_TAB_BAR_HEIGHT_PX + 16 }}
-      >
+      <MobileShopListingToolbar
+        onSortOpen={() => setSortOpen(true)}
+        onFilterOpen={openFilters}
+        viewToggle={<MobileShopViewToggle value={viewMode} onChange={setViewMode} />}
+      />
+      <MobileShopQuickChips
+        chips={quickChips}
+        activeKey={activeChip ?? (sort === "discount" ? "discount" : undefined)}
+        onSelect={onQuickChip}
+      />
+
+      <div className="mobile-scroll-pane mobile-scroll-pane--tab-inset min-h-0 flex-1 overflow-y-auto px-3 pt-2">
         {isLoading ? (
-          <div className="grid grid-cols-2 gap-3">
+          <div className={gridClass}>
             {[0, 1, 2, 3, 4, 5].map((i) => (
               <div key={i} className="aspect-[3/4] animate-pulse rounded-xl bg-gray-200" />
             ))}
@@ -136,9 +217,6 @@ export default function MobileDealsTab({
         ) : products.length === 0 ? (
           <div className="py-12 text-center">
             <p className="text-base font-extrabold text-gray-900">No deals right now</p>
-            <p className="mt-2 text-sm text-gray-600">
-              New offers are added often. Browse the full catalogue in the meantime.
-            </p>
             <button
               type="button"
               onClick={() => router.push(ROUTES.shop)}
@@ -148,12 +226,13 @@ export default function MobileDealsTab({
             </button>
           </div>
         ) : (
-          <div className="grid grid-cols-2 gap-3">
+          <div className={gridClass}>
             {products.map((product, index) => (
               <StoreProductCard
                 key={product._id}
                 product={product}
                 index={index}
+                variant={viewMode}
                 onClick={handleOpen}
                 onAddToCart={onAddToCart}
                 onWishlistToggle={onWishlistToggle}
@@ -163,6 +242,23 @@ export default function MobileDealsTab({
           </div>
         )}
       </div>
+
+      <MobileShopSortSheet
+        open={sortOpen}
+        value={sheetSort}
+        onClose={() => setSortOpen(false)}
+        onChange={onSortChange}
+      />
+      <MobileShopFilterSheet
+        open={filterOpen}
+        resultCount={resultCount}
+        brands={brands}
+        draft={filterOpen ? filterDraft : appliedFilters}
+        onDraft={setFilterDraft}
+        onClose={() => setFilterOpen(false)}
+        onApply={onApplyFilters}
+        onClear={onClearFilters}
+      />
     </div>
   );
 }

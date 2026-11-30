@@ -1,4 +1,9 @@
 import * as Yup from "yup";
+import {
+  HERO_POSTER_MOBILE_ADMIN_HINT,
+  HERO_POSTER_MOBILE_SIZE,
+  HERO_POSTER_DESKTOP_SIZE,
+} from "@/lib/store/hero-poster-spec";
 import type { ApiHeroSlider, CreateHeroSliderPayload, UpdateHeroSliderPayload } from "@/types/hero-slider.types";
 
 export const HERO_SLIDER_FORM_ID = "hero-slider-form";
@@ -100,14 +105,16 @@ export const heroSliderValidationSchema = Yup.object({
     }
   )
   .test(
+    "poster-mobile-required",
+    `Mobile poster is required when poster mode is on (${HERO_POSTER_MOBILE_SIZE}). ${HERO_POSTER_MOBILE_ADMIN_HINT}`,
+    (values) => !values?.isPoster || Boolean(values.posterImgMobile?.trim())
+  )
+  .test(
     "poster-dual",
-    "Upload both desktop (1920×620) and mobile (1080×1350) posters for responsive poster slides",
+    `Poster mode requires desktop (${HERO_POSTER_DESKTOP_SIZE}) and mobile (${HERO_POSTER_MOBILE_SIZE}) images.`,
     (values) => {
       if (!values?.isPoster) return true;
-      const mobile = values.posterImgMobile?.trim() ?? "";
-      const desktop = values.posterImg?.trim() ?? "";
-      if (!mobile) return true;
-      return Boolean(desktop);
+      return Boolean(values.posterImg?.trim() && values.posterImgMobile?.trim());
     }
   );
 

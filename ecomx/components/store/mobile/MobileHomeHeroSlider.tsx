@@ -1,18 +1,121 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import StoreImage from "@/components/StoreImage";
+import {
+  formatHeroTitle,
+  getEyebrowBadgeStyle,
+  getHeroImageClass,
+  getHeroSurfaceStyle,
+  getSlideAccent,
+  HERO_MOBILE_IMAGE_AREA,
+  HERO_MOBILE_IMAGE_FRAME,
+  resolveHeroContentImage,
+  resolveHeroPosterMobileImage,
+} from "@/lib/store/hero-utils";
 import { formatPrice } from "@/lib/utils";
+import {
+  HERO_POSTER_MOBILE_ASPECT,
+  MOBILE_HERO_CAROUSEL_INSET_PX,
+} from "@/lib/store/hero-poster-spec";
 import type { HeroSlide } from "@/types/storefront.types";
 
-const GUTTER = 16;
+const GUTTER = MOBILE_HERO_CAROUSEL_INSET_PX;
 const GAP = 12;
 const AUTO_MS = 5200;
-const POSTER_ASPECT = 1080 / 1350;
+const POSTER_ASPECT = HERO_POSTER_MOBILE_ASPECT;
+const CONTENT_SLIDE_MIN_H = 328;
 
-function posterUrl(slide: HeroSlide): string {
-  return slide.isPoster ? slide.posterImgMobile?.trim() || slide.posterImg?.trim() || "" : "";
+function mobilePosterSrc(slide: HeroSlide): string {
+  if (!slide.isPoster) return "";
+  return resolveHeroPosterMobileImage(slide);
+}
+
+/** Match mobile poster asset ratio (1080×1350) so full width does not crop the artwork. */
+function posterSlideHeight(cardWidth: number): number {
+  if (cardWidth <= 0) return 360;
+  return Math.round(cardWidth / POSTER_ASPECT);
+}
+
+function contentSlideHeight(cardWidth: number): number {
+  if (cardWidth <= 0) return CONTENT_SLIDE_MIN_H;
+  return Math.max(CONTENT_SLIDE_MIN_H, Math.min(Math.round(cardWidth * 0.94), 380));
+}
+
+function slideHeight(slide: HeroSlide, cardWidth: number): number {
+  return mobilePosterSrc(slide) ? posterSlideHeight(cardWidth) : contentSlideHeight(cardWidth);
+}
+
+function MobileHeroContentSlide({
+  slide,
+  index,
+  onPress,
+}: {
+  slide: HeroSlide;
+  index: number;
+  onPress: () => void;
+}) {
+  const ac = getSlideAccent(index, slide.slideKind, slide);
+  const badge = getEyebrowBadgeStyle(slide.eyebrow, ac);
+  const surface = getHeroSurfaceStyle(ac, slide.surfaceColor);
+  const contentImg = resolveHeroContentImage(slide, index);
+  const title = formatHeroTitle(slide.title, 16);
+
+  return (
+    <button
+      type="button"
+      onClick={onPress}
+      className="relative flex h-full w-full flex-col overflow-hidden rounded-2xl border-0 p-0 text-left"
+      style={{ ...surface, boxShadow: "0 10px 18px rgba(14,27,51,0.1), 0 0 0 1px rgba(0,0,0,0.05)" }}
+    >
+      <div className="relative z-10 min-w-0 shrink-0 px-3 pb-0 pt-3">
+        {slide.eyebrow ? (
+          <span
+            className="mb-1.5 inline-flex rounded-full border px-2 py-0.5 text-[8px] font-bold uppercase tracking-[0.12em]"
+            style={{ background: badge.bg, color: badge.color, borderColor: badge.border }}
+          >
+            {slide.eyebrow}
+          </span>
+        ) : null}
+        <h2 className="line-clamp-2 font-display text-[15px] font-bold leading-[1.22] text-gray-950">
+          {title.replace(/\n/g, " ")}
+        </h2>
+        {slide.price != null && slide.price > 0 ? (
+          <p className="mt-1.5 text-[17px] font-extrabold tabular-nums text-gray-900">
+            {formatPrice(slide.price)}
+          </p>
+        ) : null}
+        {slide.sub ? (
+          <p className="mt-1 line-clamp-2 text-[11px] leading-snug text-slate-600">{slide.sub}</p>
+        ) : null}
+        <span
+          className="mt-2 inline-flex rounded-full px-4 py-2 text-[11px] font-bold text-white"
+          style={{
+            background: `linear-gradient(135deg, ${ac.color} 0%, ${ac.neon} 100%)`,
+            boxShadow: `0 4px 14px ${ac.glow}`,
+          }}
+        >
+          {slide.cta?.trim() || "Shop now"}
+        </span>
+      </div>
+      <div className={`${HERO_MOBILE_IMAGE_AREA} relative z-[2] mt-auto flex shrink-0 items-center justify-center px-3 pb-3`}>
+        <div className={`${HERO_MOBILE_IMAGE_FRAME} flex items-center justify-center`}>
+          <StoreImage
+            src={contentImg}
+            alt=""
+            width={520}
+            height={460}
+            priority={index === 0}
+            blend={false}
+            fit="limit"
+            className={getHeroImageClass()}
+            style={{ background: "transparent", maxHeight: "100%", width: "auto", height: "100%" }}
+          />
+        </div>
+      </div>
+    </button>
+  );
 }
 
 /** App home hero: snap carousel, neighbors scale down while scrolling, auto-advances. */
@@ -31,16 +134,11 @@ export default function MobileHomeHeroSlider({
   const pausedRef = useRef(false);
   const [index, setIndex] = useState(0);
   const [cardWidth, setCardWidth] = useState(0);
-  const [viewportH, setViewportH] = useState(800);
-
-  const preferPoster = slides.some((slide) => Boolean(posterUrl(slide)));
   const interval = cardWidth + GAP;
-  const posterHeight =
-    cardWidth > 0
-      ? Math.min(Math.round(cardWidth / POSTER_ASPECT), Math.max(Math.round(viewportH * 0.56), 300))
-      : 360;
-  const contentHeight = cardWidth > 0 ? (cardWidth < 328 ? 318 : cardWidth < 368 ? 336 : 352) : 336;
-  const activeHeight = preferPoster ? posterHeight : contentHeight;
+  const activeHeight = useMemo(() => {
+    if (!slides.length || cardWidth <= 0) return CONTENT_SLIDE_MIN_H;
+    return Math.max(...slides.map((s) => slideHeight(s, cardWidth)));
+  }, [slides, cardWidth]);
 
   const applyScale = useCallback(
     (left: number) => {
@@ -72,7 +170,6 @@ export default function MobileHomeHeroSlider({
     if (!el) return;
     const measure = () => {
       setCardWidth(Math.max(0, el.clientWidth - GUTTER * 2));
-      setViewportH(window.innerHeight);
     };
     measure();
     const ro = new ResizeObserver(measure);
@@ -133,8 +230,9 @@ export default function MobileHomeHeroSlider({
           }}
         >
           {slides.map((slide, i) => {
-            const poster = posterUrl(slide);
-            const height = poster ? posterHeight : contentHeight;
+            const poster = mobilePosterSrc(slide);
+            const height = slideHeight(slide, cardWidth);
+            const posterBg = slide.surfaceColor?.trim() || "#0a255d";
             return (
               <div
                 key={slide.id}
@@ -142,44 +240,31 @@ export default function MobileHomeHeroSlider({
                   cardRefs.current[i] = node;
                 }}
                 className="shrink-0 snap-center"
-                style={{ width: cardWidth || "100%" }}
+                style={{ width: cardWidth || "100%", height }}
               >
-                <button
-                  type="button"
-                  onClick={() => onPress(slide)}
-                  className="block w-full overflow-hidden rounded-2xl border border-gray-200 bg-white p-0 text-left shadow-[0_10px_18px_rgba(14,27,51,0.1)]"
-                  style={{ height, background: slide.surfaceColor || undefined }}
-                >
-                  {poster ? (
+                {poster ? (
+                  <button
+                    type="button"
+                    onClick={() => onPress(slide)}
+                    className="relative flex h-full w-full items-center justify-center overflow-hidden rounded-2xl border-0 p-0 text-left shadow-[0_10px_18px_rgba(14,27,51,0.12)]"
+                    style={{ backgroundColor: posterBg }}
+                    aria-label={formatHeroTitle(slide.title).replace(/\n/g, " ") || "Offer"}
+                  >
                     <StoreImage
                       src={poster}
                       alt=""
-                      fit="cover"
+                      width={1080}
+                      height={1350}
+                      fit="limit"
                       blend={false}
-                      className="h-full w-full object-cover"
                       priority={i === 0}
+                      className="block h-full w-full object-contain object-center"
+                      style={{ objectFit: "contain", width: "100%", height: "100%" }}
                     />
-                  ) : (
-                    <span className="flex h-full flex-col gap-3 px-4 py-4">
-                      <span className="line-clamp-2 text-[20px] font-extrabold leading-6 text-gray-900">
-                        {slide.title.replace(/\n/g, " ").trim()}
-                      </span>
-                      {slide.img ? (
-                        <StoreImage src={slide.img} alt="" className="min-h-0 flex-1 object-contain" />
-                      ) : (
-                        <span className="flex-1" />
-                      )}
-                      {slide.price != null && slide.price > 0 ? (
-                        <span className="text-[22px] font-extrabold text-gray-900">
-                          {formatPrice(slide.price)}
-                        </span>
-                      ) : null}
-                      <span className="inline-flex w-fit rounded-lg bg-[#0a255d] px-4 py-2 text-sm font-bold text-white">
-                        {slide.cta?.trim() || "Shop now"}
-                      </span>
-                    </span>
-                  )}
-                </button>
+                  </button>
+                ) : (
+                  <MobileHeroContentSlide slide={slide} index={i} onPress={() => onPress(slide)} />
+                )}
               </div>
             );
           })}

@@ -1,5 +1,6 @@
 /** Mobile web app shell — matches ecommerce-mobile-app tab bar footprint (not PWA). */
-export const MOBILE_TAB_BAR_HEIGHT_PX = 88;
+/** Upper bound of tab bar body; layout uses CSS `--mobile-tab-bar-space` (clamp). */
+export const MOBILE_TAB_BAR_HEIGHT_PX = 82;
 export const MOBILE_TAB_DEALS_OVERHANG_PX = 26;
 
 export const MOBILE_TAB_HIDE_PREFIXES = ["/checkout", "/reset-password"] as const;

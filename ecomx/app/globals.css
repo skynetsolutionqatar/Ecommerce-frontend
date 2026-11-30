@@ -356,16 +356,9 @@ html:not(:has(.admin-shell)) {
   }
 
   .store-shell--mobile-web {
-    --mobile-tab-bar-space: calc(88px + max(10px, env(safe-area-inset-bottom, 0px)));
+    --mobile-tab-bar-body: clamp(58px, 17vmin, 82px);
+    --mobile-tab-bar-space: calc(var(--mobile-tab-bar-body) + max(8px, env(safe-area-inset-bottom, 0px)));
     --mobile-scroll-inset-bottom: var(--mobile-tab-bar-space);
-  }
-
-  .store-shell--mobile-web[data-mobile-tab-bar="hidden"] {
-    --mobile-tab-bar-space: max(8px, env(safe-area-inset-bottom, 0px));
-    --mobile-scroll-inset-bottom: max(12px, env(safe-area-inset-bottom, 0px));
-  }
-
-  .store-shell--mobile-web {
     width: 100%;
     max-width: 100%;
     overflow-x: hidden;
@@ -373,6 +366,11 @@ html:not(:has(.admin-shell)) {
     min-height: 100dvh;
     min-height: -webkit-fill-available;
     -webkit-tap-highlight-color: transparent;
+  }
+
+  .store-shell--mobile-web[data-mobile-tab-bar="hidden"] {
+    --mobile-tab-bar-space: max(8px, env(safe-area-inset-bottom, 0px));
+    --mobile-scroll-inset-bottom: max(12px, env(safe-area-inset-bottom, 0px));
   }
 
   .store-shell--mobile-web .store-mobile-main {
@@ -395,14 +393,16 @@ html:not(:has(.admin-shell)) {
   }
 
   .store-shell--mobile-web:has(.mobile-categories-tab),
-  .store-shell--mobile-web:has(.mobile-shop-listing) {
+  .store-shell--mobile-web:has(.mobile-shop-listing),
+  .store-shell--mobile-web:has(.mobile-deals-tab) {
     height: 100dvh;
     max-height: 100dvh;
     overflow: hidden;
   }
 
   .store-shell--mobile-web .store-mobile-main:has(.mobile-categories-tab),
-  .store-shell--mobile-web .store-mobile-main:has(.mobile-shop-listing) {
+  .store-shell--mobile-web .store-mobile-main:has(.mobile-shop-listing),
+  .store-shell--mobile-web .store-mobile-main:has(.mobile-deals-tab) {
     display: flex;
     flex-direction: column;
     flex: 1 1 auto;
@@ -417,9 +417,65 @@ html:not(:has(.admin-shell)) {
   }
 
   .store-shell--mobile-web .mobile-store-tab-bar {
+    --tab-deals-size: clamp(36px, 10.5vmin, 50px);
+    --tab-icon-wrap: clamp(30px, 8.5vmin, 38px);
+    --tab-icon-size: clamp(17px, 4.8vmin, 21px);
+    --tab-label-size: clamp(9px, 2.4vmin, 11px);
+    --tab-shell-pad-top: clamp(14px, 4vmin, 22px);
+    --tab-shell-pad-x: clamp(0.25rem, 1.2vmin, 0.375rem);
+    --tab-row-pad-b: clamp(0.35rem, 1.4vmin, 0.625rem);
+    --tab-deals-notch-top: clamp(4px, 1.4vmin, 8px);
+    --tab-shell-margin-x: clamp(0.5rem, 2vmin, 0.75rem);
     transform: translate3d(0, 0, 0);
     backface-visibility: hidden;
     will-change: transform, opacity;
+  }
+
+  .store-shell--mobile-web .mobile-tab-bar__shell {
+    padding-top: var(--tab-shell-pad-top);
+  }
+
+  .store-shell--mobile-web .mobile-tab-bar__deals-link {
+    width: var(--tab-deals-size);
+    height: var(--tab-deals-size);
+  }
+
+  .store-shell--mobile-web .mobile-tab-bar__deals-fab {
+    width: var(--tab-deals-size);
+    height: var(--tab-deals-size);
+    border-width: clamp(2px, 0.6vmin, 3px);
+  }
+
+  .store-shell--mobile-web .mobile-tab-bar__deals-icon {
+    width: clamp(20px, 5.8vmin, 26px);
+    height: clamp(20px, 5.8vmin, 26px);
+  }
+
+  .store-shell--mobile-web .mobile-tab-bar__deals-slot {
+    top: var(--tab-deals-notch-top);
+  }
+
+  .store-shell--mobile-web .mobile-tab-bar__icon-wrap {
+    width: var(--tab-icon-wrap);
+    height: var(--tab-icon-wrap);
+  }
+
+  .store-shell--mobile-web .mobile-tab-bar__icon {
+    width: var(--tab-icon-size);
+    height: var(--tab-icon-size);
+  }
+
+  .store-shell--mobile-web .mobile-tab-bar__label {
+    font-size: var(--tab-label-size);
+  }
+
+  .store-shell--mobile-web .mobile-tab-bar__item {
+    min-height: clamp(40px, 11vmin, 48px);
+  }
+
+  .store-shell--mobile-web .mobile-tab-bar__outer {
+    margin-left: var(--tab-shell-margin-x);
+    margin-right: var(--tab-shell-margin-x);
   }
 
   .store-shell--mobile-web .mobile-scroll-pane {
@@ -429,6 +485,11 @@ html:not(:has(.admin-shell)) {
 
   .store-shell--mobile-web .cookie-consent-bar {
     bottom: var(--mobile-tab-bar-space);
+    max-width: 100%;
+  }
+
+  .store-shell--mobile-web[data-mobile-tab-bar="hidden"] .cookie-consent-bar {
+    bottom: max(8px, env(safe-area-inset-bottom, 0px));
   }
 
   html:has(.store-shell--mobile-web) {

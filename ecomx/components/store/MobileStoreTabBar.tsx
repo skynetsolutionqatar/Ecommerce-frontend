@@ -13,15 +13,13 @@ import type { StoreUser } from "@/lib/types";
 
 type TabKey = "home" | "shop" | "deals" | "account" | "cart";
 
-const DEALS_FAB = 56;
-
 function DealsFab({ active, href }: { active: boolean; href: string }) {
   const reduceMotion = useReducedMotion();
   return (
     <Link
       href={href}
       aria-current={active ? "page" : undefined}
-      className="relative flex h-14 w-14 items-center justify-center"
+      className="mobile-tab-bar__deals-link relative flex items-center justify-center"
       aria-label="Deals"
     >
       <motion.span
@@ -40,8 +38,7 @@ function DealsFab({ active, href }: { active: boolean; href: string }) {
         }
       />
       <motion.span
-        className="relative flex items-center justify-center rounded-full border-[3px] border-white bg-red-500 text-white shadow-[0_6px_18px_rgba(239,68,68,0.45)]"
-        style={{ width: DEALS_FAB, height: DEALS_FAB }}
+        className="mobile-tab-bar__deals-fab relative flex items-center justify-center rounded-full border-white bg-red-500 text-white shadow-[0_6px_18px_rgba(239,68,68,0.45)]"
         animate={
           reduceMotion
             ? { y: 0, scaleY: 1, scaleX: 1 }
@@ -53,7 +50,7 @@ function DealsFab({ active, href }: { active: boolean; href: string }) {
             : { duration: 1.7, repeat: Infinity, ease: "easeInOut", times: [0, 0.16, 0.3, 0.36, 1] }
         }
       >
-        <Tag className="h-[26px] w-[26px]" strokeWidth={2.1} aria-hidden />
+        <Tag className="mobile-tab-bar__deals-icon" strokeWidth={2.1} aria-hidden />
       </motion.span>
     </Link>
   );
@@ -77,7 +74,7 @@ function TabItem({
   const inner = (
     <>
       <span
-        className={`relative flex h-[38px] w-[38px] items-center justify-center rounded-full transition-colors ${
+        className={`mobile-tab-bar__icon-wrap relative flex items-center justify-center rounded-full transition-colors ${
           active ? "text-white" : "text-gray-500"
         }`}
         style={active ? { background: Colors.base_color } : undefined}
@@ -90,7 +87,7 @@ function TabItem({
         ) : null}
       </span>
       <span
-        className={`max-w-full truncate text-[11px] leading-tight ${
+        className={`mobile-tab-bar__label max-w-full truncate leading-tight ${
           active ? "font-bold text-[#0a255d]" : "font-semibold text-gray-500"
         }`}
       >
@@ -100,7 +97,7 @@ function TabItem({
   );
 
   const className =
-    "flex min-h-[48px] min-w-0 flex-1 flex-col items-center justify-end gap-0.5 pt-1";
+    "mobile-tab-bar__item flex min-w-0 flex-1 flex-col items-center justify-end gap-0.5 pt-1";
 
   if (href) {
     return (
@@ -121,8 +118,8 @@ export default function MobileStoreTabBar({
   cartCount,
   cartOpen,
   onCartOpen,
-  user,
-  onLoginOpen,
+  user: _user,
+  onLoginOpen: _onLoginOpen,
 }: {
   cartCount: number;
   cartOpen: boolean;
@@ -146,9 +143,6 @@ export default function MobileStoreTabBar({
   };
 
   const active = activeTab();
-
-  const accountHref = ROUTES.account;
-
   const showBar = reduceMotion || barVisible;
 
   useEffect(() => {
@@ -159,6 +153,8 @@ export default function MobileStoreTabBar({
       shell.removeAttribute("data-mobile-tab-bar");
     };
   }, [showBar]);
+
+  const iconStroke = (isActive: boolean) => (isActive ? 2 : 1.7);
 
   return (
     <motion.nav
@@ -173,44 +169,56 @@ export default function MobileStoreTabBar({
       className="mobile-store-tab-bar pointer-events-none fixed inset-x-0 bottom-0 z-[140] md:hidden"
     >
       <div
-        className={`mx-3 pb-[max(10px,env(safe-area-inset-bottom,0px))] ${
+        className={`mobile-tab-bar__outer pb-[max(8px,env(safe-area-inset-bottom,0px))] ${
           showBar ? "pointer-events-auto" : "pointer-events-none"
         }`}
       >
         <div
-          className="relative overflow-visible rounded-2xl border border-gray-200/90 bg-white/95 shadow-[0_6px_24px_rgba(15,23,42,0.14)] backdrop-blur-md"
-          style={{ paddingTop: 26, borderTopColor: "rgba(10, 37, 93, 0.12)", borderTopWidth: 2 }}
+          className="mobile-tab-bar__shell relative overflow-visible rounded-2xl border border-gray-200/90 bg-white/95 shadow-[0_6px_24px_rgba(15,23,42,0.14)] backdrop-blur-md"
+          style={{ borderTopColor: "rgba(10, 37, 93, 0.12)", borderTopWidth: 2 }}
         >
-          <div
-            className="absolute left-1/2 z-10 -translate-x-1/2"
-            style={{ top: 8 }}
-          >
+          <div className="mobile-tab-bar__deals-slot absolute left-1/2 z-10 -translate-x-1/2">
             <DealsFab active={active === "deals"} href={shopDealsUrl()} />
           </div>
 
-          <div className="flex items-end px-1.5 pb-2.5 pt-1">
+          <div className="mobile-tab-bar__row flex items-end px-1.5 pt-1 [padding-bottom:var(--tab-row-pad-b)]">
             <TabItem
               label="Home"
               active={active === "home"}
               href={ROUTES.home}
-              icon={<Home className="h-[21px] w-[21px]" strokeWidth={active === "home" ? 2 : 1.7} />}
+              icon={
+                <Home
+                  className="mobile-tab-bar__icon"
+                  strokeWidth={iconStroke(active === "home")}
+                />
+              }
             />
             <TabItem
               label="Categories"
               active={active === "shop"}
               href={ROUTES.shop}
               icon={
-                <Grid3x3 className="h-[21px] w-[21px]" strokeWidth={active === "shop" ? 2 : 1.7} />
+                <Grid3x3
+                  className="mobile-tab-bar__icon"
+                  strokeWidth={iconStroke(active === "shop")}
+                />
               }
             />
-            <p className="flex min-w-[4.25rem] flex-1 items-end justify-center pb-0.5 text-center text-[11px] font-extrabold leading-tight text-red-500">
+            <p
+              className="mobile-tab-bar__label flex min-w-[3.25rem] flex-1 items-end justify-center pb-0.5 text-center font-extrabold leading-tight text-red-500 max-[380px]:min-w-[2.75rem]"
+            >
               Deals
             </p>
             <TabItem
               label="Account"
               active={active === "account"}
-              href={accountHref}
-              icon={<User className="h-[21px] w-[21px]" strokeWidth={active === "account" ? 2 : 1.7} />}
+              href={ROUTES.account}
+              icon={
+                <User
+                  className="mobile-tab-bar__icon"
+                  strokeWidth={iconStroke(active === "account")}
+                />
+              }
             />
             <TabItem
               label="Cart"
@@ -219,8 +227,8 @@ export default function MobileStoreTabBar({
               badge={cartCount}
               icon={
                 <ShoppingCart
-                  className="h-[21px] w-[21px]"
-                  strokeWidth={active === "cart" ? 2 : 1.7}
+                  className="mobile-tab-bar__icon"
+                  strokeWidth={iconStroke(active === "cart")}
                 />
               }
             />

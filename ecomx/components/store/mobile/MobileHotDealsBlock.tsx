@@ -60,9 +60,9 @@ export default function MobileHotDealsBlock({
 
         <Link
           href={shopDealsUrl()}
-          className="mx-auto mt-3 flex w-fit rounded-lg bg-white px-8 py-2 text-base font-extrabold text-red-500"
+          className="mx-auto mt-2 flex w-fit rounded-lg bg-white px-5 py-1.5 text-sm font-extrabold text-red-500"
         >
-          View All
+          View all
         </Link>
       </section>
     </div>

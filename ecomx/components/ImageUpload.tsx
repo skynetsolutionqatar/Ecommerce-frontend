@@ -8,6 +8,7 @@ import { UploadedImage } from '@/lib/api/upload.api';
 import { sameImageUrl } from '@/lib/admin/product-form';
 import {
   HERO_POSTER_DESKTOP_SIZE,
+  HERO_POSTER_MOBILE_ADMIN_HINT,
   HERO_POSTER_MOBILE_SIZE,
   validateHeroPosterDesktopFile,
   validateHeroPosterMobileFile,
@@ -51,8 +52,8 @@ const TYPE_CONFIG = {
   },
   sliderPosterMobile: {
     max: 1,
-    label: 'Mobile poster',
-    hint: `1 portrait banner • ${HERO_POSTER_MOBILE_SIZE} • Required for poster slides`,
+    label: 'Mobile poster (phone hero)',
+    hint: `${HERO_POSTER_MOBILE_SIZE} required • ${HERO_POSTER_MOBILE_ADMIN_HINT}`,
   },
 };
 

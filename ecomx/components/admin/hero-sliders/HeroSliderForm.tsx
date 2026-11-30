@@ -20,6 +20,13 @@ import {
   toUpdateHeroSliderPayload,
 } from "@/lib/admin/hero-slider-form";
 import { posterPairIsComplete } from "@/lib/admin/hero-poster-upload";
+import {
+  HERO_POSTER_DESKTOP_SIZE,
+  HERO_POSTER_MOBILE_ADMIN_HINT,
+  HERO_POSTER_MOBILE_SIZE,
+  HERO_POSTER_MOBILE_STOREFRONT_SIZE,
+  MOBILE_HERO_POSTER_DISPLAY_WIDTH_PX,
+} from "@/lib/store/hero-poster-spec";
 import type { ApiHeroSlider, CreateHeroSliderPayload, UpdateHeroSliderPayload } from "@/types/hero-slider.types";
 
 const formGridClass = "grid grid-cols-1 gap-x-16 gap-y-6 md:grid-cols-2 lg:grid-cols-3";
@@ -54,6 +61,7 @@ export default function HeroSliderForm({
   const posterFormError = [
     posterFieldErrors["poster-desktop"],
     posterFieldErrors["poster-mobile-partial"],
+    posterFieldErrors["poster-mobile-required"],
     posterFieldErrors["poster-dual"],
   ]
     .filter(Boolean)
@@ -262,9 +270,14 @@ export default function HeroSliderForm({
               </p>
             ) : (
               <p className="text-xs text-slate-500">
-                Poster mode needs a desktop image (1920×620). Add mobile (1080×1350) for responsive posters.
+                Poster mode: desktop {HERO_POSTER_DESKTOP_SIZE} and mobile {HERO_POSTER_MOBILE_SIZE}. On phones the
+                hero uses full width (~{MOBILE_HERO_POSTER_DISPLAY_WIDTH_PX}px, displays as{" "}
+                {HERO_POSTER_MOBILE_STOREFRONT_SIZE}).
               </p>
             )}
+            <p className="rounded-md border border-slate-200 bg-white px-3 py-2 text-xs leading-relaxed text-slate-600">
+              {HERO_POSTER_MOBILE_ADMIN_HINT}
+            </p>
             {values.isPoster && !posterLegacyReady && (posterFormError || touched.isPoster) ? (
               <p className="text-xs text-rose-600">
                 {posterFormError ?? "Desktop poster is required when poster mode is on."}

@@ -1,15 +1,25 @@
-/** Desktop hero poster — 1920 × 620 */
-export const HERO_POSTER_DESKTOP_SIZE = "1920 × 620 px";
-export const HERO_POSTER_DESKTOP_WIDTH = 1920;
-export const HERO_POSTER_DESKTOP_HEIGHT = 620;
-export const HERO_POSTER_DESKTOP_ASPECT = HERO_POSTER_DESKTOP_WIDTH / HERO_POSTER_DESKTOP_HEIGHT;
-export const HERO_POSTER_DESKTOP_TOLERANCE = 0.08;
+import {
+  HERO_POSTER_DESKTOP_ASPECT,
+  HERO_POSTER_DESKTOP_HEIGHT,
+  HERO_POSTER_DESKTOP_SIZE,
+  HERO_POSTER_DESKTOP_WIDTH,
+  HERO_POSTER_MOBILE_ASPECT,
+  HERO_POSTER_MOBILE_HEIGHT,
+  HERO_POSTER_MOBILE_SIZE,
+  HERO_POSTER_MOBILE_WIDTH,
+  HERO_POSTER_MOBILE_STOREFRONT_SIZE,
+} from "@/lib/store/hero-poster-spec";
 
-/** Mobile hero poster — 1080 × 1350 */
-export const HERO_POSTER_MOBILE_SIZE = "1080 × 1350 px";
-export const HERO_POSTER_MOBILE_WIDTH = 1080;
-export const HERO_POSTER_MOBILE_HEIGHT = 1350;
-export const HERO_POSTER_MOBILE_ASPECT = HERO_POSTER_MOBILE_WIDTH / HERO_POSTER_MOBILE_HEIGHT;
+export {
+  HERO_POSTER_DESKTOP_SIZE,
+  HERO_POSTER_MOBILE_SIZE,
+  HERO_POSTER_MOBILE_STOREFRONT_SIZE,
+  HERO_POSTER_MOBILE_ADMIN_HINT,
+  MOBILE_HERO_POSTER_DISPLAY_WIDTH_PX,
+  MOBILE_HERO_POSTER_DISPLAY_HEIGHT_PX,
+} from "@/lib/store/hero-poster-spec";
+
+export const HERO_POSTER_DESKTOP_TOLERANCE = 0.08;
 export const HERO_POSTER_MOBILE_TOLERANCE = 0.08;
 
 function loadImageSize(file: File): Promise<{ width: number; height: number }> {
@@ -78,7 +88,7 @@ export async function validateHeroPosterMobileFile(file: File): Promise<string |
         HERO_POSTER_MOBILE_HEIGHT
       )
     ) {
-      return `Mobile poster must be ${HERO_POSTER_MOBILE_SIZE} (portrait). This file is ${width}×${height}px.`;
+      return `Mobile poster must be ${HERO_POSTER_MOBILE_SIZE} (4∶5 portrait, matches ${HERO_POSTER_MOBILE_STOREFRONT_SIZE} on phone). This file is ${width}×${height}px.`;
     }
     return null;
   } catch {
@@ -90,7 +100,6 @@ export function posterPairIsComplete(posterImg: string, posterImgMobile: string)
   return Boolean(posterImg.trim() && posterImgMobile.trim());
 }
 
-/** Legacy storefront poster — desktop banner only */
 export function posterLegacyDesktopReady(posterImg: string): boolean {
   return Boolean(posterImg.trim());
 }

@@ -19,7 +19,6 @@ import {
 import MobileDeliveryAreaSheet from "@/components/store/mobile/MobileDeliveryAreaSheet";
 import { useDeliveryAreaLabel } from "@/hooks/useDeliveryAreaLabel";
 import { DEFAULT_DELIVERY_AREA_LABEL } from "@/lib/store/delivery-area-label";
-import { MOBILE_TAB_BAR_HEIGHT_PX } from "@/lib/store/mobile-chrome";
 import { ROUTES } from "@/lib/routes";
 import { accountContactLabel } from "@/lib/auth-utils";
 import { authApi } from "@/lib/api/auth.api";
@@ -119,10 +118,7 @@ export default function MobileAccountTab({
         )}
       </div>
 
-      <div
-        className="flex flex-col gap-3.5 px-4 pt-4"
-        style={{ paddingBottom: MOBILE_TAB_BAR_HEIGHT_PX + 24 }}
-      >
+      <div className="flex flex-col gap-3.5 px-4 pt-4 pb-[calc(var(--mobile-tab-bar-space)+16px)]">
         <div className="grid grid-cols-3 gap-2 sm:gap-2.5">
           <Shortcut
             label="Orders"

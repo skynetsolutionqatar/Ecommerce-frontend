@@ -89,7 +89,7 @@ export default function MobileStoreHomeFeed({
   };
 
   return (
-    <div className="min-h-screen bg-[#f1f3f6] md:hidden">
+    <div className="min-h-screen bg-[#f1f3f6] pb-[var(--mobile-tab-bar-space,88px)] md:hidden">
       <MobileAppHomeHeader
         onSearchOpen={onSearchOpen}
         onCategorySelect={(cat) => onCategorySelect(cat._id)}
