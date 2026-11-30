@@ -71,7 +71,13 @@ export interface EmailOtpSendPayload {
 
 export interface EmailOtpVerifyPayload {
   challengeId: string;
+  email: string;
   otp: string;
+}
+
+export interface EmailOtpResendPayload {
+  challengeId: string;
+  email: string;
 }
 
 export interface EmailOtpChallenge {
@@ -85,7 +91,13 @@ export interface WhatsAppOtpSendPayload {
 
 export interface WhatsAppOtpVerifyPayload {
   challengeId: string;
+  phone: string;
   otp: string;
+}
+
+export interface WhatsAppOtpResendPayload {
+  challengeId: string;
+  phone: string;
 }
 
 export interface WhatsAppOtpChallenge {

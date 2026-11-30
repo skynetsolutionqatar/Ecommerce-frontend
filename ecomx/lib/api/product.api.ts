@@ -1,3 +1,4 @@
+import { apiResourcePath } from "@/lib/api/path-segment";
 import { apiDelete, apiGet, apiPatch, apiPost } from "./client";
 import type { PaginationMeta } from "@/types/api.types";
 import type {
@@ -11,14 +12,14 @@ export const productApi = {
   getAll: (params?: ProductQueryParams) =>
     apiGet<{ products: ApiProduct[] }>("/products", params as Record<string, unknown>),
 
-  getById: (id: string) => apiGet<{ product: ApiProduct }>(`/products/${id}`),
+  getById: (id: string) => apiGet<{ product: ApiProduct }>(apiResourcePath("/products", id)),
 
   getBySlug: (slug: string) =>
-    apiGet<{ product: ApiProduct }>(`/products/slug/${slug}`),
+    apiGet<{ product: ApiProduct }>(apiResourcePath("/products/slug", slug)),
 
   getByCategory: (categoryId: string, params?: ProductQueryParams) =>
     apiGet<{ products: ApiProduct[] }>(
-      `/products/category/${categoryId}`,
+      apiResourcePath("/products/category", categoryId),
       params as Record<string, unknown>
     ),
 
@@ -26,9 +27,9 @@ export const productApi = {
     apiPost<{ product: ApiProduct }>("/products/add", payload),
 
   update: (id: string, payload: UpdateProductPayload) =>
-    apiPatch<{ product: ApiProduct }>(`/products/${id}`, payload),
+    apiPatch<{ product: ApiProduct }>(apiResourcePath("/products", id), payload),
 
-  delete: (id: string) => apiDelete<{ product: ApiProduct }>(`/products/${id}`),
+  delete: (id: string) => apiDelete<{ product: ApiProduct }>(apiResourcePath("/products", id)),
 };
 
 export type ProductsResult = {

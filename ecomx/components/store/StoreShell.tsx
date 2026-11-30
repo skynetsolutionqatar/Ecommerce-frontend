@@ -101,7 +101,7 @@ export default function StoreShell({ children }: { children: ReactNode }) {
           <LoginModal
             open={loginOpen}
             onClose={() => setLoginOpen(false)}
-            onSuccess={() => {}}
+            onSuccess={() => setLoginOpen(false)}
             user={user}
             onLogout={() => {
               logout();

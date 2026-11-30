@@ -60,6 +60,31 @@ export function rootCategories(categories: ApiCategory[]): ApiCategory[] {
   return categories.filter((c) => !categoryParentId(c));
 }
 
+function syntheticParentCategory(child: ApiCategory, parentId: string): ApiCategory {
+  const ref = typeof child.parent === "object" && child.parent ? child.parent : null;
+  return {
+    _id: parentId,
+    tenantId: child.tenantId,
+    name: ref?.name ?? "Shop",
+    slug: ref?.slug ?? parentId,
+    isActive: true,
+  };
+}
+
+/**
+ * One row per parent when the API only returns leaf categories (`isParent: false`).
+ * Product scope for each row still uses {@link categoryScopeIds} so child SKUs load.
+ */
+export function parentDepartmentCategories(categories: ApiCategory[]): ApiCategory[] {
+  const byParent = new Map<string, ApiCategory>();
+  for (const child of categories) {
+    const parentId = categoryParentId(child);
+    if (!parentId || byParent.has(parentId)) continue;
+    byParent.set(parentId, syntheticParentCategory(child, parentId));
+  }
+  return [...byParent.values()].sort((a, b) => a.name.localeCompare(b.name));
+}
+
 /**
  * Departments for the mobile categories rail.
  * The store query returns child categories (`isParent: false`), so a parent-only
@@ -67,7 +92,9 @@ export function rootCategories(categories: ApiCategory[]): ApiCategory[] {
  */
 export function departmentCategories(categories: ApiCategory[]): ApiCategory[] {
   const roots = rootCategories(categories);
-  return roots.length > 0 ? roots : categories;
+  if (roots.length > 0) return roots;
+  const grouped = parentDepartmentCategories(categories);
+  return grouped.length > 0 ? grouped : categories;
 }
 
 export function descendantCategoryIds(categories: ApiCategory[], rootId: string): string[] {

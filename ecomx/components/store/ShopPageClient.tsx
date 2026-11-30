@@ -51,7 +51,7 @@ export default function ShopPageClient() {
 
   return (
     <>
-      <div className="md:hidden">
+      <div className="flex min-h-0 flex-1 flex-col md:hidden">
         {showDeals ? (
           <MobileDealsTab
             cartCount={cartCount}

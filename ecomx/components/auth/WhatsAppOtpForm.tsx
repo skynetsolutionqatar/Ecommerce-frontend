@@ -91,7 +91,7 @@ export default function WhatsAppOtpForm({
     clearError();
     setSending(true);
     try {
-      const res = await authApi.resendWhatsAppOtp({ challengeId });
+      const res = await authApi.resendWhatsAppOtp({ challengeId, phone: phone! });
       setChallengeId(res.data?.challengeId?.trim() || challengeId);
       setResendIn(WHATSAPP_RESEND_SECONDS);
     } catch (error) {
@@ -108,7 +108,7 @@ export default function WhatsAppOtpForm({
     }
     clearError();
     try {
-      const result = await confirmWhatsAppOtp(challengeId, otp);
+      const result = await confirmWhatsAppOtp(challengeId, otp, phone!);
       signedInUser.current = result.storeUser;
       return true;
     } catch (error) {

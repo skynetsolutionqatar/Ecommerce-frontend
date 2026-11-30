@@ -1,3 +1,4 @@
+import { apiResourcePath } from "@/lib/api/path-segment";
 import { apiDelete, apiGet, apiPatch, apiPost } from "./client";
 import type { PaginationMeta } from "@/types/api.types";
 import type { AddToCartPayload, ApiCart, CartGetResponse, CartMutationResponse, UpdateCartItemPayload } from "@/types/cart.types";
@@ -8,9 +9,9 @@ export const cartApi = {
   add: (payload: AddToCartPayload) => apiPost<CartMutationResponse>("/cart/add", payload),
 
   updateItem: (itemId: string, payload: UpdateCartItemPayload) =>
-    apiPatch<CartMutationResponse>(`/cart/items/${itemId}`, payload),
+    apiPatch<CartMutationResponse>(apiResourcePath("/cart/items", itemId), payload),
 
-  removeItem: (itemId: string) => apiDelete<CartMutationResponse>(`/cart/items/${itemId}`),
+  removeItem: (itemId: string) => apiDelete<CartMutationResponse>(apiResourcePath("/cart/items", itemId)),
 
   clear: () => apiDelete<Record<string, never>>("/cart"),
 };

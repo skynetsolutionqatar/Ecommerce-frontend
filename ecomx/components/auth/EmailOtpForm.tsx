@@ -82,7 +82,7 @@ export default function EmailOtpForm({
     clearError();
     setSending(true);
     try {
-      const res = await authApi.resendEmailOtp({ challengeId });
+      const res = await authApi.resendEmailOtp({ challengeId, email });
       const id = res.data?.challengeId?.trim() || challengeId;
       setChallengeId(id);
       setResendIn(OTP_RESEND_SECONDS);
@@ -100,7 +100,7 @@ export default function EmailOtpForm({
     }
     clearError();
     try {
-      const result = await confirmEmailOtp(challengeId, otp);
+      const result = await confirmEmailOtp(challengeId, otp, email);
       signedInUser.current = result.storeUser;
       return true;
     } catch (error) {

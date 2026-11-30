@@ -1,3 +1,4 @@
+import { apiResourcePath } from "@/lib/api/path-segment";
 import { apiDelete, apiGet, apiPatch, apiPost } from "./client";
 import type { PaginationMeta } from "@/types/api.types";
 import type {
@@ -11,18 +12,18 @@ export const categoryApi = {
   getAll: (params?: CategoryQuery) =>
     apiGet<{ categories: ApiCategory[] }>("/categories", params as Record<string, unknown>),
 
-  getById: (id: string) => apiGet<{ category: ApiCategory }>(`/categories/${id}`),
+  getById: (id: string) => apiGet<{ category: ApiCategory }>(apiResourcePath("/categories", id)),
 
   getBySlug: (slug: string) =>
-    apiGet<{ category: ApiCategory }>(`/categories/slug/${slug}`),
+    apiGet<{ category: ApiCategory }>(apiResourcePath("/categories/slug", slug)),
 
   create: (payload: CreateCategoryPayload) =>
     apiPost<{ category: ApiCategory }>("/categories/add", payload),
 
   update: (id: string, payload: UpdateCategoryPayload) =>
-    apiPatch<{ category: ApiCategory }>(`/categories/${id}`, payload),
+    apiPatch<{ category: ApiCategory }>(apiResourcePath("/categories", id), payload),
 
-  delete: (id: string) => apiDelete<{ category: ApiCategory }>(`/categories/${id}`),
+  delete: (id: string) => apiDelete<{ category: ApiCategory }>(apiResourcePath("/categories", id)),
 };
 
 export type CategoriesResult = {

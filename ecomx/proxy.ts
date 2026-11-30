@@ -66,9 +66,11 @@ export function proxy(request: NextRequest) {
 
   if (isAuthRoute && !isAuthenticated) {
     const rawRedirect = request.nextUrl.searchParams.get("redirect");
-    const redirect = rawRedirect ? sanitizeRedirectPath(rawRedirect) : null;
-    if (redirect && !redirect.startsWith(ROUTE_PREFIX.ADMIN)) {
-      return NextResponse.redirect(new URL("/", request.url));
+    const redirect = rawRedirect ? sanitizeRedirectPath(rawRedirect, "") : null;
+    if (redirect?.startsWith(ROUTE_PREFIX.ADMIN)) {
+      const url = request.nextUrl.clone();
+      url.searchParams.delete("redirect");
+      return NextResponse.redirect(url);
     }
   }
 

@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { motion, useReducedMotion } from "framer-motion";
+import { useMobileTabBarReveal } from "@/hooks/useMobileTabBarReveal";
 import { Grid3x3, Home, ShoppingCart, Tag, User } from "lucide-react";
 import { Colors } from "@/lib/theme";
 import { ROUTES } from "@/lib/routes";
@@ -130,6 +131,8 @@ export default function MobileStoreTabBar({
 }) {
   const pathname = usePathname() ?? "/";
   const searchParams = useSearchParams();
+  const reduceMotion = useReducedMotion();
+  const { visible: barVisible } = useMobileTabBarReveal(cartOpen);
   const dealsActive = pathname === ROUTES.shop && searchParams.get("deals") === "1";
 
   const activeTab = (): TabKey => {
@@ -145,14 +148,24 @@ export default function MobileStoreTabBar({
 
   const accountHref = ROUTES.account;
 
+  const showBar = reduceMotion || barVisible;
+
   return (
-    <nav
+    <motion.nav
       aria-label="Store"
+      aria-hidden={!showBar}
+      initial={false}
+      animate={{
+        y: showBar ? 0 : 120,
+        opacity: showBar ? 1 : 0,
+      }}
+      transition={{ duration: 0.22, ease: [0.25, 0.46, 0.45, 0.94] }}
       className="mobile-store-tab-bar pointer-events-none fixed inset-x-0 bottom-0 z-[140] md:hidden"
     >
       <div
-        className="pointer-events-auto mx-3"
-        style={{ paddingBottom: "max(10px, env(safe-area-inset-bottom))" }}
+        className={`mx-3 pb-[max(10px,env(safe-area-inset-bottom,0px))] ${
+          showBar ? "pointer-events-auto" : "pointer-events-none"
+        }`}
       >
         <div
           className="relative overflow-visible rounded-2xl border border-gray-200/90 bg-white/95 shadow-[0_6px_24px_rgba(15,23,42,0.14)] backdrop-blur-md"
@@ -204,6 +217,6 @@ export default function MobileStoreTabBar({
           </div>
         </div>
       </div>
-    </nav>
+    </motion.nav>
   );
 }

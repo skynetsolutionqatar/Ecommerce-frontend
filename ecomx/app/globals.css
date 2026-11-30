@@ -339,25 +339,31 @@ html:not(:has(.admin-shell)) {
  */
 @media (max-width: 767px) {
   html:has(.store-shell--mobile-web) {
+    width: 100%;
+    max-width: 100%;
     min-height: 100dvh;
+    overflow-x: hidden;
     -webkit-text-size-adjust: 100%;
+    --store-max-width: 100%;
   }
 
   body:has(.store-shell--mobile-web) {
+    width: 100%;
+    max-width: 100%;
     min-height: 100dvh;
+    overflow-x: hidden;
     -webkit-overflow-scrolling: touch;
   }
 
-  html.store-mobile-browser-chrome:has(.store-shell--mobile-web),
-  html.store-mobile-browser-chrome:has(.store-shell--mobile-web) body {
-    /* Slight overflow so Chrome/Safari can hide the URL bar when the page scrolls. */
-    min-height: calc(100dvh + 2px);
-    overflow-y: auto;
-  }
-
   .store-shell--mobile-web {
-    --mobile-tab-bar-space: calc(88px + max(10px, env(safe-area-inset-bottom)));
+    --mobile-tab-bar-space: calc(88px + max(10px, env(safe-area-inset-bottom, 0px)));
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
+    min-height: 100vh;
     min-height: 100dvh;
+    min-height: -webkit-fill-available;
+    -webkit-tap-highlight-color: transparent;
   }
 
   .store-shell--mobile-web .store-mobile-main {
@@ -373,8 +379,16 @@ html:not(:has(.admin-shell)) {
     padding-bottom: 0;
   }
 
+  .store-shell--mobile-web .store-mobile-main:has(.mobile-categories-tab) {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
   .store-shell--mobile-web .mobile-store-tab-bar {
     padding-bottom: env(safe-area-inset-bottom, 0px);
+    transform: translateZ(0);
+    backface-visibility: hidden;
   }
 
   .store-shell--mobile-web .cookie-consent-bar {
@@ -383,5 +397,75 @@ html:not(:has(.admin-shell)) {
 
   html:has(.store-shell--mobile-web) {
     --mobile-home-header-height: 168px;
+  }
+
+  /*
+   * iOS: 16px+ on focusable fields avoids automatic zoom (Safari).
+   * Android: same size keeps tap targets readable; use manipulation to reduce double-tap delay.
+   */
+  .store-shell--mobile-web input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="button"]):not([type="submit"]),
+  .store-shell--mobile-web select,
+  .store-shell--mobile-web textarea,
+  .auth-mobile-root input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="button"]):not([type="submit"]),
+  .auth-mobile-root select,
+  .auth-mobile-root textarea {
+    font-size: 16px;
+  }
+
+  .store-shell--mobile-web button,
+  .store-shell--mobile-web a,
+  .auth-mobile-root button,
+  .auth-mobile-root a {
+    touch-action: manipulation;
+  }
+
+  .store-shell--mobile-web input[type="search"] {
+    -webkit-appearance: none;
+    appearance: none;
+  }
+}
+
+/*
+ * Auth routes (login / register) — full viewport on iOS (notch) and Android Chrome.
+ * Keeps white background edge-to-edge; safe-area padding is on shells, not the layout.
+ */
+.auth-mobile-root {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+  min-height: -webkit-fill-available;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
+  background-color: #ffffff;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+html:has(.auth-mobile-root) {
+  width: 100%;
+  max-width: 100%;
+  min-height: 100%;
+  overflow-x: hidden;
+  background-color: #ffffff;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body:has(.auth-mobile-root).app-body {
+  width: 100%;
+  max-width: 100%;
+  min-height: 100%;
+  overflow-x: hidden;
+  background-color: #ffffff;
+  -webkit-tap-highlight-color: transparent;
+}
+
+@supports (padding: env(safe-area-inset-top)) {
+  .store-shell--mobile-web .store-mobile-main {
+    padding-left: max(0px, env(safe-area-inset-left));
+    padding-right: max(0px, env(safe-area-inset-right));
   }
 }

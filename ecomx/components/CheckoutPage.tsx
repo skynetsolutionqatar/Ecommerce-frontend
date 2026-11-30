@@ -53,6 +53,11 @@ import {
 } from "@/lib/utils";
 import { trackGuestActivityIfAnonymous } from "@/lib/store/guest-activity-helpers";
 import { submitGuestPhone } from "@/lib/store/guest-activity-link";
+import CheckoutPaymentMethodPicker from "@/components/store/CheckoutPaymentMethodPicker";
+import {
+  DEFAULT_CHECKOUT_PAYMENT,
+  type CheckoutPaymentMethodId,
+} from "@/lib/store/checkout-payment-options";
 
 const DeliveryMapPicker = dynamic(() => import("@/components/store/DeliveryMapPicker"), {
   ssr: false,
@@ -166,6 +171,8 @@ export default function CheckoutPage({
   const [addressPickerOpen, setAddressPickerOpen] = useState(false);
   const [selectedSavedAddressId, setSelectedSavedAddressId] = useState<string | null>(null);
   const [saveAsDefault, setSaveAsDefault] = useState(false);
+  const [paymentMethod, setPaymentMethod] =
+    useState<CheckoutPaymentMethodId>(DEFAULT_CHECKOUT_PAYMENT);
   const defaultSavedAddressAppliedRef = useRef(false);
   const addressSyncRef = useRef(false);
   const checkoutTrackedRef = useRef(false);
@@ -1015,6 +1022,8 @@ export default function CheckoutPage({
         placing={placing}
         submitError={submitError}
         onPlaceOrder={() => void handlePlaceOrder()}
+        paymentMethod={paymentMethod}
+        onPaymentMethod={setPaymentMethod}
       />
     </div>
     <div className={`${tw.pageTopOffset} hidden min-h-screen ${tw.sectionBg} pb-20 md:block`}>
@@ -1343,19 +1352,12 @@ export default function CheckoutPage({
             {step === 3 && (
               <div className="flex flex-col gap-4">
                 <h3 className="mb-1 font-display text-[22px] font-bold text-primary">Payment</h3>
-                <div className="rounded-xl border-2 border-primary bg-primary/5 px-4 py-3.5">
-                  <div className="flex items-center gap-3">
-                    <span className="flex h-10 w-10 items-center justify-center rounded-full bg-primary text-lg text-white">
-                      💵
-                    </span>
-                    <div>
-                      <p className="text-sm font-bold text-primary">Cash on Delivery</p>
-                      <p className="text-sm md:text-xs text-muted">Pay when your order arrives</p>
-                    </div>
-                  </div>
-                </div>
+                <CheckoutPaymentMethodPicker
+                  selected={paymentMethod}
+                  onSelect={setPaymentMethod}
+                />
                 <div className="rounded-xl border border-gray-200 bg-gray-50 px-4 py-3.5 text-[13px] text-gray-700">
-                  ✓ No online payment required · Pay the delivery agent in QAR
+                  ✓ Online options are coming soon · Orders today use cash on delivery in QAR
                 </div>
                 {showSaveAsDefaultCheckbox ? (
                   <label className="flex cursor-pointer items-center gap-2 text-sm text-gray-700">

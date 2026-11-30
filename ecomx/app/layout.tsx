@@ -14,6 +14,8 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
+  /** Keeps `position: fixed` bottom tab bar aligned when the browser UI shows/hides. */
+  interactiveWidget: "resizes-content",
   themeColor: "#0a255d",
   colorScheme: "light",
 };
@@ -46,8 +48,7 @@ export default function RootLayout({
       style={themeToCssProperties(client.theme)}
     >
       <body
-        className={`${urbanist.className} flex min-h-full min-h-[100dvh] flex-col overflow-x-hidden font-sans antialiased`}
-        style={{ background: "#f1f3f6" }}
+        className={`${urbanist.className} app-body flex min-h-full min-h-[100dvh] flex-col overflow-x-hidden bg-[#f1f3f6] font-sans antialiased`}
       >
         <QueryProvider>
           <AuthInitializer>

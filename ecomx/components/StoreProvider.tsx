@@ -18,6 +18,7 @@ import { clearCheckoutAddress } from "@/lib/store/checkout-address-cache";
 import { isPhoneViewport } from "@/lib/store/mobile-chrome";
 import { authUserToStoreUser } from "@/lib/auth-utils";
 import { apiProductToStoreProduct } from "@/lib/store/product-mapper";
+import { AUTH_ROUTES, sanitizeRedirectPath } from "@/lib/config";
 import { ROUTES, shopUrl } from "@/lib/routes";
 import { useAuthStore, selectIsAuthenticated } from "@/store/auth.store";
 import { useCart } from "@/hooks/useCart";
@@ -64,7 +65,26 @@ export default function StoreProvider({ children }: { children: ReactNode }) {
   const [cartOpen, setCartOpen] = useState(false);
   const [wishlistOpen, setWishlistOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
-  const [loginOpen, setLoginOpen] = useState(false);
+  const [loginOpen, setLoginModalOpen] = useState(false);
+
+  const setLoginOpen = useCallback(
+    (open: boolean) => {
+      if (!open) {
+        setLoginModalOpen(false);
+        return;
+      }
+      if (isPhoneViewport()) {
+        const returnPath = sanitizeRedirectPath(
+          `${window.location.pathname}${window.location.search}`,
+          ROUTES.account
+        );
+        router.push(`${AUTH_ROUTES.login}?redirect=${encodeURIComponent(returnPath)}`);
+        return;
+      }
+      setLoginModalOpen(true);
+    },
+    [router]
+  );
 
   const { cart, addToCart, buyNow, updateCart, removeFromCart, refreshCart } = useCart();
 
@@ -298,6 +318,7 @@ export default function StoreProvider({ children }: { children: ReactNode }) {
       handleToggleWishlist,
       handleRemoveFromWishlist,
       addWishlistToCart,
+      setLoginOpen,
     ]
   );
 

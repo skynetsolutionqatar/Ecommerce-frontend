@@ -5,6 +5,7 @@ import toast from "react-hot-toast";
 import LazyMount from "@/components/LazyMount";
 import WriteReviewModal from "@/components/store/WriteReviewModal";
 import ProductBreadcrumb from "@/components/store/product/ProductBreadcrumb";
+import ProductDetailAccordion from "@/components/store/product/ProductDetailAccordion";
 import ProductDetailTabs from "@/components/store/product/ProductDetailTabs";
 import ProductGallery from "@/components/store/product/ProductGallery";
 import ProductPurchasePanel from "@/components/store/product/ProductPurchasePanel";
@@ -22,7 +23,6 @@ import {
   getProductTrustBadges,
   getRecommendedLabel,
 } from "@/lib/store/product-display";
-import { MOBILE_SAFE_TOP } from "@/lib/store/mobile-chrome";
 import { tw } from "@/lib/theme";
 import type { Product, WishlistItem } from "@/lib/types";
 
@@ -94,22 +94,23 @@ export default function ProductPage({
 
   return (
     <div
-      className={`min-h-screen pb-10 ${MOBILE_SAFE_TOP} md:pt-[var(--page-top)]`}
+      className="min-h-screen pb-24 max-md:pt-0 md:pb-10 md:pt-[var(--page-top)]"
       style={{ background: "#f1f3f6" }}
     >
-      <div className={`${tw.storeContainer} flex flex-col gap-3 pt-2 md:pt-4`}>
+      <div className={`${tw.storeContainer} flex flex-col gap-3 max-md:max-w-none max-md:px-0 max-md:pt-0 md:pt-4`}>
         <div className="hidden md:block">
           <ProductBreadcrumb crumbs={crumbs} onNavigateBack={onBack} />
         </div>
 
-        <div className="rounded-2xl border border-gray-100 bg-white px-4 py-6 shadow-sm sm:px-6 md:px-8 lg:py-8">
+        <div className="rounded-2xl border border-gray-100 bg-white px-4 py-6 shadow-sm max-md:rounded-none max-md:border-0 max-md:bg-transparent max-md:p-0 max-md:shadow-none sm:px-6 md:px-8 lg:py-8">
           {product.sku ? (
-            <div className="mb-2 flex justify-end">
+            <div className="mb-2 hidden flex justify-end md:flex">
               <span className="text-[12px] md:text-[11px] text-gray-400">SKU: {product.sku}</span>
             </div>
           ) : null}
 
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-[58%_42%] xl:grid-cols-[60%_40%]">
+          <div className="grid grid-cols-1 gap-6 max-md:gap-3 lg:grid-cols-[58%_42%] xl:grid-cols-[60%_40%]">
+            <div className="max-md:w-full max-md:bg-white">
             <ProductGallery
               product={product}
               discount={discount}
@@ -119,7 +120,9 @@ export default function ProductPage({
               onBack={onBack}
               onHome={onHome}
             />
+            </div>
 
+            <div className="max-md:mx-3 max-md:rounded-2xl max-md:border max-md:border-gray-100 max-md:bg-white max-md:p-4 max-md:shadow-sm">
             <ProductPurchasePanel
               product={product}
               discount={discount}
@@ -127,16 +130,11 @@ export default function ProductPage({
               trustBadges={trustBadges}
               purchase={purchase}
             />
+            </div>
           </div>
         </div>
 
         <LazyMount>
-          <ProductDetailTabs
-            product={product}
-            productSpecs={productSpecs}
-            productHighlights={productHighlights}
-          />
-
           <ProductReviewsSection
             product={product}
             reviews={reviews}
@@ -146,6 +144,17 @@ export default function ProductPage({
               hasReviewableOrder: !!reviewEligibility.reviewableOrder,
             }}
             onWriteReview={handleWriteReview}
+          />
+
+          <ProductDetailAccordion
+            product={product}
+            productSpecs={productSpecs}
+            productHighlights={productHighlights}
+          />
+          <ProductDetailTabs
+            product={product}
+            productSpecs={productSpecs}
+            productHighlights={productHighlights}
           />
 
           <RelatedProductsSection

@@ -30,10 +30,8 @@ export async function downloadReportTablePdf({
 }) {
   const { columns: pdfColumns, rows: pdfRows } = prepareTablePdfData(columns, rows, selectedKeys);
 
-  const [{ pdf }, { default: TablePdfDocument }] = await Promise.all([
-    import("@react-pdf/renderer"),
-    import("@/lib/pdf/TablePdfDocument"),
-  ]);
+  const { pdf } = await import("@react-pdf/renderer");
+  const { default: TablePdfDocument } = await import("@/lib/pdf/TablePdfDocument");
 
   const blob = await pdf(
     React.createElement(TablePdfDocument, {
@@ -42,7 +40,7 @@ export async function downloadReportTablePdf({
       rows: pdfRows,
       generatedAt: defaultGeneratedAt(),
       totalRows: pdfRows.length,
-    })
+    }),
   ).toBlob();
 
   const url = URL.createObjectURL(blob);

@@ -13,6 +13,16 @@ export function isPhoneViewport(): boolean {
   return typeof window !== "undefined" && window.matchMedia("(max-width: 767px)").matches;
 }
 
+/** iOS Safari / iPadOS — avoid URL-bar scroll tricks that shrink the visual viewport. */
+export function isIosWebKit(): boolean {
+  if (typeof navigator === "undefined") return false;
+  const ua = navigator.userAgent;
+  return (
+    /iPad|iPhone|iPod/.test(ua) ||
+    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)
+  );
+}
+
 export function shouldShowMobileTabBar(pathname: string): boolean {
   return !MOBILE_TAB_HIDE_PREFIXES.some(
     (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
@@ -65,3 +75,11 @@ export function shouldHideHeaderOnAccount(pathname: string): boolean {
 }
 
 export const MOBILE_SAFE_TOP = "pt-[max(8px,env(safe-area-inset-top))]";
+
+/** Bottom inset for fixed tab bar + home indicator (iOS) — single application in MobileStoreTabBar. */
+export const MOBILE_TAB_BAR_SAFE_BOTTOM =
+  "max(10px, env(safe-area-inset-bottom, 0px))" as const;
+
+/** Auth card/footer padding above home indicator when not using the tab bar. */
+export const MOBILE_AUTH_SAFE_BOTTOM =
+  "max(calc(12px + env(safe-area-inset-bottom, 0px)), 20px)" as const;

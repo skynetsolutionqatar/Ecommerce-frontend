@@ -1,3 +1,4 @@
+import { apiResourcePath } from "@/lib/api/path-segment";
 import { apiDelete, apiGet, apiPatch, apiPost } from "./client";
 import type { PaginationMeta } from "@/types/api.types";
 import type {
@@ -15,22 +16,22 @@ export const contentPageApi = {
     ),
 
   getById: (id: string) =>
-    apiGet<{ contentPage: ApiContentPage }>(`/content-pages/${id}`),
+    apiGet<{ contentPage: ApiContentPage }>(apiResourcePath("/content-pages", id)),
 
   getBySlug: (slug: string) =>
-    apiGet<{ contentPage: ApiContentPage }>(`/content-pages/slug/${slug}`),
+    apiGet<{ contentPage: ApiContentPage }>(apiResourcePath("/content-pages/slug", slug)),
 
   getManageBySlug: (slug: string) =>
-    apiGet<{ contentPage: ApiContentPage }>(`/content-pages/manage/slug/${slug}`),
+    apiGet<{ contentPage: ApiContentPage }>(apiResourcePath("/content-pages/manage/slug", slug)),
 
   create: (payload: CreateContentPagePayload) =>
     apiPost<{ contentPage: ApiContentPage }>("/content-pages/add", payload),
 
   update: (id: string, payload: UpdateContentPagePayload) =>
-    apiPatch<{ contentPage: ApiContentPage }>(`/content-pages/${id}`, payload),
+    apiPatch<{ contentPage: ApiContentPage }>(apiResourcePath("/content-pages", id), payload),
 
   delete: (id: string) =>
-    apiDelete<{ contentPage: ApiContentPage }>(`/content-pages/${id}`),
+    apiDelete<{ contentPage: ApiContentPage }>(apiResourcePath("/content-pages", id)),
 };
 
 export type ContentPagesResult = {

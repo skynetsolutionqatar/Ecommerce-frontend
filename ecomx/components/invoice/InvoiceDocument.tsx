@@ -1,5 +1,3 @@
-"use client";
-
 import type { ReactNode } from "react";
 import { Document, Image, Page, Text, View } from "@react-pdf/renderer";
 

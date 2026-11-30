@@ -6,6 +6,7 @@ import type {
   ForgotPasswordPayload,
   LoginPayload,
   EmailOtpChallenge,
+  EmailOtpResendPayload,
   EmailOtpSendPayload,
   EmailOtpVerifyPayload,
   PhoneOtpChallenge,
@@ -14,6 +15,7 @@ import type {
   RegisterPayload,
   ResetPasswordPayload,
   WhatsAppOtpChallenge,
+  WhatsAppOtpResendPayload,
   WhatsAppOtpSendPayload,
   WhatsAppOtpVerifyPayload,
 } from "@/types/auth.types";
@@ -61,7 +63,7 @@ export const authApi = {
   verifyEmailOtp: (payload: EmailOtpVerifyPayload) =>
     apiPost<AuthResponse>("/auth/email-otp/verify", payload),
 
-  resendEmailOtp: (payload: { challengeId: string }) =>
+  resendEmailOtp: (payload: EmailOtpResendPayload) =>
     apiPost<EmailOtpChallenge>("/auth/email-otp/resend", payload),
 
   sendWhatsAppOtp: (payload: WhatsAppOtpSendPayload) =>
@@ -70,6 +72,6 @@ export const authApi = {
   verifyWhatsAppOtp: (payload: WhatsAppOtpVerifyPayload) =>
     apiPost<AuthResponse>("/auth/whatsapp-otp/verify", payload),
 
-  resendWhatsAppOtp: (payload: { challengeId: string }) =>
+  resendWhatsAppOtp: (payload: WhatsAppOtpResendPayload) =>
     apiPost<WhatsAppOtpChallenge>("/auth/whatsapp-otp/resend", payload),
 };

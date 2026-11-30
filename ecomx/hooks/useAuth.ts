@@ -177,11 +177,11 @@ export function useAuth() {
     }
   }, [clearAuthError, setAuthError]);
 
-  const confirmEmailOtp = useCallback(async (challengeId: string, otp: string) => {
+  const confirmEmailOtp = useCallback(async (challengeId: string, otp: string, email: string) => {
     setLoading(true);
     clearAuthError();
     try {
-      const res = await authApi.verifyEmailOtp({ challengeId, otp });
+      const res = await authApi.verifyEmailOtp({ challengeId, otp, email: email.trim().toLowerCase() });
       const { customer, accessToken, refreshToken } = res.data;
       const normalized = normalizeAuthUser(customer as unknown as Record<string, unknown>);
       setAuth(normalized, accessToken, refreshToken);
@@ -195,11 +195,12 @@ export function useAuth() {
     }
   }, [setAuth, setAuthError, clearAuthError]);
 
-  const confirmWhatsAppOtp = useCallback(async (challengeId: string, otp: string) => {
+  const confirmWhatsAppOtp = useCallback(
+    async (challengeId: string, otp: string, phone: string) => {
     setLoading(true);
     clearAuthError();
     try {
-      const res = await authApi.verifyWhatsAppOtp({ challengeId, otp });
+      const res = await authApi.verifyWhatsAppOtp({ challengeId, otp, phone });
       const { customer, accessToken, refreshToken } = res.data;
       const normalized = normalizeAuthUser(customer as unknown as Record<string, unknown>);
       setAuth(normalized, accessToken, refreshToken);
@@ -211,7 +212,8 @@ export function useAuth() {
     } finally {
       setLoading(false);
     }
-  }, [setAuth, setAuthError, clearAuthError]);
+  },
+  [setAuth, setAuthError, clearAuthError]);
 
   const confirmPhoneOtp = useCallback(async (reqId: string, otp: string) => {
     setLoading(true);

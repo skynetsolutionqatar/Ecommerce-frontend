@@ -6,9 +6,10 @@ import { ChevronLeft } from "lucide-react";
 import StoreProductCard from "@/components/store/StoreProductCard";
 import MobileTabTitleHeader from "@/components/store/mobile/MobileTabTitleHeader";
 import { useCategories, STORE_CATEGORY_QUERY } from "@/hooks/useCategories";
+import { useCategoryScopeProducts } from "@/hooks/useCategoryScopeProducts";
 import { useProducts } from "@/hooks/useProducts";
 import { MOBILE_TAB_BAR_HEIGHT_PX } from "@/lib/store/mobile-chrome";
-import { resolveCategoryId } from "@/lib/store/category-utils";
+import { categoryScopeIds, resolveCategoryId } from "@/lib/store/category-utils";
 import { ROUTES, shopUrl } from "@/lib/routes";
 import { PRODUCT_STATUS } from "@/lib/Constant";
 import type { ApiProduct } from "@/types/product.types";
@@ -41,14 +42,17 @@ export default function MobileShopListingTab({
     ? categories.find((c) => c._id === categoryId)?.name
     : undefined;
 
+  const scopeIds = useMemo(() => {
+    if (!categoryId || !categories.length) return undefined;
+    return categoryScopeIds(categories, categoryId);
+  }, [categories, categoryId]);
+
   const query = useMemo(
     () => ({
       status: PRODUCT_STATUS.ACTIVE,
       limit: 40,
-      page: 1,
       sortBy: "createdAt" as const,
       sortOrder: "desc" as const,
-      ...(categoryId ? { categoryId } : {}),
       ...(search ? { search } : {}),
       ...(brand ? { brand } : {}),
       ...(searchParams.get("sale") === "1" ? { hasDiscount: true } : {}),
@@ -58,11 +62,23 @@ export default function MobileShopListingTab({
         ? { maxPrice: Number(searchParams.get("maxPrice")) }
         : {}),
     }),
-    [brand, categoryId, search, searchParams]
+    [brand, search, searchParams]
   );
 
-  const { data, isLoading, isError, refetch } = useProducts(query);
-  const products = data?.products ?? [];
+  const scopedProducts = useCategoryScopeProducts(
+    scopeIds,
+    query,
+    Boolean(categoryId) && categories.length > 0
+  );
+  const flatQuery = useMemo(() => ({ ...query, page: 1, ...(categoryId ? { categoryId } : {}) }), [
+    categoryId,
+    query,
+  ]);
+  const flatProducts = useProducts(flatQuery, !categoryId);
+
+  const activeQuery = categoryId ? scopedProducts : flatProducts;
+  const { isLoading, isError, refetch } = activeQuery;
+  const products = activeQuery.data?.products ?? [];
   const title = categoryName ?? (search ? `“${search}”` : "Products");
 
   const openProduct = (product: ApiProduct) => {

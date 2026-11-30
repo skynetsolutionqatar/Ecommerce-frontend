@@ -42,7 +42,7 @@ export default function DownloadInvoiceButton({
       disabled={loading}
       className={
         className ??
-        "rounded-xl border border-border bg-white py-2.5 text-sm font-bold text-primary hover:bg-gray-50 disabled:opacity-50"
+        "w-full rounded-xl border border-border bg-white py-2.5 text-sm font-bold text-primary hover:bg-gray-50 disabled:opacity-50 max-md:min-h-11"
       }
     >
       {loading ? "Downloading…" : "Download Invoice"}

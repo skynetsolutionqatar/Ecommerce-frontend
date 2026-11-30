@@ -3,7 +3,9 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import MobileAccountTab from "@/components/store/mobile/MobileAccountTab";
+import MobileStackHeader from "@/components/store/mobile/MobileStackHeader";
 import { MOBILE_SAFE_TOP, shouldHideHeaderOnAccount } from "@/lib/store/mobile-chrome";
+import { ROUTES } from "@/lib/routes";
 import { useState } from "react";
 import * as Icons from "@/components/Icons";
 import AccountChangePasswordSection from "@/components/store/AccountChangePasswordSection";
@@ -160,6 +162,12 @@ export default function AccountPageClient() {
   };
 
   const navActive: AccountSection = activeSection;
+  const mobileSectionTitle =
+    activeSection === "addresses"
+      ? "Saved addresses"
+      : activeSection === "password"
+        ? "Password"
+        : "Profile";
 
   return (
     <>
@@ -172,13 +180,26 @@ export default function AccountPageClient() {
           onWishlistOpen={() => setWishlistOpen(true)}
         />
       ) : null}
+      {!isAccountHub ? (
+        <div className="md:hidden">
+          <MobileStackHeader
+            onBack={() => router.push(ROUTES.account)}
+            onHome={() => router.push(ROUTES.home)}
+            title={mobileSectionTitle}
+          />
+        </div>
+      ) : null}
       <div
         className={`${accountTopPad} min-h-screen bg-[#f1f3f6] pb-16 ${
-          isAccountHub ? "hidden lg:block" : ""
+          isAccountHub ? "hidden lg:block" : "max-md:pt-0"
         }`}
       >
       <div className="mx-auto max-w-[1200px] px-4 pt-2 sm:px-6">
-        <button type="button" onClick={() => router.back()} className={`${tw.storeBackLink} mb-4`}>
+        <button
+          type="button"
+          onClick={() => router.push(ROUTES.account)}
+          className={`${tw.storeBackLink} mb-4 hidden md:inline-flex`}
+        >
           <Icons.ChevronLeft /> Back
         </button>
 

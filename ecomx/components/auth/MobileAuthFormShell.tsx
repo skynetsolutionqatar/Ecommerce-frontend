@@ -1,0 +1,1 @@
+export { AuthStoreFormShell as MobileAuthFormShell } from "@/components/auth/AuthStoreFormShell";

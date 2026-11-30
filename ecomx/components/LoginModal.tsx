@@ -201,6 +201,20 @@ export default function LoginModal({
     }
   }, [open, clearError, initialMode]);
 
+  useEffect(() => {
+    if (!open) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [open, onClose]);
+
   if (!open) return null;
 
   const displayName = form.name || user?.name || "Guest";
@@ -426,6 +440,8 @@ export default function LoginModal({
 
   return (
     <div
+      role="dialog"
+      aria-modal="true"
       onClick={onClose}
       className="fixed inset-0 z-[500] overflow-y-auto overscroll-y-contain bg-[#030712]/75 backdrop-blur-xl animate-fade-in"
     >

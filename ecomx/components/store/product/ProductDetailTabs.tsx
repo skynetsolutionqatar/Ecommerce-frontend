@@ -20,7 +20,7 @@ export default function ProductDetailTabs({
   const [tab, setTab] = useState<Tab>("Description");
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-gray-100 bg-white px-4 shadow-sm sm:px-6 md:px-8">
+    <div className="hidden overflow-hidden rounded-2xl border border-gray-100 bg-white px-4 shadow-sm sm:px-6 md:block md:px-8">
       <div className="flex overflow-x-auto border-b border-gray-200">
         {TABS.map((t) => (
           <button
@@ -70,29 +70,17 @@ export default function ProductDetailTabs({
             )
           ) : null}
           {tab === "Downloads" ? (
-            <div className="flex flex-col gap-3">
-              {[
-                "Product Datasheet",
-                "Quick Start Guide",
-                "Warranty Certificate",
-                "VAT Compliance Certificate",
-              ].map((doc) => (
-                <div
-                  key={doc}
-                  className="flex items-center justify-between rounded-lg border border-gray-200 px-4 py-3"
-                >
-                  <span className="flex items-center gap-2 text-[13px] font-medium text-gray-700">
-                    <span className="text-blue-600">📄</span> {doc}
-                  </span>
-                  <button
-                    type="button"
-                    className="cursor-pointer border-0 bg-transparent text-[13px] md:text-[12px] font-bold text-blue-600 hover:underline"
-                  >
-                    Download PDF
-                  </button>
-                </div>
-              ))}
-            </div>
+            <p className="text-sm leading-relaxed text-gray-500">
+              PDF datasheets and guides for this product are not listed yet. Call{" "}
+              <a href="tel:+97444311525" className="font-semibold text-[#0a255d]">
+                +974 4431 1525
+              </a>{" "}
+              or email{" "}
+              <a href="mailto:info@skynetqatar.com" className="font-semibold text-[#0a255d]">
+                info@skynetqatar.com
+              </a>{" "}
+              for documents.
+            </p>
           ) : null}
           {tab === "Support" ? (
             <ul className="flex flex-col gap-3">

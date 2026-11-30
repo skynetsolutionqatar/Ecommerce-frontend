@@ -9,6 +9,11 @@ import { formatPrice, sanitizeQatarPhoneInput } from "@/lib/utils";
 import type { CartItem } from "@/lib/types";
 import type { ApiAreaSearchResult } from "@/types/location.types";
 import type { PublicDeliverySettings } from "@/types/delivery-settings.types";
+import CheckoutPaymentMethodPicker from "@/components/store/CheckoutPaymentMethodPicker";
+import {
+  checkoutPaymentLabel,
+  type CheckoutPaymentMethodId,
+} from "@/lib/store/checkout-payment-options";
 
 const DeliveryMapPicker = dynamic(() => import("@/components/store/DeliveryMapPicker"), {
   ssr: false,
@@ -63,6 +68,8 @@ export default function MobileCheckoutView({
   placing,
   submitError,
   onPlaceOrder,
+  paymentMethod,
+  onPaymentMethod,
 }: {
   cartCount: number;
   cart: CartItem[];
@@ -104,6 +111,8 @@ export default function MobileCheckoutView({
   placing: boolean;
   submitError?: string;
   onPlaceOrder: () => void;
+  paymentMethod: CheckoutPaymentMethodId;
+  onPaymentMethod: (id: CheckoutPaymentMethodId) => void;
 }) {
   return (
     <div className="mobile-checkout flex min-h-[100dvh] flex-col bg-[#f1f3f6]">
@@ -114,7 +123,7 @@ export default function MobileCheckoutView({
         <div>
           <h1 className="text-[18px] font-extrabold leading-tight text-gray-900">Checkout</h1>
           <p className="text-xs text-gray-500">
-            {cartCount} {cartCount === 1 ? "item" : "items"} · Cash on delivery
+            {cartCount} {cartCount === 1 ? "item" : "items"} · {checkoutPaymentLabel(paymentMethod)}
           </p>
         </div>
       </header>
@@ -244,15 +253,13 @@ export default function MobileCheckoutView({
           ))}
         </section>
 
-        <section className="flex items-center gap-3 rounded-xl border border-gray-200 bg-white p-4">
-          <span className="flex h-10 w-10 items-center justify-center rounded-md bg-emerald-50 text-lg" aria-hidden>💵</span>
-          <span className="min-w-0 flex-1">
-            <span className="block text-[15px] font-bold text-gray-900">Cash on delivery</span>
-            <span className="block text-xs text-gray-500">Pay when your order arrives</span>
-          </span>
-          <span className="flex h-[22px] w-[22px] items-center justify-center rounded-full border-2 border-[#0a255d]" aria-hidden>
-            <span className="h-2.5 w-2.5 rounded-full bg-[#0a255d]" />
-          </span>
+        <section className="rounded-xl border border-gray-200 bg-white p-4">
+          <h2 className="mb-3 text-base font-extrabold text-gray-900">Payment</h2>
+          <CheckoutPaymentMethodPicker
+            selected={paymentMethod}
+            onSelect={onPaymentMethod}
+            layout="compact"
+          />
         </section>
 
         <section className="rounded-xl border border-gray-200 bg-white p-4">

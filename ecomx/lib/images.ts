@@ -15,8 +15,11 @@ export const productImages = (slug: string) => [
 
 export const IMAGE_FALLBACK = categoryImage("pos");
 
-/** Store / admin brand mark */
+/** Store / admin brand mark (480×339, tight canvas) */
 export const BRAND_LOGO = "/images/skynet-logo.png";
+
+/** Same art as BRAND_LOGO — transparent PNG for light auth headers */
+export const BRAND_LOGO_AUTH = "/images/skynet-logo-footer.png";
 
 /** Globe mark only — favicon / browser tab (no wordmark) */
 export const BRAND_ICON = "/images/fav-sky.jpeg";

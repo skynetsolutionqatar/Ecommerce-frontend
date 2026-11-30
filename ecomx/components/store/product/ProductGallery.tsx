@@ -115,7 +115,9 @@ export default function ProductGallery({
 
       {/* Main image + controls */}
       <div className="flex flex-1 flex-col gap-2">
-        <div className={`relative flex flex-1 overflow-hidden rounded-xl border border-gray-200 min-h-[280px] md:min-h-[420px] ${productImageSurfaceClass}`}>
+        <div
+          className={`relative flex flex-1 overflow-hidden min-h-[320px] max-md:min-h-[360px] max-md:rounded-none max-md:border-0 md:min-h-[420px] md:rounded-xl md:border md:border-gray-200 ${productImageSurfaceClass}`}
+        >
           {showMobileNav ? (
             <div className="absolute left-3 top-[max(12px,env(safe-area-inset-top))] z-20 md:hidden">
               <MobileBackHomeButtons onBack={onBack!} onHome={onHome!} variant="photo" />
