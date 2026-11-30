@@ -12,6 +12,7 @@ import { getApiFieldErrors } from "@/lib/api/errors";
 import { getResetPasswordFieldErrors } from "@/lib/auth/password-rules";
 import { getRegisterFieldError, normalizeRegisterPhone } from "@/lib/utils";
 import { getApiErrorMessage } from "@/lib/api/errors";
+import BrandLogo from "@/components/BrandLogo";
 import AuthFormError from "@/components/auth/AuthFormError";
 import PhoneOtpForm from "@/components/auth/PhoneOtpForm";
 import EmailOtpForm from "@/components/auth/EmailOtpForm";
@@ -27,7 +28,7 @@ import {
 import { API_CONFIG } from "@/lib/config";
 import * as Icons from "./Icons";
 import { useRouter } from "next/navigation";
-import { ArrowRight, Sparkles, X } from "lucide-react";
+import { ArrowRight, X } from "lucide-react";
 
 interface LoginModalProps {
   open: boolean;
@@ -45,16 +46,16 @@ type RegisterField = "name" | "email" | "phone" | "password";
 type ResetField = "newPassword" | "confirmPassword";
 
 const inputClass =
-  "w-full rounded-xl border-2 border-gray-200 bg-white px-4 py-3.5 text-sm font-medium text-gray-900 shadow-[0_1px_2px_rgba(0,0,0,0.04)] outline-none transition-all placeholder:text-gray-400 focus:border-[#0a255d] focus:shadow-[0_0_0_4px_rgba(10,37,93,0.12)]";
+  "w-full rounded-lg border border-gray-200 bg-white px-3.5 py-2.5 text-sm font-medium text-gray-900 outline-none transition placeholder:text-gray-400 focus:border-[#0a255d] focus:ring-2 focus:ring-[#0a255d]/15";
 
 const primaryBtnClass =
-  "group mt-1 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#061a3d] via-[#0a255d] to-[#1d4ed8] px-5 py-3.5 text-[15px] font-bold text-white shadow-[0_8px_24px_rgba(10,37,93,0.45)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_12px_32px_rgba(10,37,93,0.55)] disabled:translate-y-0 disabled:opacity-70";
+  "group mt-0.5 flex w-full items-center justify-center gap-2 rounded-lg bg-[#0a255d] px-4 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-[#081f47] disabled:cursor-not-allowed disabled:opacity-70";
 
 const outlineBtnClass =
-  "flex w-full items-center justify-center gap-2 rounded-xl border-2 border-gray-200 bg-white px-5 py-3 text-sm font-semibold text-gray-800 transition-all hover:border-[#0a255d]/40 hover:bg-gray-50 hover:text-[#0a255d]";
+  "flex w-full items-center justify-center gap-2 rounded-lg border border-gray-200 bg-white px-4 py-2.5 text-sm font-semibold text-gray-800 transition hover:border-[#0a255d]/40 hover:bg-gray-50";
 
 const googleBtnClass =
-  "group flex w-full items-center justify-center gap-3 rounded-xl border-2 border-gray-200 bg-white px-5 py-3.5 text-[15px] font-bold text-gray-800 shadow-[0_4px_16px_rgba(0,0,0,0.06)] transition-all duration-300 hover:-translate-y-0.5 hover:border-[#4285F4]/35 hover:bg-[#fafbff] hover:shadow-[0_8px_24px_rgba(66,133,244,0.18)] disabled:translate-y-0 disabled:cursor-not-allowed disabled:opacity-70";
+  "flex w-full items-center justify-center gap-2 rounded-lg border border-gray-200 bg-white px-4 py-2.5 text-sm font-bold text-gray-800 shadow-sm transition hover:border-gray-300 disabled:cursor-not-allowed disabled:opacity-70";
 
 export default function LoginModal({
   open,
@@ -436,39 +437,37 @@ export default function LoginModal({
             ? "Choose a new password — it must differ from your current one"
             : "We'll email you a reset link";
 
-  const compactRegisterHeader = mode === "register" && !user && !success;
+  const compactAuthHeader = !user && !success && (mode === "login" || mode === "register");
 
   return (
     <div
       role="dialog"
       aria-modal="true"
       onClick={onClose}
-      className="fixed inset-0 z-[500] overflow-y-auto overscroll-y-contain bg-[#030712]/75 backdrop-blur-xl animate-fade-in"
+      className="fixed inset-0 z-[500] overflow-y-auto overscroll-y-contain bg-black/50 backdrop-blur-sm animate-fade-in"
     >
       <div
-        className="flex min-h-[100dvh] min-h-screen items-center justify-center p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-[max(0.75rem,env(safe-area-inset-top))] sm:p-6"
+        className="flex min-h-[100dvh] min-h-screen items-center justify-center p-3 sm:p-4"
         onClick={onClose}
       >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="relative flex max-h-[min(92dvh,calc(100dvh-env(safe-area-inset-top)-env(safe-area-inset-bottom)-1.5rem))] w-full max-w-[460px] flex-col overflow-hidden rounded-[20px] border border-white/10 bg-white shadow-[0_40px_100px_rgba(0,0,0,0.45)] animate-fade-up sm:max-h-[min(90dvh,880px)] sm:rounded-[24px]"
+        className="relative flex max-h-[min(90dvh,620px)] w-full max-w-[400px] flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-[0_24px_64px_rgba(15,23,42,0.22)] animate-fade-up"
       >
         {/* Header */}
         <div
-          className={`relative shrink-0 overflow-hidden bg-gradient-to-br from-[#030712] via-[#0a255d] to-[#1e40af] text-white ${
-            compactRegisterHeader
-              ? "px-4 pb-3 pt-3 sm:px-6 sm:pb-4 sm:pt-4"
-              : "px-5 pb-5 pt-5 sm:px-8 sm:pb-6 sm:pt-6"
+          className={`relative shrink-0 overflow-hidden bg-gradient-to-br from-[#061a3d] via-[#0a255d] to-[#134074] text-white ${
+            compactAuthHeader ? "px-4 pb-3 pt-3" : "px-5 pb-4 pt-4 sm:px-6"
           }`}
         >
           <div
-            className={`pointer-events-none absolute -left-16 -top-16 rounded-full bg-white/10 blur-3xl ${
-              compactRegisterHeader ? "h-32 w-32" : "h-48 w-48"
+            className={`pointer-events-none absolute -left-12 -top-12 rounded-full bg-white/10 blur-2xl ${
+              compactAuthHeader ? "h-24 w-24" : "h-32 w-32"
             }`}
           />
           <div
-            className={`pointer-events-none absolute -bottom-10 -right-10 rounded-full bg-blue-400/20 blur-3xl ${
-              compactRegisterHeader ? "h-28 w-28" : "h-40 w-40"
+            className={`pointer-events-none absolute -bottom-8 -right-8 rounded-full bg-blue-400/15 blur-2xl ${
+              compactAuthHeader ? "h-20 w-20" : "h-28 w-28"
             }`}
           />
           <div className="pointer-events-none absolute inset-0 opacity-[0.07] [background-image:linear-gradient(rgba(255,255,255,0.5)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.5)_1px,transparent_1px)] [background-size:32px_32px]" />
@@ -477,7 +476,7 @@ export default function LoginModal({
             type="button"
             onClick={onClose}
             className={`absolute flex cursor-pointer items-center justify-center rounded-full border border-white/20 bg-white/10 text-white backdrop-blur-sm transition-colors hover:bg-white/20 ${
-              compactRegisterHeader ? "right-3 top-3 h-8 w-8" : "right-4 top-4 h-9 w-9"
+              compactAuthHeader ? "right-2.5 top-2.5 h-8 w-8" : "right-3 top-3 h-9 w-9"
             }`}
             title="Close"
           >
@@ -497,27 +496,29 @@ export default function LoginModal({
 
           <div
             className={`relative flex flex-col items-center text-center ${
-              compactRegisterHeader ? "gap-2 pt-0 sm:gap-2.5" : "gap-3 pt-1 sm:gap-4 sm:pt-2"
+              compactAuthHeader ? "gap-1.5 pt-0" : "gap-2.5 pt-1"
             }`}
           >
-            <div className="relative">
-              {!compactRegisterHeader ? (
-                <div className="absolute -inset-1 rounded-full bg-gradient-to-br from-white/40 to-blue-300/30 blur-sm" />
-              ) : null}
-              <Avatar
-                name={displayName}
-                size={compactRegisterHeader ? 48 : mode === "register" ? 64 : 72}
-                imageUrl={avatarPreview || user?.avatarUrl}
-                className={`relative border-white/30 shadow-[0_12px_32px_rgba(0,0,0,0.35)] ${
-                  compactRegisterHeader ? "border-2" : "border-[3px]"
-                }`}
+            {compactAuthHeader && mode === "login" ? (
+              <BrandLogo
+                preferredWidth={128}
+                variant="auth"
+                priority
+                alt="Skynet Solution"
+                imgClassName="mx-auto opacity-95"
               />
+            ) : (
+              <div className="relative">
+                <Avatar
+                  name={displayName}
+                  size={compactAuthHeader ? 44 : 56}
+                  imageUrl={avatarPreview || user?.avatarUrl}
+                  className="relative border-2 border-white/30 shadow-md"
+                />
               {mode === "register" && !user && (
                 <label
                   htmlFor="avatar-upload"
-                  className={`absolute -bottom-0.5 -right-0.5 flex cursor-pointer items-center justify-center rounded-full border-2 border-[#0a255d] bg-white text-[#0a255d] shadow-lg ${
-                    compactRegisterHeader ? "h-7 w-7" : "h-8 w-8"
-                  }`}
+                  className="absolute -bottom-0.5 -right-0.5 flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border-2 border-[#0a255d] bg-white text-[#0a255d] shadow-lg"
                   title="Upload photo"
                 >
                   <Icons.Plus />
@@ -530,24 +531,20 @@ export default function LoginModal({
                   />
                 </label>
               )}
-            </div>
+              </div>
+            )}
 
             <div>
               <div
-                className={`mb-0.5 flex items-center justify-center gap-1.5 font-display font-bold tracking-tight ${
-                  compactRegisterHeader
-                    ? "text-lg sm:text-xl"
-                    : "text-[22px] sm:text-[26px]"
+                className={`mb-0.5 font-display font-bold tracking-tight ${
+                  compactAuthHeader ? "text-base" : "text-lg sm:text-xl"
                 }`}
               >
                 {headerTitle}
-                {!user && mode === "login" && (
-                  <Sparkles className="h-5 w-5 text-amber-300" strokeWidth={2.25} />
-                )}
               </div>
               <p
                 className={`font-medium text-blue-100/80 ${
-                  compactRegisterHeader ? "text-[11px] sm:text-xs" : "text-[13px]"
+                  compactAuthHeader ? "text-[11px]" : "text-xs"
                 }`}
               >
                 {headerSubtitle}
@@ -555,11 +552,7 @@ export default function LoginModal({
             </div>
 
             {!user && !success && mode !== "forgot" && mode !== "reset" && (
-              <div
-                className={`flex w-full rounded-xl border border-white/20 bg-black/20 p-0.5 backdrop-blur-sm sm:p-1 ${
-                  compactRegisterHeader ? "max-w-[260px]" : "max-w-[280px]"
-                }`}
-              >
+              <div className="flex w-full max-w-[248px] rounded-lg border border-white/20 bg-black/15 p-0.5">
                 {(["login", "register"] as const).map((tab) => (
                   <button
                     key={tab}
@@ -568,9 +561,7 @@ export default function LoginModal({
                       switchMode(tab);
                       setError(null);
                     }}
-                    className={`flex-1 rounded-lg font-bold uppercase tracking-wide transition-all ${
-                      compactRegisterHeader ? "py-1.5 text-[10px] sm:text-xs" : "py-2 text-xs"
-                    } ${
+                    className={`flex-1 rounded-md py-1.5 text-[10px] font-bold uppercase tracking-wide transition-all ${
                       mode === tab
                         ? "bg-white text-[#0a255d] shadow-md"
                         : "text-white/70 hover:text-white"
@@ -585,7 +576,7 @@ export default function LoginModal({
         </div>
 
         {/* Body */}
-        <div className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-y-contain bg-gradient-to-b from-gray-50 to-white px-5 pb-6 pt-5 sm:px-8 sm:pb-7 sm:pt-6">
+        <div className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-y-contain bg-white px-4 pb-5 pt-4 sm:px-5">
           {user && !success && !otpPanel ? (
             <div className="text-center">
               <Avatar
