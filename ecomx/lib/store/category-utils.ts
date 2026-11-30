@@ -1,6 +1,20 @@
 import type { ApiCategory } from "@/types/category.types";
 
-const OBJECT_ID_RE = /^[a-f\d]{24}$/i;
+export const CATEGORY_OBJECT_ID_RE = /^[a-f\d]{24}$/i;
+const OBJECT_ID_RE = CATEGORY_OBJECT_ID_RE;
+
+/** Resolve category id from URL/header clicks before the category list has loaded. */
+export function resolveCategoryParam(
+  categories: ApiCategory[],
+  param: string | undefined
+): string | undefined {
+  const raw = param?.trim();
+  if (!raw) return undefined;
+  const resolved = resolveCategoryId(categories, raw);
+  if (resolved) return resolved;
+  if (OBJECT_ID_RE.test(raw)) return raw;
+  return undefined;
+}
 
 function norm(value: string): string {
   return value.trim().toLowerCase();

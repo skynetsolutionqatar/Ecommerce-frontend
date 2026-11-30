@@ -99,7 +99,11 @@ export default function Header({
   );
 
   const handleCategoryClick = (category: ApiCategory) => {
-    onCategorySelect?.(category);
+    if (onCategorySelect) {
+      onCategorySelect(category);
+    } else {
+      goTo(`${ROUTES.shop}?category=${encodeURIComponent(category._id)}`);
+    }
     setCatDropOpen(false);
     setMobileOpen(false);
   };

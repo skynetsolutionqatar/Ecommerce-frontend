@@ -47,3 +47,12 @@ export function filtersToProductQuery(
 
   return query;
 }
+
+/** Catalog filters without category (used with category scope product fetch). */
+export function filtersToProductQuerySansCategory(
+  filters: FilterState,
+  priceMax: number
+): Omit<ReturnType<typeof filtersToProductQuery>, "categoryId"> {
+  const { categoryId: _omit, ...rest } = filtersToProductQuery(filters, priceMax);
+  return rest;
+}

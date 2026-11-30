@@ -9,7 +9,7 @@ import { useCategories, STORE_CATEGORY_QUERY } from "@/hooks/useCategories";
 import { useCategoryScopeProducts } from "@/hooks/useCategoryScopeProducts";
 import { useProducts } from "@/hooks/useProducts";
 import { MOBILE_TAB_BAR_HEIGHT_PX } from "@/lib/store/mobile-chrome";
-import { categoryScopeIds, resolveCategoryId } from "@/lib/store/category-utils";
+import { categoryScopeIds, resolveCategoryParam } from "@/lib/store/category-utils";
 import { ROUTES, shopUrl } from "@/lib/routes";
 import { PRODUCT_STATUS } from "@/lib/Constant";
 import type { ApiProduct } from "@/types/product.types";
@@ -37,13 +37,15 @@ export default function MobileShopListingTab({
 
   const { data: categoryData } = useCategories(STORE_CATEGORY_QUERY);
   const categories = categoryData?.categories ?? [];
-  const categoryId = categoryParam ? resolveCategoryId(categories, categoryParam) : undefined;
-  const categoryName = categoryId
-    ? categories.find((c) => c._id === categoryId)?.name
-    : undefined;
+  const categoryId = categoryParam ? resolveCategoryParam(categories, categoryParam) : undefined;
+  const categoryName = useMemo(() => {
+    if (!categoryId) return undefined;
+    return categories.find((c) => c._id === categoryId)?.name;
+  }, [categories, categoryId]);
 
   const scopeIds = useMemo(() => {
-    if (!categoryId || !categories.length) return undefined;
+    if (!categoryId) return undefined;
+    if (!categories.length) return [categoryId];
     return categoryScopeIds(categories, categoryId);
   }, [categories, categoryId]);
 
@@ -68,7 +70,8 @@ export default function MobileShopListingTab({
   const scopedProducts = useCategoryScopeProducts(
     scopeIds,
     query,
-    Boolean(categoryId) && categories.length > 0
+    Boolean(categoryId),
+    categoryName
   );
   const flatQuery = useMemo(() => ({ ...query, page: 1, ...(categoryId ? { categoryId } : {}) }), [
     categoryId,

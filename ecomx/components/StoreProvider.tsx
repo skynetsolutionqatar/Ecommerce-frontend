@@ -125,7 +125,16 @@ export default function StoreProvider({ children }: { children: ReactNode }) {
   const goToShop = useCallback(
     (categoryId?: string) => {
       window.scrollTo({ top: 0, behavior: "smooth" });
-      router.push(shopUrl(categoryId ? { categoryId } : undefined));
+      if (!categoryId) {
+        router.push(shopUrl());
+        return;
+      }
+      router.push(
+        shopUrl({
+          categoryId,
+          listing: isPhoneViewport(),
+        })
+      );
     },
     [router]
   );

@@ -74,15 +74,19 @@ export default function MobileCategoriesTab({
       return;
     }
     const fromRoute = resolveCategoryId(categories, requested);
-    let next = fromRoute;
-    if (fromRoute && !roots.some((c) => c._id === fromRoute)) {
-      const node = categories.find((c) => c._id === fromRoute);
-      const parent = node?.parent;
-      const parentId = !parent ? undefined : typeof parent === "string" ? parent : parent._id;
-      if (parentId && roots.some((c) => c._id === parentId)) next = parentId;
+    if (!fromRoute) {
+      setSelectedId(roots[0]._id);
+      return;
     }
-    setSelectedId(next && categories.some((c) => c._id === next) ? next : roots[0]._id);
-  }, [requested, categories, roots]);
+
+    const isDepartment = roots.some((c) => c._id === fromRoute);
+    if (!isDepartment) {
+      router.replace(shopUrl({ categoryId: fromRoute, listing: true }), { scroll: false });
+      return;
+    }
+
+    setSelectedId(categories.some((c) => c._id === fromRoute) ? fromRoute : roots[0]._id);
+  }, [requested, categories, roots, router]);
 
   useLayoutEffect(() => {
     if (paneRef.current) paneRef.current.scrollTop = 0;
@@ -95,13 +99,14 @@ export default function MobileCategoriesTab({
     );
   }, [categories, roots, selectedId]);
   const scopeIds = useMemo(() => {
-    if (!selectedId || !categories.length) return undefined;
+    if (!selectedId) return undefined;
+    if (!categories.length) return [selectedId];
     return categoryScopeIds(categories, selectedId);
   }, [categories, selectedId]);
 
   const productsQuery = useCategoryScopeProducts(
     scopeIds,
-  selectedId
+    selectedId
       ? {
           status: PRODUCT_STATUS.ACTIVE,
           limit: PANE_LIMIT,
@@ -109,7 +114,8 @@ export default function MobileCategoriesTab({
           sortOrder: "desc",
         }
       : undefined,
-    Boolean(selectedId) && categories.length > 0
+    Boolean(selectedId),
+    selected?.name
   );
 
   const products = productsQuery.data?.products ?? [];
@@ -138,13 +144,9 @@ export default function MobileCategoriesTab({
   const selectCategory = useCallback(
     (category: ApiCategory) => {
       setSelectedId(category._id);
-      const params = new URLSearchParams(searchParams.toString());
-      params.set("category", category._id);
-      params.delete("listing");
-      params.delete("deals");
-      router.replace(`${shopUrl()}?${params.toString()}`, { scroll: false });
+      router.replace(shopUrl({ categoryId: category._id }), { scroll: false });
     },
-    [router, searchParams]
+    [router]
   );
 
   const openType = useCallback(

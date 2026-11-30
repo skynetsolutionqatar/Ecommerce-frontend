@@ -73,14 +73,27 @@ export async function fetchProductsAllPages(params?: ProductQueryParams): Promis
   return { products, pagination };
 }
 
+async function fetchByCategoryNameSearch(
+  base: ProductQueryParams,
+  searchTerm: string,
+  allPages: boolean
+): Promise<ProductsResult> {
+  const { categoryId: _drop, ...rest } = base;
+  const fallback: ProductQueryParams = { ...rest, search: searchTerm.trim() };
+  return allPages ? fetchProductsAllPages(fallback) : fetchProducts(fallback);
+}
+
 /** Parent department scope: merge products for each category id (exact API match per id). */
 export async function fetchProductsForCategoryScope(
   scopeIds: string[],
   params?: ProductQueryParams,
-  allPages = false
+  allPages = false,
+  /** When exact categoryId returns 0 rows (e.g. sibling category holds SKUs), retry name search. */
+  fallbackSearch?: string
 ): Promise<ProductsResult> {
   const uniqueScope = [...new Set(scopeIds.filter(Boolean))];
   const base: ProductQueryParams = { ...(params ?? {}) };
+  const canFallback = Boolean(fallbackSearch?.trim()) && !base.search?.trim();
 
   if (uniqueScope.length === 0) {
     return allPages ? fetchProductsAllPages(base) : fetchProducts(base);
@@ -88,7 +101,11 @@ export async function fetchProductsForCategoryScope(
 
   if (uniqueScope.length === 1) {
     const single = { ...base, categoryId: uniqueScope[0] };
-    return allPages ? fetchProductsAllPages(single) : fetchProducts(single);
+    const result = allPages ? await fetchProductsAllPages(single) : await fetchProducts(single);
+    if (result.products.length === 0 && canFallback) {
+      return fetchByCategoryNameSearch(base, fallbackSearch!, allPages);
+    }
+    return result;
   }
 
   const pages = await Promise.all(
@@ -103,7 +120,7 @@ export async function fetchProductsForCategoryScope(
       products.push(product);
     }
   }
-  return {
+  const merged: ProductsResult = {
     products,
     pagination: {
       total: products.length,
@@ -114,4 +131,8 @@ export async function fetchProductsForCategoryScope(
       hasPrevPage: false,
     },
   };
+  if (merged.products.length === 0 && canFallback) {
+    return fetchByCategoryNameSearch(base, fallbackSearch!, allPages);
+  }
+  return merged;
 }

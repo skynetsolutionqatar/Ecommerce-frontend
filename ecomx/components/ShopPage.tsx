@@ -15,10 +15,15 @@ import { PRODUCT_STATUS } from "@/lib/Constant";
 import {
   createDefaultFilters,
   filtersToProductQuery,
+  filtersToProductQuerySansCategory,
   FALLBACK_PRICE_MAX,
 } from "@/lib/store/shop-filters";
+import {
+  categoryScopeIds,
+  resolveCategoryParam,
+} from "@/lib/store/category-utils";
+import { useCategoryScopeProducts } from "@/hooks/useCategoryScopeProducts";
 import { apiProductToStoreProduct } from "@/lib/store/product-mapper";
-import { resolveCategoryId } from "@/lib/store/category-utils";
 import { apiProductToWishlistItem } from "@/lib/store/wishlist-helpers";
 import type { FilterState, SortOption, WishlistItem, Product } from "@/lib/types";
 import type { ApiProduct } from "@/types/product.types";
@@ -101,6 +106,12 @@ export default function ShopPage({
   const categories = categoryData?.categories ?? [];
   const sortQuery = sortToQuery(sort);
 
+  const selectedCategoryId = appliedFilters.categories[0];
+  const selectedCategoryName = useMemo(() => {
+    if (!selectedCategoryId) return undefined;
+    return categories.find((c) => c._id === selectedCategoryId)?.name;
+  }, [categories, selectedCategoryId]);
+
   const filterQuery = useMemo(
     () =>
       filtersToProductQuery(
@@ -110,20 +121,54 @@ export default function ShopPage({
     [appliedFilters, debouncedPriceRange, priceMax]
   );
 
-  const { data, isLoading, isError } = useProducts({
-    status: PRODUCT_STATUS.ACTIVE,
-    search: debouncedSearch || undefined,
-    page: currentPage,
-    limit: ITEMS_PER_PAGE,
-    ...sortQuery,
-    ...filterQuery,
-  });
+  const filterQuerySansCategory = useMemo(
+    () =>
+      filtersToProductQuerySansCategory(
+        { ...appliedFilters, priceRange: debouncedPriceRange },
+        priceMax
+      ),
+    [appliedFilters, debouncedPriceRange, priceMax]
+  );
+
+  const scopeIds = useMemo(() => {
+    if (!selectedCategoryId) return undefined;
+    if (!categories.length) return [selectedCategoryId];
+    return categoryScopeIds(categories, selectedCategoryId);
+  }, [categories, selectedCategoryId]);
+
+  const catalogParams = useMemo(
+    () => ({
+      status: PRODUCT_STATUS.ACTIVE,
+      search: debouncedSearch || undefined,
+      page: currentPage,
+      limit: ITEMS_PER_PAGE,
+      ...sortQuery,
+    }),
+    [currentPage, debouncedSearch, sortQuery]
+  );
+
+  const flatProductsQuery = useProducts(
+    {
+      ...catalogParams,
+      ...filterQuery,
+    },
+    !selectedCategoryId
+  );
+
+  const scopedProductsQuery = useCategoryScopeProducts(
+    scopeIds,
+    { ...catalogParams, ...filterQuerySansCategory },
+    Boolean(selectedCategoryId),
+    selectedCategoryName
+  );
+
+  const activeProductsQuery = selectedCategoryId ? scopedProductsQuery : flatProductsQuery;
+  const { data, isLoading, isError } = activeProductsQuery;
 
   const products = data?.products ?? [];
   const pagination = data?.pagination;
   const totalPages = pagination?.totalPages ?? 1;
   const total = pagination?.total ?? products.length;
-  const selectedCategoryId = appliedFilters.categories[0];
 
   useEffect(() => {
     const q = debouncedSearch.trim();
@@ -145,18 +190,34 @@ export default function ShopPage({
     setAppliedFilters(syncMax);
   }, [priceMax]);
 
+  const categoryFromUrl = searchParams.get("category")?.trim() || initialCategory?.trim() || "";
+
+  const updateUrlCategory = useCallback(
+    (categoryId?: string) => {
+      const params = new URLSearchParams(searchParams.toString());
+      if (categoryId) params.set("category", categoryId);
+      else params.delete("category");
+      params.delete("listing");
+      params.delete("deals");
+      const qs = params.toString();
+      router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+    },
+    [pathname, router, searchParams]
+  );
+
   useEffect(() => {
-    if (!initialCategory) return;
-    const categoryId =
-      resolveCategoryId(categories, initialCategory) ??
-      (/^[a-f\d]{24}$/i.test(initialCategory) ? initialCategory : undefined);
+    if (!categoryFromUrl) return;
+    const categoryId = resolveCategoryParam(categories, categoryFromUrl);
     if (!categoryId) return;
 
-    const next = { ...createDefaultFilters(priceMax), categories: [categoryId] };
-    setFilters(next);
-    setAppliedFilters(next);
+    const apply = (prev: FilterState) => {
+      if (prev.categories[0] === categoryId) return prev;
+      return { ...createDefaultFilters(priceMax), categories: [categoryId] };
+    };
+    setFilters(apply);
+    setAppliedFilters(apply);
     setCurrentPage(1);
-  }, [initialCategory, priceMax, categories]);
+  }, [categoryFromUrl, priceMax, categories]);
 
   useEffect(() => {
     setSearch(searchParams.get("search") ?? "");
@@ -219,9 +280,12 @@ export default function ShopPage({
       if (isInstant) {
         setAppliedFilters(next);
         setCurrentPage(1);
+        if (JSON.stringify(next.categories) !== JSON.stringify(appliedFilters.categories)) {
+          updateUrlCategory(next.categories[0]);
+        }
       }
     },
-    [appliedFilters]
+    [appliedFilters, updateUrlCategory]
   );
 
   const handleProductClick = (apiProduct: ApiProduct) => {
