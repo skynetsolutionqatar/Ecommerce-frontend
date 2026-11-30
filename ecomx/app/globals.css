@@ -357,6 +357,15 @@ html:not(:has(.admin-shell)) {
 
   .store-shell--mobile-web {
     --mobile-tab-bar-space: calc(88px + max(10px, env(safe-area-inset-bottom, 0px)));
+    --mobile-scroll-inset-bottom: var(--mobile-tab-bar-space);
+  }
+
+  .store-shell--mobile-web[data-mobile-tab-bar="hidden"] {
+    --mobile-tab-bar-space: max(8px, env(safe-area-inset-bottom, 0px));
+    --mobile-scroll-inset-bottom: max(12px, env(safe-area-inset-bottom, 0px));
+  }
+
+  .store-shell--mobile-web {
     width: 100%;
     max-width: 100%;
     overflow-x: hidden;
@@ -385,10 +394,26 @@ html:not(:has(.admin-shell)) {
     padding-bottom: 0;
   }
 
-  .store-shell--mobile-web .store-mobile-main:has(.mobile-categories-tab) {
+  .store-shell--mobile-web:has(.mobile-categories-tab),
+  .store-shell--mobile-web:has(.mobile-shop-listing) {
+    height: 100dvh;
+    max-height: 100dvh;
+    overflow: hidden;
+  }
+
+  .store-shell--mobile-web .store-mobile-main:has(.mobile-categories-tab),
+  .store-shell--mobile-web .store-mobile-main:has(.mobile-shop-listing) {
     display: flex;
     flex-direction: column;
+    flex: 1 1 auto;
     min-height: 0;
+    overflow: hidden;
+    padding-bottom: 0;
+    background: #f1f3f6;
+  }
+
+  .store-shell--mobile-web .mobile-scroll-pane.mobile-scroll-pane--tab-inset {
+    padding-bottom: calc(var(--mobile-scroll-inset-bottom) + 8px);
   }
 
   .store-shell--mobile-web .mobile-store-tab-bar {

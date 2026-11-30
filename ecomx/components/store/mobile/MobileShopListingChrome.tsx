@@ -1,0 +1,389 @@
+"use client";
+
+import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { ArrowDownUp, LayoutGrid, List, SlidersHorizontal, X } from "lucide-react";
+import { Colors } from "@/lib/theme";
+import type { ShopViewMode } from "@/components/store/StoreProductCard";
+export type MobileListingSort =
+  | "relevance"
+  | "price-asc"
+  | "price-desc"
+  | "newest"
+  | "bestseller";
+
+const SORT_OPTIONS: { id: MobileListingSort; label: string }[] = [
+  { id: "relevance", label: "Popularity" },
+  { id: "price-asc", label: "Price -- Low to High" },
+  { id: "price-desc", label: "Price -- High to Low" },
+  { id: "newest", label: "Newest First" },
+];
+
+type FilterSection = "brand" | "offers" | "price";
+
+export type MobileListingFilters = {
+  brand?: string;
+  sale: boolean;
+  isNew: boolean;
+  bestseller: boolean;
+  maxPrice?: number;
+};
+
+export function parseMobileListingSort(params: URLSearchParams): MobileListingSort {
+  const raw = params.get("sort");
+  if (
+    raw === "price-asc" ||
+    raw === "price-desc" ||
+    raw === "newest" ||
+    raw === "bestseller" ||
+    raw === "relevance"
+  ) {
+    return raw;
+  }
+  if (params.get("bestseller") === "1") return "bestseller";
+  if (params.get("new") === "1") return "newest";
+  return "relevance";
+}
+
+export function mobileListingFiltersFromParams(params: URLSearchParams): MobileListingFilters {
+  return {
+    brand: params.get("brand")?.trim() || undefined,
+    sale: params.get("sale") === "1",
+    isNew: params.get("new") === "1",
+    bestseller: params.get("bestseller") === "1",
+    maxPrice: params.get("maxPrice") ? Number(params.get("maxPrice")) : undefined,
+  };
+}
+
+export function mobileSortToQuery(sort: MobileListingSort) {
+  switch (sort) {
+    case "price-asc":
+      return { sortBy: "price" as const, sortOrder: "asc" as const };
+    case "price-desc":
+      return { sortBy: "price" as const, sortOrder: "desc" as const };
+    case "newest":
+      return { sortBy: "createdAt" as const, sortOrder: "desc" as const, isNew: true };
+    case "bestseller":
+      return { sortBy: "totalSold" as const, sortOrder: "desc" as const, isBestSeller: true };
+    default:
+      return { sortBy: "createdAt" as const, sortOrder: "desc" as const };
+  }
+}
+
+export function MobileShopViewToggle({
+  value,
+  onChange,
+}: {
+  value: ShopViewMode;
+  onChange: (mode: ShopViewMode) => void;
+}) {
+  return (
+    <div
+      className="flex shrink-0 overflow-hidden rounded-lg border border-gray-200 bg-white"
+      role="group"
+      aria-label="Product layout"
+    >
+      <button
+        type="button"
+        onClick={() => onChange("grid")}
+        aria-label="Two column grid"
+        aria-pressed={value === "grid"}
+        className={`flex h-9 w-9 items-center justify-center border-0 transition ${
+          value === "grid" ? "text-white" : "bg-white text-gray-500"
+        }`}
+        style={value === "grid" ? { background: Colors.base_color } : undefined}
+      >
+        <LayoutGrid className="h-4 w-4" strokeWidth={2} />
+      </button>
+      <button
+        type="button"
+        onClick={() => onChange("list")}
+        aria-label="Single column list"
+        aria-pressed={value === "list"}
+        className={`flex h-9 w-9 items-center justify-center border-0 transition ${
+          value === "list" ? "text-white" : "bg-white text-gray-500"
+        }`}
+        style={value === "list" ? { background: Colors.base_color } : undefined}
+      >
+        <List className="h-4 w-4" strokeWidth={2} />
+      </button>
+    </div>
+  );
+}
+
+export function MobileShopListingToolbar({
+  onSortOpen,
+  onFilterOpen,
+  viewToggle,
+}: {
+  onSortOpen: () => void;
+  onFilterOpen: () => void;
+  viewToggle?: ReactNode;
+}) {
+  return (
+    <div className="sticky top-0 z-[2] flex items-stretch border-y border-gray-200 bg-white text-sm font-semibold text-gray-800 shadow-sm">
+      <button
+        type="button"
+        onClick={onSortOpen}
+        className="flex flex-1 items-center justify-center gap-2 border-0 border-r border-gray-200 bg-white py-3 active:bg-gray-50"
+      >
+        <ArrowDownUp className="h-4 w-4" strokeWidth={2} />
+        Sort
+      </button>
+      <button
+        type="button"
+        onClick={onFilterOpen}
+        className="flex flex-1 items-center justify-center gap-2 border-0 bg-white py-3 active:bg-gray-50"
+      >
+        <SlidersHorizontal className="h-4 w-4" strokeWidth={2} />
+        Filter
+      </button>
+      {viewToggle ? (
+        <div className="flex items-center border-l border-gray-200 px-2 py-1.5">{viewToggle}</div>
+      ) : null}
+    </div>
+  );
+}
+
+export function MobileShopQuickChips({
+  chips,
+  activeKey,
+  onSelect,
+}: {
+  chips: { key: string; label: string }[];
+  activeKey?: string;
+  onSelect: (key: string | undefined) => void;
+}) {
+  if (!chips.length) return null;
+  return (
+    <div className="border-b border-gray-200 bg-white px-3 py-2">
+      <div className="flex gap-2 overflow-x-auto [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        {chips.map((chip) => {
+          const active = activeKey === chip.key;
+          return (
+            <button
+              key={chip.key}
+              type="button"
+              onClick={() => onSelect(active ? undefined : chip.key)}
+              className={`shrink-0 rounded-md border px-3 py-1.5 text-xs font-semibold ${
+                active ? "border-[#0a255d] bg-[#0a255d]/10 text-[#0a255d]" : "border-gray-300 bg-white text-gray-700"
+              }`}
+            >
+              {chip.label}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+export function MobileShopSortSheet({
+  open,
+  value,
+  onClose,
+  onChange,
+}: {
+  open: boolean;
+  value: MobileListingSort;
+  onClose: () => void;
+  onChange: (sort: MobileListingSort) => void;
+}) {
+  useEffect(() => {
+    if (!open) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, [open]);
+
+  if (!open) return null;
+
+  return (
+  <div className="fixed inset-0 z-[220] md:hidden" role="dialog" aria-modal="true">
+      <button type="button" aria-label="Close" className="absolute inset-0 bg-black/45" onClick={onClose} />
+      <div className="absolute inset-x-0 bottom-0 max-h-[70dvh] rounded-t-2xl bg-white pb-[max(16px,env(safe-area-inset-bottom))] shadow-2xl">
+        <p className="border-b border-gray-100 px-4 py-3 text-xs font-extrabold uppercase tracking-wide text-gray-500">
+          Sort by
+        </p>
+        <ul className="max-h-[50dvh] overflow-y-auto">
+          {SORT_OPTIONS.map((opt) => (
+            <li key={opt.id}>
+              <label className="flex cursor-pointer items-center justify-between border-b border-gray-50 px-4 py-3.5">
+                <span className="text-sm font-medium text-gray-900">{opt.label}</span>
+                <input
+                  type="radio"
+                  name="mobile-sort"
+                  checked={value === opt.id}
+                  onChange={() => {
+                    onChange(opt.id);
+                    onClose();
+                  }}
+                  className="h-4 w-4 accent-[#0a255d]"
+                />
+              </label>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  );
+}
+
+export function MobileShopFilterSheet({
+  open,
+  resultCount,
+  brands,
+  draft,
+  onDraft,
+  onClose,
+  onApply,
+  onClear,
+}: {
+  open: boolean;
+  resultCount: number;
+  brands: string[];
+  draft: MobileListingFilters;
+  onDraft: (next: MobileListingFilters) => void;
+  onClose: () => void;
+  onApply: () => void;
+  onClear: () => void;
+}) {
+  const [section, setSection] = useState<FilterSection>("brand");
+
+  useEffect(() => {
+    if (!open) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, [open]);
+
+  const sectionLabels: { id: FilterSection; label: string }[] = useMemo(
+    () => [
+      { id: "brand", label: "Brand" },
+      { id: "offers", label: "Offers" },
+      { id: "price", label: "Price" },
+    ],
+    []
+  );
+
+  if (!open) return null;
+
+  return (
+    <div className="fixed inset-0 z-[220] flex flex-col bg-white md:hidden" role="dialog" aria-modal="true">
+      <header className="flex items-center gap-3 border-b border-gray-200 px-3 py-3 pt-[max(12px,env(safe-area-inset-top))]">
+        <button type="button" onClick={onClose} className="border-0 bg-transparent p-1" aria-label="Close filters">
+          <X className="h-5 w-5 text-gray-800" />
+        </button>
+        <span className="text-base font-bold text-gray-900">Filters</span>
+        <button
+          type="button"
+          onClick={onClear}
+          className="ml-auto border-0 bg-transparent text-sm font-semibold text-[#0a255d]"
+        >
+          Clear
+        </button>
+      </header>
+
+      <div className="flex min-h-0 flex-1">
+        <nav className="w-[132px] shrink-0 overflow-y-auto bg-[#f5f5f5]">
+          {sectionLabels.map((s) => (
+            <button
+              key={s.id}
+              type="button"
+              onClick={() => setSection(s.id)}
+              className={`block w-full border-0 px-3 py-3.5 text-left text-xs font-bold leading-snug ${
+                section === s.id ? "bg-white text-[#0a255d]" : "text-gray-700"
+              }`}
+            >
+              {s.label}
+            </button>
+          ))}
+        </nav>
+        <div className="min-w-0 flex-1 overflow-y-auto bg-white p-3">
+          {section === "brand" ? (
+            <ul className="space-y-1">
+              {brands.map((b) => (
+                <li key={b}>
+                  <label className="flex items-center gap-3 py-2">
+                    <input
+                      type="radio"
+                      name="filter-brand"
+                      checked={draft.brand === b}
+                      onChange={() => onDraft({ ...draft, brand: b })}
+                      className="h-4 w-4 accent-[#0a255d]"
+                    />
+                    <span className="text-sm text-gray-900">{b}</span>
+                  </label>
+                </li>
+              ))}
+              {!brands.length ? <p className="text-sm text-gray-500">No brands in this list.</p> : null}
+            </ul>
+          ) : null}
+          {section === "offers" ? (
+            <ul className="space-y-2">
+              {[
+                { key: "sale" as const, label: "On sale" },
+                { key: "isNew" as const, label: "New arrivals" },
+                { key: "bestseller" as const, label: "Best sellers" },
+              ].map((item) => (
+                <li key={item.key}>
+                  <label className="flex items-center gap-3 py-2">
+                    <input
+                      type="checkbox"
+                      checked={draft[item.key]}
+                      onChange={(e) => onDraft({ ...draft, [item.key]: e.target.checked })}
+                      className="h-4 w-4 rounded accent-[#0a255d]"
+                    />
+                    <span className="text-sm text-gray-900">{item.label}</span>
+                  </label>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+          {section === "price" ? (
+            <ul className="space-y-2">
+              <li>
+                <label className="flex items-center gap-3 py-2">
+                  <input
+                    type="radio"
+                    name="filter-price"
+                    checked={draft.maxPrice === 300}
+                    onChange={() => onDraft({ ...draft, maxPrice: 300 })}
+                    className="h-4 w-4 accent-[#0a255d]"
+                  />
+                  <span className="text-sm text-gray-900">Under QAR 300</span>
+                </label>
+              </li>
+              <li>
+                <label className="flex items-center gap-3 py-2">
+                  <input
+                    type="radio"
+                    name="filter-price"
+                    checked={draft.maxPrice == null}
+                    onChange={() => onDraft({ ...draft, maxPrice: undefined })}
+                    className="h-4 w-4 accent-[#0a255d]"
+                  />
+                  <span className="text-sm text-gray-900">Any price</span>
+                </label>
+              </li>
+            </ul>
+          ) : null}
+        </div>
+      </div>
+
+      <footer className="flex items-center justify-between gap-3 border-t border-gray-200 bg-white px-4 py-3 pb-[max(12px,env(safe-area-inset-bottom))]">
+        <span className="text-sm font-semibold text-gray-700">{resultCount} products found</span>
+        <button
+          type="button"
+          onClick={onApply}
+          className="min-w-[120px] rounded-sm border-0 bg-[#fb641b] px-6 py-2.5 text-sm font-bold text-white shadow-sm"
+        >
+          Apply
+        </button>
+      </footer>
+    </div>
+  );
+}

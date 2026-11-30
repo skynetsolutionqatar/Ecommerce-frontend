@@ -13,9 +13,21 @@ import {
 import { apiProductToStoreProduct } from "@/lib/store/product-mapper";
 import { apiProductToWishlistItem } from "@/lib/store/wishlist-helpers";
 import { usePathname, useSearchParams } from "next/navigation";
+import { useSyncExternalStore } from "react";
 import type { ApiProduct } from "@/types/product.types";
 
+function subscribeDesktopMq(onChange: () => void) {
+  const mq = window.matchMedia("(min-width: 768px)");
+  mq.addEventListener("change", onChange);
+  return () => mq.removeEventListener("change", onChange);
+}
+
+function isDesktopShop() {
+  return window.matchMedia("(min-width: 768px)").matches;
+}
+
 export default function ShopPageClient() {
+  const renderDesktopShop = useSyncExternalStore(subscribeDesktopMq, isDesktopShop, () => false);
   const searchParams = useSearchParams();
   const pathname = usePathname() ?? "/shop";
   const category = searchParams.get("category") ?? undefined;
@@ -51,7 +63,7 @@ export default function ShopPageClient() {
 
   return (
     <>
-      <div className="flex min-h-0 flex-1 flex-col md:hidden">
+      <div className="mobile-shop-mobile-host flex h-full min-h-0 flex-1 flex-col overflow-hidden md:hidden">
         {showDeals ? (
           <MobileDealsTab
             cartCount={cartCount}
@@ -75,21 +87,26 @@ export default function ShopPageClient() {
             cartCount={cartCount}
             onCartOpen={() => setCartOpen(true)}
             onProductClick={onProductClick}
+            onAddToCart={onAddToCart}
+            onWishlistToggle={onWishlistToggle}
+            isWishlisted={isWishlisted}
           />
         ) : null}
       </div>
 
-      <div className="hidden md:block">
-        <ShopPage
-          onAddToCart={addToCart}
-          onBuyNow={buyNow}
-          onWishlistToggle={toggleWishlist}
-          isWishlisted={isWishlisted}
-          onProductClick={openProduct}
-          initialCategory={category}
-          onHomeClick={() => goToShop()}
-        />
-      </div>
+      {renderDesktopShop ? (
+        <div className="hidden md:block">
+          <ShopPage
+            onAddToCart={addToCart}
+            onBuyNow={buyNow}
+            onWishlistToggle={toggleWishlist}
+            isWishlisted={isWishlisted}
+            onProductClick={openProduct}
+            initialCategory={category}
+            onHomeClick={() => goToShop()}
+          />
+        </div>
+      ) : null}
     </>
   );
 }

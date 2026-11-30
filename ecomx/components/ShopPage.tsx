@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo, useEffect, useCallback } from "react";
+import { useState, useMemo, useEffect, useCallback, useRef } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import FilterSidebar from "./FilterSidebar";
@@ -26,10 +26,12 @@ import { useCategoryScopeProducts } from "@/hooks/useCategoryScopeProducts";
 import { apiProductToStoreProduct } from "@/lib/store/product-mapper";
 import { apiProductToWishlistItem } from "@/lib/store/wishlist-helpers";
 import type { FilterState, SortOption, WishlistItem, Product } from "@/lib/types";
+import type { ApiCategory } from "@/types/category.types";
 import type { ApiProduct } from "@/types/product.types";
 import { trackGuestActivityIfAnonymous } from "@/lib/store/guest-activity-helpers";
 
 const ITEMS_PER_PAGE = 12;
+const EMPTY_CATEGORIES: ApiCategory[] = [];
 
 const SORT_OPTIONS: { value: SortOption; label: string }[] = [
   { value: "relevance", label: "Relevance" },
@@ -103,7 +105,8 @@ export default function ShopPage({
   const debouncedPriceRange = useDebounce(appliedFilters.priceRange, 400);
 
   const { data: categoryData } = useCategories(STORE_CATEGORY_QUERY);
-  const categories = categoryData?.categories ?? [];
+  const categories = categoryData?.categories ?? EMPTY_CATEGORIES;
+  const syncedCategoryRef = useRef<string | null>(null);
   const sortQuery = sortToQuery(sort);
 
   const selectedCategoryId = appliedFilters.categories[0];
@@ -206,16 +209,18 @@ export default function ShopPage({
   );
 
   useEffect(() => {
-    if (!categoryFromUrl) return;
+    if (!categoryFromUrl) {
+      syncedCategoryRef.current = null;
+      return;
+    }
     const categoryId = resolveCategoryParam(categories, categoryFromUrl);
     if (!categoryId) return;
+    if (syncedCategoryRef.current === categoryId) return;
+    syncedCategoryRef.current = categoryId;
 
-    const apply = (prev: FilterState) => {
-      if (prev.categories[0] === categoryId) return prev;
-      return { ...createDefaultFilters(priceMax), categories: [categoryId] };
-    };
-    setFilters(apply);
-    setAppliedFilters(apply);
+    const next = { ...createDefaultFilters(priceMax), categories: [categoryId] };
+    setFilters(next);
+    setAppliedFilters(next);
     setCurrentPage(1);
   }, [categoryFromUrl, priceMax, categories]);
 
@@ -244,9 +249,22 @@ export default function ShopPage({
     window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
   }, []);
 
+  const filterResetKey = useMemo(
+    () =>
+      JSON.stringify({
+        appliedFilters,
+        debouncedPriceRange,
+        sort,
+        debouncedSearch,
+      }),
+    [appliedFilters, debouncedPriceRange, sort, debouncedSearch]
+  );
+  const prevFilterResetKey = useRef(filterResetKey);
   useEffect(() => {
+    if (prevFilterResetKey.current === filterResetKey) return;
+    prevFilterResetKey.current = filterResetKey;
     setCurrentPage(1);
-  }, [appliedFilters, debouncedPriceRange, sort, debouncedSearch]);
+  }, [filterResetKey]);
 
   const applyFilters = useCallback(() => {
     setAppliedFilters(filters);

@@ -27,10 +27,12 @@ export function shopUrl(options?: {
   isNew?: boolean;
   isBestSeller?: boolean;
   maxPrice?: number;
+  sort?: string;
 }) {
   const params = new URLSearchParams();
   if (options?.categoryId) params.set("category", options.categoryId);
   if (options?.search?.trim()) params.set("search", options.search.trim());
+  if (options?.sort && options.sort !== "relevance") params.set("sort", options.sort);
   if (options?.deals) params.set("deals", "1");
   if (options?.listing) params.set("listing", "1");
   if (options?.brand) params.set("brand", options.brand);

@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { motion, useReducedMotion } from "framer-motion";
@@ -150,6 +150,15 @@ export default function MobileStoreTabBar({
   const accountHref = ROUTES.account;
 
   const showBar = reduceMotion || barVisible;
+
+  useEffect(() => {
+    const shell = document.querySelector(".store-shell--mobile-web");
+    if (!shell) return;
+    shell.setAttribute("data-mobile-tab-bar", showBar ? "visible" : "hidden");
+    return () => {
+      shell.removeAttribute("data-mobile-tab-bar");
+    };
+  }, [showBar]);
 
   return (
     <motion.nav
