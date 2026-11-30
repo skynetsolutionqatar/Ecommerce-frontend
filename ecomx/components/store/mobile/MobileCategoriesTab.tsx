@@ -20,22 +20,29 @@ import StoreProductCard from "@/components/store/StoreProductCard";
 import { useMobileShopViewMode } from "@/hooks/useMobileShopViewMode";
 import { useCategories, STORE_CATEGORY_QUERY } from "@/hooks/useCategories";
 import { useCategoryScopeProducts } from "@/hooks/useCategoryScopeProducts";
+import { useProducts } from "@/hooks/useProducts";
 import { useShopFilterMeta } from "@/hooks/useShopFilterMeta";
 import { topBrands } from "@/lib/store/category-insights";
 import {
   categoryScopeIds,
+  childCategories,
+  categoryParentId,
   departmentCategories,
+  departmentProductScopeIds,
   resolveCategoryId,
+  resolveDepartmentId,
 } from "@/lib/store/category-utils";
 import { ROUTES, shopUrl } from "@/lib/routes";
 import { PRODUCT_STATUS } from "@/lib/Constant";
 import type { ApiProduct } from "@/types/product.types";
 
-const PANE_LIMIT = 80;
+const PANE_LIMIT = 120;
+const CATEGORY_TAB_QUERY = { ...STORE_CATEGORY_QUERY, limit: 200 };
 
 export default function MobileCategoriesTab({
   cartCount,
   onCartOpen,
+  onSearchOpen,
   onProductClick,
   onAddToCart,
   onWishlistToggle,
@@ -43,6 +50,7 @@ export default function MobileCategoriesTab({
 }: {
   cartCount: number;
   onCartOpen: () => void;
+  onSearchOpen?: (departmentCategoryId?: string) => void;
   onProductClick?: (product: ApiProduct) => void;
   onAddToCart?: (product: ApiProduct) => void;
   onWishlistToggle?: (product: ApiProduct) => void;
@@ -60,65 +68,93 @@ export default function MobileCategoriesTab({
     mobileListingFiltersFromParams(searchParams)
   );
   const [activeChip, setActiveChip] = useState<string | undefined>();
-  const [draft, setDraft] = useState({ categoryId: undefined as string | undefined, value: "" });
   const { viewMode, setViewMode } = useMobileShopViewMode();
   const gridClass = viewMode === "grid" ? "grid grid-cols-2 gap-2.5" : "grid grid-cols-1 gap-3";
 
   const { data: categoryData, isLoading: categoriesLoading, isError: categoriesError, refetch: refetchCategories } =
-    useCategories(STORE_CATEGORY_QUERY);
+    useCategories(CATEGORY_TAB_QUERY);
   const categories = categoryData?.categories ?? [];
   const roots = useMemo(() => departmentCategories(categories), [categories]);
 
-  const selectedId = useMemo(() => {
+  const selectedDepartmentId = useMemo(() => {
     if (!roots.length) return undefined;
-    if (requested) {
-      const fromRoute = resolveCategoryId(categories, requested);
-      if (fromRoute && roots.some((c) => c._id === fromRoute)) return fromRoute;
-    }
-    return roots[0]._id;
+    if (!requested) return undefined;
+    const fromRoute = resolveCategoryId(categories, requested);
+    if (!fromRoute) return undefined;
+    if (roots.some((c) => c._id === fromRoute)) return fromRoute;
+    return resolveDepartmentId(categories, roots, fromRoute);
   }, [requested, categories, roots]);
 
   const selected = useMemo(() => {
-    if (!selectedId) return undefined;
-    return categories.find((c) => c._id === selectedId) ?? roots.find((c) => c._id === selectedId);
-  }, [categories, roots, selectedId]);
+    if (!selectedDepartmentId) return undefined;
+    return (
+      categories.find((c) => c._id === selectedDepartmentId) ??
+      roots.find((c) => c._id === selectedDepartmentId)
+    );
+  }, [categories, roots, selectedDepartmentId]);
 
-  const term = draft.categoryId === selectedId ? draft.value : "";
   const appliedFilters = useMemo(() => mobileListingFiltersFromParams(searchParams), [searchParams]);
   const { brands: catalogBrands } = useShopFilterMeta();
 
+  const filterCategories = useMemo(() => {
+    if (selectedDepartmentId) {
+      return childCategories(categories, selectedDepartmentId).map((c) => ({ id: c._id, name: c.name }));
+    }
+    return categories
+      .filter((c) => {
+        const parent = categoryParentId(c);
+        return !parent || roots.some((r) => r._id === parent);
+      })
+      .map((c) => ({ id: c._id, name: c.name }));
+  }, [categories, roots, selectedDepartmentId]);
+
   const scopeIds = useMemo(() => {
-    if (!selectedId) return undefined;
-    if (!categories.length) return [selectedId];
-    return categoryScopeIds(categories, selectedId);
-  }, [categories, selectedId]);
+    if (!categories.length) return selectedDepartmentId ? [selectedDepartmentId] : undefined;
+    if (appliedFilters.subcategoryId) {
+      return categoryScopeIds(categories, appliedFilters.subcategoryId);
+    }
+    if (selectedDepartmentId) {
+      return departmentProductScopeIds(categories, selectedDepartmentId);
+    }
+    return undefined;
+  }, [categories, selectedDepartmentId, appliedFilters.subcategoryId]);
 
   const sortQuery = mobileSortToQuery(sort);
+  const searchQ = searchParams.get("search")?.trim() || undefined;
   const productQuery = useMemo(
     () => ({
       status: PRODUCT_STATUS.ACTIVE,
       limit: PANE_LIMIT,
       ...sortQuery,
+      ...(searchQ ? { search: searchQ } : {}),
       ...(appliedFilters.brand ? { brand: appliedFilters.brand } : {}),
       ...(appliedFilters.sale ? { hasDiscount: true } : {}),
       ...(appliedFilters.isNew ? { isNew: true } : {}),
       ...(appliedFilters.bestseller ? { isBestSeller: true } : {}),
       ...(appliedFilters.maxPrice != null ? { maxPrice: appliedFilters.maxPrice } : {}),
     }),
-    [appliedFilters, sortQuery]
+    [appliedFilters, searchQ, sortQuery]
   );
 
-  const productsQuery = useCategoryScopeProducts(
+  const scopedProductsQuery = useCategoryScopeProducts(
     scopeIds,
     productQuery,
-    Boolean(selectedId),
+    Boolean(scopeIds?.length),
     selected?.name
   );
+  const allProductsQuery = useProducts(
+    productQuery,
+    !scopeIds && !categoriesLoading && categories.length > 0
+  );
+  const productsQuery = scopeIds ? scopedProductsQuery : allProductsQuery;
 
   const products = productsQuery.data?.products ?? [];
   const resultCount = productsQuery.data?.pagination?.total ?? products.length;
   const productsLoading =
-    Boolean(selectedId) && (categoriesLoading || categories.length === 0 || productsQuery.isLoading);
+    categoriesLoading ||
+    (scopeIds
+      ? !scopeIds.length || productsQuery.isLoading
+      : categories.length === 0 || productsQuery.isLoading);
 
   const brands = useMemo(() => {
     const fromProducts = topBrands(products);
@@ -130,43 +166,59 @@ export default function MobileCategoriesTab({
     const chips: { key: string; label: string }[] = [];
     if (appliedFilters.sale) chips.push({ key: "sale", label: "On sale" });
     if (appliedFilters.maxPrice === 300) chips.push({ key: "max300", label: "Under QAR 300" });
+    if (appliedFilters.subcategoryId) {
+      const name = filterCategories.find((c) => c.id === appliedFilters.subcategoryId)?.name;
+      if (name) chips.push({ key: `subcat:${appliedFilters.subcategoryId}`, label: name });
+    }
     brands.slice(0, 4).forEach((b) => chips.push({ key: `brand:${b}`, label: b }));
     return chips;
-  }, [appliedFilters.maxPrice, appliedFilters.sale, brands]);
+  }, [appliedFilters.maxPrice, appliedFilters.sale, appliedFilters.subcategoryId, brands, filterCategories]);
 
   const buildCategoryUrl = useCallback(
     (s: MobileListingSort, f: MobileListingFilters, search?: string) =>
       shopUrl({
-        categoryId: selectedId,
+        categoryId: selectedDepartmentId,
         search,
         sort: s,
         brand: f.brand,
+        subcategoryId: f.subcategoryId,
         hasDiscount: f.sale || undefined,
         isNew: f.isNew || undefined,
         isBestSeller: f.bestseller || undefined,
         maxPrice: f.maxPrice,
       }),
-    [selectedId]
+    [selectedDepartmentId]
+  );
+
+  const selectDepartment = useCallback(
+    (departmentId?: string) => {
+      router.replace(
+        shopUrl({
+          categoryId: departmentId,
+          sort,
+        }),
+        { scroll: false }
+      );
+    },
+    [router, sort]
   );
 
   useEffect(() => {
-    if (!roots.length || !selectedId) return;
-    if (requested) {
-      const fromRoute = resolveCategoryId(categories, requested);
-      const isDepartment = fromRoute && roots.some((c) => c._id === fromRoute);
-      if (fromRoute && !isDepartment) {
-        router.replace(shopUrl({ categoryId: fromRoute, listing: true }), { scroll: false });
-      }
-      return;
+    if (!categories.length || !requested) return;
+    const fromRoute = resolveCategoryId(categories, requested);
+    if (!fromRoute) return;
+    const isDepartment = roots.some((c) => c._id === fromRoute);
+    const isUnderDepartment = Boolean(resolveDepartmentId(categories, roots, fromRoute));
+    if (!isDepartment && !isUnderDepartment) {
+      router.replace(shopUrl({ categoryId: fromRoute, listing: true }), { scroll: false });
     }
-    router.replace(shopUrl({ categoryId: selectedId }), { scroll: false });
-  }, [requested, categories, roots, selectedId, router]);
+  }, [requested, categories, roots, router]);
 
   useEffect(() => {
     setSort(parseMobileListingSort(searchParams));
     setFilterDraft(mobileListingFiltersFromParams(searchParams));
     if (paneRef.current) paneRef.current.scrollTop = 0;
-  }, [searchParams, selectedId]);
+  }, [searchParams, selectedDepartmentId]);
 
   const onSortChange = (next: MobileListingSort) => {
     setSort(next);
@@ -196,13 +248,8 @@ export default function MobileCategoriesTab({
     if (key === "sale") next.sale = !appliedFilters.sale;
     else if (key === "max300") next.maxPrice = appliedFilters.maxPrice === 300 ? undefined : 300;
     else if (key.startsWith("brand:")) next.brand = key.slice(6);
+    else if (key.startsWith("subcat:")) next.subcategoryId = undefined;
     router.replace(buildCategoryUrl(sort, next), { scroll: false });
-  };
-
-  const submitSearch = () => {
-    const q = term.trim();
-    if (!q || !selectedId) return;
-    router.push(buildCategoryUrl(sort, appliedFilters, q));
   };
 
   const openProduct = (product: ApiProduct) => {
@@ -213,24 +260,21 @@ export default function MobileCategoriesTab({
     onProductClick?.(product);
   };
 
-  const title = selected?.name ?? "Categories";
-  const searchLabel = selected ? `Search in ${selected.name}` : "Search products";
+  const title = selected?.name ?? "All categories";
+  const searchLabel = selected ? `Search in ${selected.name}` : "Search all products";
 
   return (
     <div className="mobile-categories-tab flex h-full min-h-0 flex-1 flex-col overflow-hidden bg-[#f1f3f6] md:hidden">
       <MobileTabTitleHeader title={title} cartCount={cartCount} onCartOpen={onCartOpen}>
-        <div className="flex h-[46px] items-center gap-2 rounded-lg border border-gray-200 bg-white px-3.5 shadow-sm">
+        <button
+          type="button"
+          onClick={() => onSearchOpen?.(selectedDepartmentId)}
+          className="flex h-[46px] w-full items-center gap-2 rounded-lg border border-gray-200 bg-white px-3.5 text-left shadow-sm"
+          aria-label={searchLabel}
+        >
           <Search className="h-5 w-5 shrink-0 text-gray-400" strokeWidth={1.8} />
-          <input
-            type="search"
-            value={term}
-            onChange={(e) => setDraft({ categoryId: selectedId, value: e.target.value })}
-            onKeyDown={(e) => e.key === "Enter" && submitSearch()}
-            placeholder={searchLabel}
-            aria-label={searchLabel}
-            className="min-w-0 flex-1 border-0 bg-transparent text-base text-gray-900 outline-none placeholder:text-gray-400"
-          />
-        </div>
+          <span className="min-w-0 flex-1 truncate text-base text-gray-400">{searchLabel}</span>
+        </button>
       </MobileTabTitleHeader>
 
       <MobileShopListingToolbar
@@ -239,6 +283,38 @@ export default function MobileCategoriesTab({
         viewToggle={<MobileShopViewToggle value={viewMode} onChange={setViewMode} />}
       />
       <MobileShopQuickChips chips={quickChips} activeKey={activeChip} onSelect={onQuickChip} />
+
+      {roots.length > 0 ? (
+        <div className="border-b border-gray-200 bg-white px-3 py-2">
+          <div className="flex gap-2 overflow-x-auto [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            <button
+              type="button"
+              onClick={() => selectDepartment(undefined)}
+              className={`shrink-0 rounded-full border px-3 py-1.5 text-xs font-bold ${
+                !selectedDepartmentId
+                  ? "border-[#0a255d] bg-[#0a255d] text-white"
+                  : "border-gray-200 bg-white text-gray-700"
+              }`}
+            >
+              All
+            </button>
+            {roots.map((dept) => (
+              <button
+                key={dept._id}
+                type="button"
+                onClick={() => selectDepartment(dept._id)}
+                className={`shrink-0 rounded-full border px-3 py-1.5 text-xs font-bold ${
+                  selectedDepartmentId === dept._id
+                    ? "border-[#0a255d] bg-[#0a255d] text-white"
+                    : "border-gray-200 bg-white text-gray-700"
+                }`}
+              >
+                {dept.name}
+              </button>
+            ))}
+          </div>
+        </div>
+      ) : null}
 
       {categoriesError && !categories.length ? (
         <div className="px-4 py-8 text-center">
@@ -303,6 +379,7 @@ export default function MobileCategoriesTab({
         open={filterOpen}
         resultCount={resultCount}
         brands={brands}
+        categories={filterCategories}
         draft={filterOpen ? filterDraft : appliedFilters}
         onDraft={setFilterDraft}
         onClose={() => setFilterOpen(false)}

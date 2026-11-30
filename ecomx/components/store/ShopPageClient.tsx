@@ -40,6 +40,7 @@ export default function ShopPageClient() {
     openProduct,
     goToShop,
     setCartOpen,
+    openSearch,
   } = useStore();
 
   const cartCount = cart.reduce((sum, item) => sum + item.qty, 0);
@@ -86,6 +87,7 @@ export default function ShopPageClient() {
           <MobileCategoriesTab
             cartCount={cartCount}
             onCartOpen={() => setCartOpen(true)}
+            onSearchOpen={(departmentId) => openSearch(departmentId)}
             onProductClick={onProductClick}
             onAddToCart={onAddToCart}
             onWishlistToggle={onWishlistToggle}

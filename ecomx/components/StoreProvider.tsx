@@ -31,12 +31,14 @@ interface StoreContextValue {
   cartOpen: boolean;
   wishlistOpen: boolean;
   searchOpen: boolean;
+  searchCategoryId?: string;
   loginOpen: boolean;
   user: StoreUser | null;
   isWishlisted: (productId: string) => boolean;
   setCartOpen: (open: boolean) => void;
   setWishlistOpen: (open: boolean) => void;
   setSearchOpen: (open: boolean) => void;
+  openSearch: (categoryId?: string) => void;
   setLoginOpen: (open: boolean) => void;
   logout: () => void;
   openProduct: (product: Product) => void;
@@ -64,7 +66,18 @@ export default function StoreProvider({ children }: { children: ReactNode }) {
 
   const [cartOpen, setCartOpen] = useState(false);
   const [wishlistOpen, setWishlistOpen] = useState(false);
-  const [searchOpen, setSearchOpen] = useState(false);
+  const [searchOpen, setSearchOpenState] = useState(false);
+  const [searchCategoryId, setSearchCategoryId] = useState<string | undefined>();
+
+  const setSearchOpen = useCallback((open: boolean) => {
+    setSearchOpenState(open);
+    if (!open) setSearchCategoryId(undefined);
+  }, []);
+
+  const openSearch = useCallback((categoryId?: string) => {
+    setSearchCategoryId(categoryId);
+    setSearchOpenState(true);
+  }, []);
   const [loginOpen, setLoginModalOpen] = useState(false);
 
   const setLoginOpen = useCallback(
@@ -288,12 +301,14 @@ export default function StoreProvider({ children }: { children: ReactNode }) {
       cartOpen,
       wishlistOpen,
       searchOpen,
+      searchCategoryId,
       loginOpen,
       user,
       isWishlisted,
       setCartOpen,
       setWishlistOpen,
       setSearchOpen,
+      openSearch,
       setLoginOpen,
       logout,
       openProduct,
@@ -313,8 +328,11 @@ export default function StoreProvider({ children }: { children: ReactNode }) {
       cartOpen,
       wishlistOpen,
       searchOpen,
+      searchCategoryId,
       loginOpen,
       user,
+      setSearchOpen,
+      openSearch,
       isWishlisted,
       logout,
       openProduct,

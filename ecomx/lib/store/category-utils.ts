@@ -131,3 +131,48 @@ export function descendantCategoryIds(categories: ApiCategory[], rootId: string)
 export function categoryScopeIds(categories: ApiCategory[], rootId: string): string[] {
   return [rootId, ...descendantCategoryIds(categories, rootId)];
 }
+
+function isDescendantOf(categories: ApiCategory[], categoryId: string, ancestorId: string): boolean {
+  let current: string | undefined = categoryId;
+  const seen = new Set<string>();
+  while (current && !seen.has(current)) {
+    if (current === ancestorId) return true;
+    seen.add(current);
+    const node = categories.find((c) => c._id === current);
+    current = node ? categoryParentId(node) : undefined;
+  }
+  return false;
+}
+
+/** Product ids for a department: every subcategory (and self), not only the parent row. */
+/** Map a leaf or mid-level category to its department row id (for mobile categories tab). */
+export function resolveDepartmentId(
+  categories: ApiCategory[],
+  departments: ApiCategory[],
+  categoryOrId: string
+): string | undefined {
+  const id = resolveCategoryId(categories, categoryOrId) ?? categoryOrId;
+  if (departments.some((d) => d._id === id)) return id;
+
+  const node = categories.find((c) => c._id === id);
+  if (!node) return undefined;
+
+  let current: string | undefined = id;
+  const seen = new Set<string>();
+  while (current && !seen.has(current)) {
+    seen.add(current);
+    if (departments.some((d) => d._id === current)) return current;
+    const cat = categories.find((c) => c._id === current);
+    current = cat ? categoryParentId(cat) : undefined;
+  }
+  return undefined;
+}
+
+export function departmentProductScopeIds(categories: ApiCategory[], departmentId: string): string[] {
+  if (!categories.length) return [departmentId];
+  const under = categories.filter(
+    (c) => categoryParentId(c) === departmentId || isDescendantOf(categories, c._id, departmentId)
+  );
+  if (!under.length) return categoryScopeIds(categories, departmentId);
+  return [...new Set([departmentId, ...under.map((c) => c._id)])];
+}

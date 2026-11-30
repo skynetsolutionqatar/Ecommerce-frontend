@@ -23,7 +23,13 @@ import { useCategoryScopeProducts } from "@/hooks/useCategoryScopeProducts";
 import { useProducts } from "@/hooks/useProducts";
 import { useShopFilterMeta } from "@/hooks/useShopFilterMeta";
 import { topBrands } from "@/lib/store/category-insights";
-import { categoryScopeIds, resolveCategoryParam } from "@/lib/store/category-utils";
+import {
+  categoryScopeIds,
+  childCategories,
+  departmentCategories,
+  departmentProductScopeIds,
+  resolveCategoryParam,
+} from "@/lib/store/category-utils";
 import { ROUTES, shopUrl } from "@/lib/routes";
 import { PRODUCT_STATUS } from "@/lib/Constant";
 import type { ApiProduct } from "@/types/product.types";
@@ -58,9 +64,11 @@ export default function MobileShopListingTab({
   const { viewMode, setViewMode } = useMobileShopViewMode();
   const gridClass = viewMode === "grid" ? "grid grid-cols-2 gap-2.5" : "grid grid-cols-1 gap-3";
 
-  const { data: categoryData } = useCategories(STORE_CATEGORY_QUERY);
+  const { data: categoryData } = useCategories({ ...STORE_CATEGORY_QUERY, limit: 200 });
   const categories = categoryData?.categories ?? [];
   const categoryId = categoryParam ? resolveCategoryParam(categories, categoryParam) : undefined;
+  const departmentRoots = useMemo(() => departmentCategories(categories), [categories]);
+  const isDepartment = Boolean(categoryId && departmentRoots.some((r) => r._id === categoryId));
   const categoryName = useMemo(() => {
     if (!categoryId) return undefined;
     return categories.find((c) => c._id === categoryId)?.name;
@@ -69,11 +77,20 @@ export default function MobileShopListingTab({
   const appliedFilters = useMemo(() => mobileListingFiltersFromParams(searchParams), [searchParams]);
   const { brands: catalogBrands } = useShopFilterMeta();
 
+  const filterCategories = useMemo(() => {
+    if (!categoryId || !isDepartment) return [];
+    return childCategories(categories, categoryId).map((c) => ({ id: c._id, name: c.name }));
+  }, [categories, categoryId, isDepartment]);
+
   const scopeIds = useMemo(() => {
     if (!categoryId) return undefined;
     if (!categories.length) return [categoryId];
+    if (appliedFilters.subcategoryId) {
+      return categoryScopeIds(categories, appliedFilters.subcategoryId);
+    }
+    if (isDepartment) return departmentProductScopeIds(categories, categoryId);
     return categoryScopeIds(categories, categoryId);
-  }, [categories, categoryId]);
+  }, [categories, categoryId, isDepartment, appliedFilters.subcategoryId]);
 
   const sortQuery = mobileSortToQuery(sort);
 
@@ -115,9 +132,13 @@ export default function MobileShopListingTab({
     const chips: { key: string; label: string }[] = [];
     if (appliedFilters.sale) chips.push({ key: "sale", label: "On sale" });
     if (appliedFilters.maxPrice === 300) chips.push({ key: "max300", label: "Under QAR 300" });
+    if (appliedFilters.subcategoryId) {
+      const name = filterCategories.find((c) => c.id === appliedFilters.subcategoryId)?.name;
+      if (name) chips.push({ key: `subcat:${appliedFilters.subcategoryId}`, label: name });
+    }
     brands.slice(0, 4).forEach((b) => chips.push({ key: `brand:${b}`, label: b }));
     return chips;
-  }, [appliedFilters.maxPrice, appliedFilters.sale, brands]);
+  }, [appliedFilters.maxPrice, appliedFilters.sale, appliedFilters.subcategoryId, brands, filterCategories]);
 
   const buildListingUrl = useCallback(
     (s: MobileListingSort, f: MobileListingFilters) =>
@@ -127,6 +148,7 @@ export default function MobileShopListingTab({
         search,
         sort: s,
         brand: f.brand,
+        subcategoryId: f.subcategoryId,
         hasDiscount: f.sale || undefined,
         isNew: f.isNew || undefined,
         isBestSeller: f.bestseller || undefined,
@@ -168,6 +190,7 @@ export default function MobileShopListingTab({
     if (key === "sale") next.sale = !appliedFilters.sale;
     else if (key === "max300") next.maxPrice = appliedFilters.maxPrice === 300 ? undefined : 300;
     else if (key.startsWith("brand:")) next.brand = key.slice(6);
+    else if (key.startsWith("subcat:")) next.subcategoryId = undefined;
     router.replace(buildListingUrl(sort, next), { scroll: false });
   };
 
@@ -246,6 +269,7 @@ export default function MobileShopListingTab({
         open={filterOpen}
         resultCount={resultCount}
         brands={brands}
+        categories={filterCategories}
         draft={filterOpen ? filterDraft : appliedFilters}
         onDraft={setFilterDraft}
         onClose={() => setFilterOpen(false)}

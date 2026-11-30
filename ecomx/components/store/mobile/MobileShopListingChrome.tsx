@@ -18,15 +18,18 @@ const SORT_OPTIONS: { id: MobileListingSort; label: string }[] = [
   { id: "newest", label: "Newest First" },
 ];
 
-type FilterSection = "brand" | "offers" | "price";
+type FilterSection = "category" | "brand" | "offers" | "price";
 
 export type MobileListingFilters = {
   brand?: string;
+  subcategoryId?: string;
   sale: boolean;
   isNew: boolean;
   bestseller: boolean;
   maxPrice?: number;
 };
+
+export type MobileFilterCategoryOption = { id: string; name: string };
 
 export function parseMobileListingSort(params: URLSearchParams): MobileListingSort {
   const raw = params.get("sort");
@@ -47,6 +50,7 @@ export function parseMobileListingSort(params: URLSearchParams): MobileListingSo
 export function mobileListingFiltersFromParams(params: URLSearchParams): MobileListingFilters {
   return {
     brand: params.get("brand")?.trim() || undefined,
+    subcategoryId: params.get("subcategory")?.trim() || undefined,
     sale: params.get("sale") === "1",
     isNew: params.get("new") === "1",
     bestseller: params.get("bestseller") === "1",
@@ -234,6 +238,7 @@ export function MobileShopFilterSheet({
   open,
   resultCount,
   brands,
+  categories = [],
   draft,
   onDraft,
   onClose,
@@ -243,13 +248,14 @@ export function MobileShopFilterSheet({
   open: boolean;
   resultCount: number;
   brands: string[];
+  categories?: MobileFilterCategoryOption[];
   draft: MobileListingFilters;
   onDraft: (next: MobileListingFilters) => void;
   onClose: () => void;
   onApply: () => void;
   onClear: () => void;
 }) {
-  const [section, setSection] = useState<FilterSection>("brand");
+  const [section, setSection] = useState<FilterSection>(categories.length ? "category" : "brand");
 
   useEffect(() => {
     if (!open) return;
@@ -260,14 +266,12 @@ export function MobileShopFilterSheet({
     };
   }, [open]);
 
-  const sectionLabels: { id: FilterSection; label: string }[] = useMemo(
-    () => [
-      { id: "brand", label: "Brand" },
-      { id: "offers", label: "Offers" },
-      { id: "price", label: "Price" },
-    ],
-    []
-  );
+  const sectionLabels: { id: FilterSection; label: string }[] = useMemo(() => {
+    const rows: { id: FilterSection; label: string }[] = [];
+    if (categories.length) rows.push({ id: "category", label: "Category" });
+    rows.push({ id: "brand", label: "Brand" }, { id: "offers", label: "Offers" }, { id: "price", label: "Price" });
+    return rows;
+  }, [categories.length]);
 
   if (!open) return null;
 
@@ -303,6 +307,36 @@ export function MobileShopFilterSheet({
           ))}
         </nav>
         <div className="min-w-0 flex-1 overflow-y-auto bg-white p-3">
+          {section === "category" ? (
+            <ul className="space-y-1">
+              <li>
+                <label className="flex items-center gap-3 py-2">
+                  <input
+                    type="radio"
+                    name="filter-subcategory"
+                    checked={!draft.subcategoryId}
+                    onChange={() => onDraft({ ...draft, subcategoryId: undefined })}
+                    className="h-4 w-4 accent-[#0a255d]"
+                  />
+                  <span className="text-sm font-semibold text-gray-900">All in this department</span>
+                </label>
+              </li>
+              {categories.map((c) => (
+                <li key={c.id}>
+                  <label className="flex items-center gap-3 py-2">
+                    <input
+                      type="radio"
+                      name="filter-subcategory"
+                      checked={draft.subcategoryId === c.id}
+                      onChange={() => onDraft({ ...draft, subcategoryId: c.id })}
+                      className="h-4 w-4 accent-[#0a255d]"
+                    />
+                    <span className="text-sm text-gray-900">{c.name}</span>
+                  </label>
+                </li>
+              ))}
+            </ul>
+          ) : null}
           {section === "brand" ? (
             <ul className="space-y-1">
               {brands.map((b) => (

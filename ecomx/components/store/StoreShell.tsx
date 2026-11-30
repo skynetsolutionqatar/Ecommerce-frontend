@@ -30,6 +30,8 @@ export default function StoreShell({ children }: { children: ReactNode }) {
     setCartOpen,
     setWishlistOpen,
     setSearchOpen,
+    openSearch,
+    searchCategoryId,
     setLoginOpen,
     logout,
     openProduct,
@@ -59,7 +61,7 @@ export default function StoreShell({ children }: { children: ReactNode }) {
         wishlist={wishlist}
         onCartOpen={() => setCartOpen(true)}
         onWishlistOpen={() => setWishlistOpen(true)}
-        onSearchOpen={() => setSearchOpen(true)}
+        onSearchOpen={() => openSearch()}
         onLoginOpen={() => setLoginOpen(true)}
         onLogout={logout}
         user={user}
@@ -87,6 +89,7 @@ export default function StoreShell({ children }: { children: ReactNode }) {
         <Suspense fallback={null}>
           <StoreSearch
             open={searchOpen}
+            categoryId={searchCategoryId}
             onClose={() => setSearchOpen(false)}
             onProductSelect={(product) => {
               setSearchOpen(false);

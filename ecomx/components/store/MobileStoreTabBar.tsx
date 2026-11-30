@@ -7,7 +7,7 @@ import { motion, useReducedMotion } from "framer-motion";
 import { useMobileTabBarReveal } from "@/hooks/useMobileTabBarReveal";
 import { Grid3x3, Home, ShoppingCart, Tag, User } from "lucide-react";
 import { Colors } from "@/lib/theme";
-import { ROUTES } from "@/lib/routes";
+import { ROUTES, shopUrl } from "@/lib/routes";
 import { shopDealsUrl } from "@/lib/store/mobile-chrome";
 import type { StoreUser } from "@/lib/types";
 
@@ -196,7 +196,7 @@ export default function MobileStoreTabBar({
             <TabItem
               label="Categories"
               active={active === "shop"}
-              href={ROUTES.shop}
+              href={shopUrl()}
               icon={
                 <Grid3x3
                   className="mobile-tab-bar__icon"

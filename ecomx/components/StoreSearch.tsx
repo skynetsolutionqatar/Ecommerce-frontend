@@ -8,16 +8,25 @@ export default function StoreSearch({
   open,
   onClose,
   onProductSelect,
+  categoryId,
+  initialQuery = "",
 }: {
   open: boolean;
   onClose: () => void;
   onProductSelect?: (product: Product) => void;
+  categoryId?: string;
+  initialQuery?: string;
 }) {
   if (!open) return null;
 
   return (
     <>
-      <MobileSearchScreen onClose={onClose} onProductSelect={onProductSelect} />
+      <MobileSearchScreen
+        onClose={onClose}
+        onProductSelect={onProductSelect}
+        categoryId={categoryId}
+        initialQuery={initialQuery}
+      />
       <div className="hidden md:block">
         <SearchModal open onClose={onClose} onProductSelect={onProductSelect} />
       </div>

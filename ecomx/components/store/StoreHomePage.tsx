@@ -25,7 +25,7 @@ const NewsletterSection = dynamic(() => import("@/components/NewsletterSection")
 
 export default function StoreHomePage() {
   const router = useRouter();
-  const { openProduct, goToShop, toggleWishlist, isWishlisted, setSearchOpen } = useStore();
+  const { openProduct, goToShop, toggleWishlist, isWishlisted, openSearch } = useStore();
 
   const { heroSlides, flashOffers, isLoading: heroLoading } = useStorefront();
   const { data: deliverySettings } = usePublicDeliverySettings();
@@ -118,7 +118,7 @@ export default function StoreHomePage() {
         newArrivalProducts={newArrivalProducts}
         newLoading={newLoading || (newArrivals.length === 0 && fallbackLoading)}
         deliverySettings={deliverySettings}
-        onSearchOpen={() => setSearchOpen(true)}
+        onSearchOpen={() => openSearch()}
         onCategorySelect={(categoryId) => goToShop(categoryId)}
         onShopAll={() => goToShop()}
         onProductClick={handleProductClick}

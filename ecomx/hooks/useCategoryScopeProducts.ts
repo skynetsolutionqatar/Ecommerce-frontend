@@ -17,7 +17,7 @@ export function useCategoryScopeProducts(
 
   return useQuery({
     queryKey: [PRODUCTS_KEY, params, "scope", fallback, ...scope],
-    queryFn: () => fetchProductsForCategoryScope(scope, params, false, fallback),
+    queryFn: () => fetchProductsForCategoryScope(scope, params, scope.length > 1, fallback),
     staleTime: 120_000,
     enabled: enabled && params != null && useScope,
     placeholderData: undefined,
