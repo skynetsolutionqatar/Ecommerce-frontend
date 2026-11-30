@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { motion, useReducedMotion } from "framer-motion";
 import { useMobileTabBarReveal } from "@/hooks/useMobileTabBarReveal";
-import { Grid3x3, Home, ShoppingCart, Tag, User } from "lucide-react";
+import { Home, ShoppingCart, Store, Tag, User } from "lucide-react";
 import { Colors } from "@/lib/theme";
 import { ROUTES, shopUrl } from "@/lib/routes";
 import { shopDealsUrl } from "@/lib/store/mobile-chrome";
@@ -194,11 +194,11 @@ export default function MobileStoreTabBar({
               }
             />
             <TabItem
-              label="Categories"
+              label="Shop"
               active={active === "shop"}
               href={shopUrl()}
               icon={
-                <Grid3x3
+                <Store
                   className="mobile-tab-bar__icon"
                   strokeWidth={iconStroke(active === "shop")}
                 />
