@@ -1,16 +1,8 @@
 "use client";
 
-import { Bell, Loader2, Truck, Package, CheckCircle2 } from "lucide-react";
-import { ORDER_PUSH_ALERTS } from "@/lib/firebase/push-alert-types";
+import { Bell, Loader2 } from "lucide-react";
 import { useWebPushStatus } from "@/hooks/useWebPushStatus";
 import { showError, showSuccess } from "@/lib/toast";
-
-const alertIcon = (id: string) => {
-  if (id === "shipped") return <Truck className="h-4 w-4" />;
-  if (id === "delivered") return <CheckCircle2 className="h-4 w-4" />;
-  if (id === "placed") return <Package className="h-4 w-4" />;
-  return <Bell className="h-4 w-4" />;
-};
 
 export default function OrderPushSettingsPanel({ dense = false }: { dense?: boolean }) {
   const { status, label, busy, enablePush, disablePush } = useWebPushStatus();
@@ -82,34 +74,6 @@ export default function OrderPushSettingsPanel({ dense = false }: { dense?: bool
       </div>
 
       <p className="mt-2 text-right text-[11px] font-semibold text-gray-500">Status: {label}</p>
-
-      <div className="mt-4">
-        <p className="mb-2 text-[11px] font-bold uppercase tracking-wide text-gray-500">
-          You will be notified about
-        </p>
-        <ul className="divide-y divide-gray-100 rounded-xl border border-gray-100 bg-white">
-          {ORDER_PUSH_ALERTS.map((item) => (
-            <li key={item.id} className="flex items-start gap-3 px-3 py-2.5">
-              <span
-                className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${
-                  enabled ? "bg-emerald-50 text-emerald-700" : "bg-gray-100 text-gray-400"
-                }`}
-              >
-                {alertIcon(item.id)}
-              </span>
-              <span className="min-w-0 flex-1">
-                <p className="text-sm font-semibold text-gray-900">{item.title}</p>
-                <p className="text-xs text-gray-500">{item.description}</p>
-              </span>
-              {enabled ? (
-                <span className="text-[10px] font-bold uppercase text-emerald-600">On</span>
-              ) : (
-                <span className="text-[10px] font-bold uppercase text-gray-400">Off</span>
-              )}
-            </li>
-          ))}
-        </ul>
-      </div>
     </div>
   );
 }
