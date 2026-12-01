@@ -78,11 +78,19 @@ export default function EmailOtpForm({
   };
 
   const resendCode = async () => {
-    if (!challengeId || resendIn > 0 || sending || loading) return;
+    if (resendIn > 0 || sending || loading) return;
+    const normalizedEmail = readableEmail(email);
+    if (!normalizedEmail) {
+      setStep("email");
+      return;
+    }
     clearError();
     setSending(true);
     try {
-      const res = await authApi.resendEmailOtp({ challengeId, email });
+      const res = await authApi.resendEmailOtp({
+        ...(challengeId ? { challengeId } : {}),
+        email: normalizedEmail,
+      });
       const id = res.data?.challengeId?.trim() || challengeId;
       setChallengeId(id);
       setResendIn(OTP_RESEND_SECONDS);
@@ -155,7 +163,7 @@ export default function EmailOtpForm({
       }}
     >
       <p className="text-sm font-medium text-gray-600">
-        We&apos;ll email a one-time code. A new address gets an account automatically.
+        We&apos;ll email a one-time code. Use it to sign in with password or a new email.
       </p>
       <label className="flex items-center gap-1.5 text-[13px] font-bold uppercase tracking-wider text-gray-600 md:text-[11px]">
         <span className="flex text-[#0a255d]">

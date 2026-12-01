@@ -10,6 +10,8 @@ import { canAccessAdminPanel } from "@/lib/config";
 import { getAuthErrorMessage } from "@/lib/api/auth-errors";
 import { getApiFieldErrors } from "@/lib/api/errors";
 import { getResetPasswordFieldErrors } from "@/lib/auth/password-rules";
+import { MobileAuthPhoneField } from "@/components/auth/mobile-auth-ui";
+import { defaultOtpCountry, type OtpPhoneCountry } from "@/lib/phone-otp";
 import { getRegisterFieldError, normalizeRegisterPhone } from "@/lib/utils";
 import { getApiErrorMessage } from "@/lib/api/errors";
 import BrandLogo from "@/components/BrandLogo";
@@ -91,6 +93,8 @@ export default function LoginModal({
   const [success, setSuccess] = useState(false);
   const [avatarPreview, setAvatarPreview] = useState<string | undefined>();
   const [fieldErrors, setFieldErrors] = useState<Partial<Record<RegisterField, string>>>({});
+  const [registerPhoneCountry, setRegisterPhoneCountry] =
+    useState<OtpPhoneCountry>(defaultOtpCountry);
   const [resetForm, setResetForm] = useState({ newPassword: "", confirmPassword: "" });
   const [resetFieldErrors, setResetFieldErrors] = useState<Partial<Record<ResetField, string>>>({});
   const [googleLoading, setGoogleLoading] = useState(false);
@@ -258,7 +262,7 @@ export default function LoginModal({
       let storeUser: StoreUser;
 
       if (mode === "register") {
-        const validationError = getRegisterFieldError(form);
+        const validationError = getRegisterFieldError(form, registerPhoneCountry);
         if (validationError) {
           setError(validationError);
           return;
@@ -269,7 +273,7 @@ export default function LoginModal({
             name: form.name.trim(),
             email: form.email.trim(),
             password: form.password,
-            phone: normalizeRegisterPhone(form.phone),
+            phone: normalizeRegisterPhone(form.phone, registerPhoneCountry),
           },
           null
         );
@@ -767,34 +771,16 @@ export default function LoginModal({
                 )}
 
                 {mode === "register" && (
-                  <FormField label="Phone (Qatar)" icon={<Icons.Phone />} error={fieldErrors.phone}>
-                    <div
-                      className={`flex overflow-hidden rounded-xl border bg-white ${
-                        fieldErrors.phone ? "border-red-400 focus-within:border-red-400" : "border-gray-200 focus-within:border-blue-500"
-                      }`}
-                    >
-                      <span className="flex items-center border-r border-gray-200 bg-gray-50 px-3 text-sm font-semibold text-gray-700">
-                        +974
-                      </span>
-                      <input
-                        type="tel"
-                        inputMode="numeric"
-                        required
-                        maxLength={8}
-                        value={form.phone}
-                        onChange={(e) => {
-                          clearFieldError("phone");
-                          setForm((f) => ({
-                            ...f,
-                            phone: e.target.value.replace(/\D/g, "").slice(0, 8),
-                          }));
-                        }}
-                        placeholder="00000000"
-                        autoComplete="tel-national"
-                        className={`${inputClass} rounded-none border-0 shadow-none focus:shadow-none`}
-                      />
-                    </div>
-                  </FormField>
+                  <MobileAuthPhoneField
+                    value={form.phone}
+                    country={registerPhoneCountry}
+                    onCountryChange={setRegisterPhoneCountry}
+                    error={fieldErrors.phone}
+                    onChange={(phone) => {
+                      clearFieldError("phone");
+                      setForm((f) => ({ ...f, phone }));
+                    }}
+                  />
                 )}
 
                 {mode === "login" || mode === "register" ? (

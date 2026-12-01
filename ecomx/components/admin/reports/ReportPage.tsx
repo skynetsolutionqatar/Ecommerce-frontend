@@ -98,7 +98,7 @@ function ReportPage({ reportType }: ReportPageProps) {
         )}
 
         {report?.table && (
-          <div className="admin-report-card overflow-hidden rounded-xl border border-border bg-card shadow-sm">
+          <div className="admin-report-card admin-panel-card relative overflow-hidden">
             <ReportFilterSection filters={toolbarFilters} />
             <ReportTable
               table={report.table}

@@ -1,7 +1,9 @@
 "use client";
 
 import { memo, type ReactNode } from "react";
+import { adminPanelCard, adminPanelCardPaddingLg } from "@/lib/admin/card-styles";
 import { adminType } from "@/lib/admin/typography";
+import { cn } from "@/lib/utils";
 import { ChartExpandButton } from "./ChartExpandDialog";
 
 interface DashboardCardProps {
@@ -26,11 +28,9 @@ function DashboardCard({
   const hasHeader = title || description || action || headerRight || onExpand;
 
   return (
-    <article
-      className={`rounded-xl border border-border bg-card shadow-sm ${className}`}
-    >
+    <article className={cn(adminPanelCard, className)}>
       {hasHeader && (
-        <header className="flex items-start justify-between gap-4 border-b border-border px-5 py-4">
+        <header className="relative z-[1] flex items-start justify-between gap-4 border-b border-border/70 px-5 py-4 dark:border-white/10">
           <div className="min-w-0 flex-1">
             {title && <h3 className={adminType.cardTitle}>{title}</h3>}
             {description && (
@@ -44,7 +44,7 @@ function DashboardCard({
           </div>
         </header>
       )}
-      <div className="p-5">{children}</div>
+      <div className={cn(adminPanelCardPaddingLg, "relative z-[1]")}>{children}</div>
     </article>
   );
 }

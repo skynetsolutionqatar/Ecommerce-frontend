@@ -76,7 +76,7 @@ export interface EmailOtpVerifyPayload {
 }
 
 export interface EmailOtpResendPayload {
-  challengeId: string;
+  challengeId?: string;
   email: string;
 }
 

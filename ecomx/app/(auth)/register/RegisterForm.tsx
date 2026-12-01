@@ -24,6 +24,7 @@ import {
 import { AuthSuccessState } from "@/components/auth/AuthShell";
 import { getApiFieldErrors } from "@/lib/api/errors";
 import { getAuthErrorMessage } from "@/lib/api/auth-errors";
+import { defaultOtpCountry, type OtpPhoneCountry } from "@/lib/phone-otp";
 import { getRegisterFieldError, normalizeRegisterPhone } from "@/lib/utils";
 import type { StoreUser } from "@/lib/types";
 
@@ -49,6 +50,7 @@ export default function RegisterForm() {
   const [fieldErrors, setFieldErrors] = useState<Partial<Record<RegisterField, string>>>({});
   const [registerMethod, setRegisterMethod] = useState<RegisterMethod>("email");
   const [otpChannel, setOtpChannel] = useState<OtpChannel | null>(null);
+  const [phoneCountry, setPhoneCountry] = useState<OtpPhoneCountry>(defaultOtpCountry);
 
   const clearFieldError = (field: RegisterField) => {
     setFieldErrors((prev) => {
@@ -74,7 +76,7 @@ export default function RegisterForm() {
     setFieldErrors({});
     setSuccess(false);
 
-    const validationError = getRegisterFieldError(form);
+    const validationError = getRegisterFieldError(form, phoneCountry);
     if (validationError) {
       setError(validationError);
       return;
@@ -86,7 +88,7 @@ export default function RegisterForm() {
           name: form.name.trim(),
           email: form.email.trim(),
           password: form.password,
-          phone: normalizeRegisterPhone(form.phone),
+          phone: normalizeRegisterPhone(form.phone, phoneCountry),
         },
         redirectParam ?? undefined
       );
@@ -150,6 +152,8 @@ export default function RegisterForm() {
       </MobileAuthField>
       <MobileAuthPhoneField
         value={form.phone}
+        country={phoneCountry}
+        onCountryChange={setPhoneCountry}
         error={fieldErrors.phone}
         onChange={(phone) => {
           clearFieldError("phone");
@@ -270,7 +274,11 @@ export default function RegisterForm() {
   return (
     <AuthStoreFormShell
       title="Create account"
-      subtitle="Use your email and Qatar mobile number."
+      subtitle={
+        API_CONFIG.registerAllowIndiaPhone
+          ? "Use your email and a Qatar or India mobile number (testing)."
+          : "Use your email and Qatar mobile number."
+      }
       footer={<AuthSwitchLink prompt="Already have an account?" action="Sign in" href={loginHref} />}
     >
       {otpPanel ? otpBody : registerFields}

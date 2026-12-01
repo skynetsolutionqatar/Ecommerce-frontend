@@ -1,5 +1,13 @@
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
+import { API_CONFIG } from "@/lib/config";
+import {
+  applyPastedOtpPhone,
+  formatOtpIdentifier,
+  otpIdentifier,
+  otpPhoneError,
+  type OtpPhoneCountry,
+} from "@/lib/phone-otp";
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -74,27 +82,44 @@ export function isValidQatarPhone(phone: string): boolean {
   return QATAR_LOCAL_PHONE.test(digits);
 }
 
-/** Normalize Qatar phone for register API — returns +974XXXXXXXX. */
-export function normalizeRegisterPhone(phone: string): string {
-  const digits = phone.replace(/\D/g, "");
-  const local =
-    digits.startsWith("974") && digits.length === 11 ? digits.slice(3) : digits;
-  if (!QATAR_LOCAL_PHONE.test(local)) {
-    throw new Error("Please enter a valid 8-digit Qatar phone number");
+export function isValidRegisterPhone(
+  phone: string,
+  country: OtpPhoneCountry = "QA"
+): boolean {
+  const parsed = applyPastedOtpPhone(phone, country);
+  if (parsed.country === "IN" && country === "QA" && !API_CONFIG.registerAllowIndiaPhone) {
+    return false;
   }
-  return `+974${local}`;
+  return otpIdentifier(parsed.national, parsed.country) !== null;
 }
 
-export function getRegisterFieldError(fields: {
-  name: string;
-  email: string;
-  phone: string;
-  password: string;
-}): string | null {
+/** E.164 (+974… or +91… when India testing is enabled). */
+export function normalizeRegisterPhone(
+  phone: string,
+  country: OtpPhoneCountry = "QA"
+): string {
+  const parsed = applyPastedOtpPhone(phone, country);
+  if (parsed.country === "IN" && !API_CONFIG.registerAllowIndiaPhone) {
+    throw new Error(otpPhoneError("QA"));
+  }
+  const id = otpIdentifier(parsed.national, parsed.country);
+  if (!id) throw new Error(otpPhoneError(parsed.country));
+  return formatOtpIdentifier(id);
+}
+
+export function getRegisterFieldError(
+  fields: {
+    name: string;
+    email: string;
+    phone: string;
+    password: string;
+  },
+  country: OtpPhoneCountry = "QA"
+): string | null {
   if (!fields.name.trim()) return "Name is required";
   if (!isValidRegisterEmail(fields.email)) return "Please enter a valid email address";
-  if (!isValidQatarPhone(fields.phone)) {
-    return "Enter an 8-digit Qatar mobile number (starts with 3, 5, 6, or 7)";
+  if (!isValidRegisterPhone(fields.phone, country)) {
+    return otpPhoneError(country);
   }
   if (!fields.password.trim()) return "Password is required";
   return null;

@@ -6,6 +6,7 @@ import StoreThemeGuard from "@/components/store/StoreThemeGuard";
 import GuestActivityTracker from "@/components/store/GuestActivityTracker";
 import CookieConsentHost from "@/components/store/CookieConsentHost";
 import MobileBrowserChrome from "@/components/store/MobileBrowserChrome";
+import PushRegistration from "@/components/store/PushRegistration";
 
 export default function StoreLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -14,6 +15,7 @@ export default function StoreLayout({ children }: { children: React.ReactNode })
         <StoreThemeGuard />
         <MobileBrowserChrome />
         <GuestActivityTracker />
+        <PushRegistration />
         <StoreShell>{children}</StoreShell>
         <CookieConsentHost />
         <AppToaster />

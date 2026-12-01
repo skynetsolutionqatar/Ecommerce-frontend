@@ -43,6 +43,17 @@ export const customerApi = {
 
   update: (id: string, payload: UpdateCustomerPayload) =>
     apiPatch<{ customer: ApiCustomer }>(`/customers/${id}`, payload),
+
+  registerFcmToken: (payload: {
+    token: string;
+    platform?: "web" | "ios" | "android" | "unknown";
+  }) =>
+    apiPatch<{ registered: boolean }>("/customers/profile/fcm-token", payload),
+
+  removeFcmToken: (token: string) =>
+    apiDelete<{ removed: boolean }>(
+      `/customers/profile/fcm-token?token=${encodeURIComponent(token)}`
+    ),
 };
 
 export type CustomersResult = {

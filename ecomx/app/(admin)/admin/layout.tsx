@@ -10,6 +10,7 @@ import { useAdminTheme } from "@/hooks/useAdminTheme";
 import { cn } from "@/lib/utils";
 import "../../admin-globals.css";
 import { Toaster } from "react-hot-toast";
+import PushRegistration from "@/components/store/PushRegistration";
 
 function AdminToaster() {
   const theme = useAdminTheme((state) => state.theme);
@@ -89,7 +90,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
               <main
                 ref={mainRef}
                 className={cn(
-                  "h-full overflow-y-auto overflow-x-hidden rounded-t-xl bg-background p-2 shadow-sm ring-1 ring-border/50 transition-[border-radius] duration-200 sm:p-3 md:p-4 dark:ring-border/30",
+                  "admin-main-surface h-full overflow-y-auto overflow-x-hidden rounded-t-2xl p-2 shadow-sm ring-1 ring-border/50 transition-[border-radius] duration-200 sm:p-3 md:p-4 dark:ring-border/30",
                   isAtBottom && "rounded-bl-xl rounded-br-xl",
                 )}
               >
@@ -99,6 +100,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           </div>
         </div>
         <AdminToaster />
+        <PushRegistration />
       </AdminThemeProvider>
     </AdminAuthGuard>
   );

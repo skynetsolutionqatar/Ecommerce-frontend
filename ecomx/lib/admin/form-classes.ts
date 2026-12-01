@@ -1,3 +1,4 @@
+import { adminPanelCard, adminPanelCardPaddingLg } from "@/lib/admin/card-styles";
 import { cn } from "@/lib/utils";
 
 export const adminFormLabel =
@@ -41,8 +42,7 @@ export function adminFormSelectClass({
   );
 }
 
-export const adminFormSectionBase =
-  "rounded-xl border border-border bg-card p-6 shadow-sm";
+export const adminFormSectionBase = cn(adminPanelCard, adminPanelCardPaddingLg, "relative");
 
 /** Tabbed admin forms — extra top scroll margin for sticky section tabs. */
 export const adminFormSectionClass = `${adminFormSectionBase} scroll-mt-28`;
@@ -50,7 +50,7 @@ export const adminFormSectionClass = `${adminFormSectionBase} scroll-mt-28`;
 export const adminFormSectionTitle =
   "mb-5 text-xs font-semibold uppercase tracking-widest text-muted-foreground";
 
-export const adminViewSectionClass = "rounded-xl border border-border bg-card pb-3";
+export const adminViewSectionClass = cn(adminPanelCard, "relative pb-3");
 
 export const adminTableClass = "admin-table w-full text-sm";
 

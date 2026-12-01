@@ -34,6 +34,8 @@ export const API_CONFIG = {
   otpLoginEnabled: process.env.NEXT_PUBLIC_OTP_LOGIN_ENABLED !== "false",
   /** Default country in the phone OTP dropdown. */
   otpPhoneCountry: readOtpPhoneCountry(),
+  /** Show India in email/password register phone dropdown (testing). Set false in production. */
+  registerAllowIndiaPhone: process.env.NEXT_PUBLIC_REGISTER_ALLOW_INDIA === "true",
   /** Public MSG91 widget id. Required only when the widget has reCAPTCHA on. */
   msg91WidgetId: process.env.NEXT_PUBLIC_MSG91_WIDGET_ID?.trim() ?? "",
   /** Public MSG91 widget token (OTP → Token). Not the account auth key. */

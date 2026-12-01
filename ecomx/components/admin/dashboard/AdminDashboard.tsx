@@ -42,9 +42,9 @@ function AdminDashboard() {
       <div className="relative min-h-full p-4 md:p-6">
         <div className="mx-auto max-w-[1400px] space-y-6">
           <div className="h-16 animate-pulse rounded-lg bg-muted" />
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
             {Array.from({ length: 4 }).map((_, i) => (
-              <div key={i} className="h-32 animate-pulse rounded-xl bg-muted" />
+              <div key={i} className="h-36 animate-pulse rounded-2xl bg-muted/80" />
             ))}
           </div>
           <div className="grid gap-4 lg:grid-cols-3">
@@ -75,7 +75,7 @@ function AdminDashboard() {
           <p className={adminType.pageDescription}>{data.overview.subtitle}</p>
         </header>
 
-        <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
           {data.stats.map((stat) => (
             <StatCard key={stat.id} stat={stat} />
           ))}
@@ -164,7 +164,7 @@ function AdminDashboard() {
                 View guest activity →
               </Link>
             </div>
-            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
               {data.guestActivityInsights.stats.map((stat) => (
                 <StatCard key={stat.id} stat={stat} />
               ))}

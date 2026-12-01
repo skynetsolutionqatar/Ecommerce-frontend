@@ -118,6 +118,43 @@
   /* Override store theme accent (#111827) so admin hovers stay light gray */
   --accent: oklch(0.965 0.004 260);
   --color-accent: oklch(0.965 0.004 260);
+  --admin-panel-highlight: linear-gradient(
+    135deg,
+    oklch(1 0 0 / 7%),
+    transparent 52%
+  );
+}
+
+.admin-shell .admin-panel-card::before {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--admin-panel-highlight);
+}
+
+.dark .admin-shell,
+.dark.admin-shell {
+  --admin-panel-highlight: linear-gradient(
+    135deg,
+    oklch(1 0 0 / 9%),
+    transparent 48%
+  );
+}
+
+.admin-shell .admin-main-surface {
+  background:
+    radial-gradient(1200px 500px at 10% -10%, oklch(0.55 0.08 250 / 8%), transparent 55%),
+    radial-gradient(900px 400px at 100% 0%, oklch(0.62 0.12 180 / 6%), transparent 50%),
+    var(--background);
+}
+
+.dark .admin-shell .admin-main-surface {
+  background:
+    radial-gradient(1100px 520px at 8% -12%, oklch(0.45 0.12 250 / 18%), transparent 58%),
+    radial-gradient(800px 380px at 100% 0%, oklch(0.5 0.1 180 / 12%), transparent 52%),
+    var(--background);
 }
 
 .dark.admin-shell,

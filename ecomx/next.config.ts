@@ -34,6 +34,9 @@ const hcaptchaSrc = "https://hcaptcha.com https://*.hcaptcha.com";
 /** Inter, loaded by the MSG91 widget stylesheet. Font files are served by gstatic. */
 const googleFontsStyleSrc = "https://fonts.googleapis.com";
 const googleFontsFileSrc = "https://fonts.gstatic.com";
+/** Firebase Cloud Messaging (web push token + delivery). */
+const firebaseConnectSrc =
+  "https://fcmregistrations.googleapis.com https://firebaseinstallations.googleapis.com https://firebase.googleapis.com https://www.googleapis.com https://www.gstatic.com";
 
 const contentSecurityPolicy = [
   "default-src 'self'",
@@ -45,7 +48,7 @@ const contentSecurityPolicy = [
   // Remote product images (Cloudinary/Unsplash) and OpenStreetMap tiles.
   "img-src 'self' data: blob: https:",
   `font-src 'self' data: ${googleFontsFileSrc}`,
-  `connect-src 'self' ${apiOrigin} ${socketOrigin} ${googleIdentitySrc} https://oauth2.googleapis.com ${msg91ConnectSrc} ${captchaSrc} ${hcaptchaSrc}${isDev ? " ws: wss:" : ""}`,
+  `connect-src 'self' ${apiOrigin} ${socketOrigin} ${googleIdentitySrc} https://oauth2.googleapis.com ${msg91ConnectSrc} ${captchaSrc} ${hcaptchaSrc} ${firebaseConnectSrc}${isDev ? " ws: wss:" : ""}`,
   "worker-src 'self' blob:",
   "media-src 'self' data: blob:",
   "manifest-src 'self'",
