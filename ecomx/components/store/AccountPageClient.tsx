@@ -31,6 +31,7 @@ import { selectIsAuthenticated, useAuthStore } from "@/store/auth.store";
 import { accountContactLabel, isPhoneOnlyAccountEmail } from "@/lib/auth-utils";
 import type { CustomerAddress } from "@/types/customer.types";
 import type { AuthUser } from "@/types/auth.types";
+import OrderPushSettingsPanel from "@/components/store/OrderPushSettingsPanel";
 
 type AccountSection = "profile" | "addresses" | "password";
 
@@ -221,6 +222,7 @@ export default function AccountPageClient() {
                   <p className="px-5 py-8 text-sm text-gray-500">Loading profile...</p>
                 ) : (
                   <div className="divide-y divide-gray-100">
+                    <OrderPushSettingsPanel />
                     <section className="px-4 py-4 sm:px-5 sm:py-5">
                       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
                         <h2 className="text-sm font-semibold text-gray-900">Personal Information</h2>

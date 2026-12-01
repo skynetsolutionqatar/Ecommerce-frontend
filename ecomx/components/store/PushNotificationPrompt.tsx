@@ -35,7 +35,8 @@ export default function PushNotificationPrompt() {
     } catch {
       /* ignore */
     }
-    setVisible(true);
+    const t = window.setTimeout(() => setVisible(true), 1200);
+    return () => window.clearTimeout(t);
   }, [isAuthenticated, isHydrated]);
 
   const dismiss = useCallback(() => {
@@ -68,7 +69,7 @@ export default function PushNotificationPrompt() {
 
   return (
     <div
-      className="fixed bottom-[calc(4.5rem+env(safe-area-inset-bottom))] left-3 right-3 z-[240] mx-auto flex max-w-md items-start gap-3 rounded-xl border border-[#0d5d45]/20 bg-white p-3.5 shadow-lg md:bottom-6 md:left-auto md:right-6"
+      className="fixed bottom-[calc(4.5rem+env(safe-area-inset-bottom))] left-3 right-3 z-[360] mx-auto flex max-w-md items-start gap-3 rounded-xl border border-[#0d5d45]/20 bg-white p-3.5 shadow-lg md:bottom-6 md:left-auto md:right-6"
       role="region"
       aria-label="Enable order notifications"
     >

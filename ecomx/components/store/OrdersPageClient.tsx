@@ -1,6 +1,8 @@
 "use client";
 
+import { Suspense } from "react";
 import OrdersPage from "@/components/Orders";
+import OrderPlacedPushPrompt from "@/components/store/OrderPlacedPushPrompt";
 import { useStore } from "@/components/StoreProvider";
 import { useRouter } from "next/navigation";
 import { selectIsAuthenticated, useAuthStore } from "@/store/auth.store";
@@ -12,11 +14,16 @@ export default function OrdersPageClient() {
   const isLoggedIn = useAuthStore(selectIsAuthenticated);
 
   return (
-    <OrdersPage
-      onBack={() => router.back()}
-      isLoggedIn={isLoggedIn}
-      isHydrated={isHydrated}
-      onLoginOpen={() => setLoginOpen(true)}
-    />
+    <>
+      <Suspense fallback={null}>
+        <OrderPlacedPushPrompt />
+      </Suspense>
+      <OrdersPage
+        onBack={() => router.back()}
+        isLoggedIn={isLoggedIn}
+        isHydrated={isHydrated}
+        onLoginOpen={() => setLoginOpen(true)}
+      />
+    </>
   );
 }
