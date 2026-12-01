@@ -1,7 +1,14 @@
 "use client";
 
 import { initializeApp, getApps, type FirebaseApp } from "firebase/app";
-import { getMessaging, getToken, isSupported, onMessage, type Messaging } from "firebase/messaging";
+import {
+  deleteToken,
+  getMessaging,
+  getToken,
+  isSupported,
+  onMessage,
+  type Messaging,
+} from "firebase/messaging";
 import { customerApi } from "@/lib/api/customer.api";
 import {
   getFirebaseVapidKey,
@@ -10,6 +17,7 @@ import {
 } from "@/lib/firebase/web-config";
 
 export const PUSH_DEVICE_REGISTERED_KEY = "skynet_push_device_registered";
+export const PUSH_FCM_TOKEN_KEY = "skynet_push_fcm_token";
 export const PUSH_STATUS_EVENT = "skynet-push-status-change";
 
 let foregroundListenerBound = false;
@@ -80,10 +88,20 @@ export type PushRegisterResult =
   | "dismissed"
   | "error";
 
+/** Re-register FCM token with API when permission already granted (token rotation / failed first save). */
+export async function syncWebPushToken(): Promise<PushRegisterResult> {
+  return registerWebPushNotifications({ requestPermission: false, silent: true });
+}
+
 /**
  * Request notification permission (call from a user click when possible), obtain FCM token, register with API.
  */
-export async function registerWebPushNotifications(): Promise<PushRegisterResult> {
+export async function registerWebPushNotifications(options?: {
+  requestPermission?: boolean;
+  silent?: boolean;
+}): Promise<PushRegisterResult> {
+  const requestPermission = options?.requestPermission !== false;
+  const silent = options?.silent === true;
   if (typeof window === "undefined") return "error";
   if (!isWebPushEnabled()) {
     console.info(
@@ -103,14 +121,14 @@ export async function registerWebPushNotifications(): Promise<PushRegisterResult
     const vapidKey = getFirebaseVapidKey();
     if (!app || !vapidKey) return "disabled";
 
-    let permission = Notification.permission;
-    if (permission === "default") {
-      permission = await Notification.requestPermission();
-    }
-
+    const permission = Notification.permission;
     if (permission !== "granted") {
-      console.info("[Push] Notification permission:", permission);
-      return permission === "denied" ? "denied" : "dismissed";
+      if (!requestPermission) return permission === "denied" ? "denied" : "dismissed";
+      const next = await Notification.requestPermission();
+      if (next !== "granted") {
+        console.info("[Push] Notification permission:", next);
+        return next === "denied" ? "denied" : "dismissed";
+      }
     }
 
     const registration = await navigator.serviceWorker.register("/firebase-messaging-sw.js", {
@@ -129,16 +147,72 @@ export async function registerWebPushNotifications(): Promise<PushRegisterResult
       return "error";
     }
 
+    const previous =
+      typeof localStorage !== "undefined" ? localStorage.getItem(PUSH_FCM_TOKEN_KEY) : null;
+
     await customerApi.registerFcmToken({ token, platform: "web" });
-    console.info("[Push] Device token registered with API.");
+    if (!silent) console.info("[Push] Device token registered with API.");
+    try {
+      localStorage.setItem(PUSH_FCM_TOKEN_KEY, token);
+    } catch {
+      /* ignore */
+    }
+  if (previous && previous !== token) {
+      try {
+        await customerApi.removeFcmToken(previous);
+      } catch {
+        /* ignore */
+      }
+    }
     markPushDeviceRegistered(true);
     await ensureForegroundPushListener();
 
     return "registered";
   } catch (err) {
-    console.warn("[Push] Registration failed:", err);
+    if (!silent) console.warn("[Push] Registration failed:", err);
+    markPushDeviceRegistered(false);
     return "error";
   }
+}
+
+export async function unregisterWebPushNotifications(): Promise<boolean> {
+  if (typeof window === "undefined") return false;
+
+  let token: string | null = null;
+  try {
+    token = localStorage.getItem(PUSH_FCM_TOKEN_KEY);
+  } catch {
+    /* ignore */
+  }
+
+  if (token) {
+    try {
+      await customerApi.removeFcmToken(token);
+    } catch (err) {
+      console.warn("[Push] API unregister failed:", err);
+    }
+  }
+
+  try {
+    if (isWebPushEnabled() && token) {
+      const supported = await isSupported();
+      const app = getOrInitApp();
+      if (supported && app) {
+        const messaging = getMessaging(app);
+        await deleteToken(messaging).catch(() => {});
+      }
+    }
+  } catch {
+    /* ignore */
+  }
+
+  try {
+    localStorage.removeItem(PUSH_FCM_TOKEN_KEY);
+  } catch {
+    /* ignore */
+  }
+  markPushDeviceRegistered(false);
+  return true;
 }
 
 export function getNotificationPermission(): NotificationPermission | "unsupported" {

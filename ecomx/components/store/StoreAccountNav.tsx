@@ -2,12 +2,12 @@
 
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { ChevronRight, KeyRound, MapPin, Package, User } from "lucide-react";
+import { Bell, ChevronRight, KeyRound, MapPin, Package, User } from "lucide-react";
 import Avatar from "@/components/Avatar";
 import { Colors } from "@/lib/theme";
 import { ROUTES } from "@/lib/routes";
 
-export type StoreAccountNavActive = "profile" | "addresses" | "password" | "orders";
+export type StoreAccountNavActive = "profile" | "addresses" | "password" | "notifications" | "orders";
 
 interface StoreAccountLayoutProps {
   active: StoreAccountNavActive;
@@ -69,6 +69,13 @@ export default function StoreAccountLayout({
           style={active === "orders" ? { background: Colors.base_color } : undefined}
         >
           My Orders
+        </Link>
+        <Link
+          href={`${ROUTES.account}?section=notifications`}
+          className={mobileTabClass(active === "notifications")}
+          style={active === "notifications" ? { background: Colors.base_color } : undefined}
+        >
+          Alerts
         </Link>
       </div>
 
@@ -136,6 +143,16 @@ export default function StoreAccountLayout({
               <span className="flex items-center gap-2">
                 <KeyRound className="h-4 w-4" />
                 Change Password
+              </span>
+            </Link>
+            <Link
+              href={`${ROUTES.account}?section=notifications`}
+              className={`${navItemClass(active === "notifications")} mx-1`}
+              style={active === "notifications" ? activeStyle : undefined}
+            >
+              <span className="flex items-center gap-2">
+                <Bell className="h-4 w-4" />
+                Notifications
               </span>
             </Link>
           </nav>

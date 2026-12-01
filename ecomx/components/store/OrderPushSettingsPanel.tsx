@@ -1,103 +1,115 @@
 "use client";
 
-import { Bell, Loader2 } from "lucide-react";
+import { Bell, Loader2, Truck, Package, CheckCircle2 } from "lucide-react";
+import { ORDER_PUSH_ALERTS } from "@/lib/firebase/push-alert-types";
 import { useWebPushStatus } from "@/hooks/useWebPushStatus";
 import { showError, showSuccess } from "@/lib/toast";
 
-export default function OrderPushSettingsPanel({ compact = false }: { compact?: boolean }) {
-  const { status, label, hint, busy, enablePush } = useWebPushStatus();
+const alertIcon = (id: string) => {
+  if (id === "shipped") return <Truck className="h-4 w-4" />;
+  if (id === "delivered") return <CheckCircle2 className="h-4 w-4" />;
+  if (id === "placed") return <Package className="h-4 w-4" />;
+  return <Bell className="h-4 w-4" />;
+};
 
-  const onEnable = async () => {
+export default function OrderPushSettingsPanel({ dense = false }: { dense?: boolean }) {
+  const { status, label, busy, enablePush, disablePush } = useWebPushStatus();
+  const enabled = status === "on";
+
+  const onToggle = async () => {
+    if (busy) return;
+    if (enabled) {
+      await disablePush();
+      showSuccess("Order notifications turned off on this device.");
+      return;
+    }
     const result = await enablePush();
     if (result === "registered") {
-      showSuccess("Order notifications are enabled on this device.");
+      showSuccess("Order notifications are on for this device.");
       return;
     }
     if (result === "denied") {
-      showError("Notifications are blocked. Allow them in your browser site settings.");
-      return;
-    }
-    if (result === "unsupported") {
-      showError("This browser does not support web push. Try Chrome on Android or desktop.");
-      return;
-    }
-    if (result === "disabled") {
+      showError("Allow notifications in your browser site settings, then try again.");
+    } else if (result === "unsupported") {
+      showError("This browser does not support web push.");
+    } else if (result === "disabled") {
       showError("Push is not configured on this store yet.");
-      return;
-    }
-    if (result === "dismissed") {
-      showError("Notification permission was not granted.");
-      return;
-    }
-    if (result === "error") {
-      showError("Could not enable notifications. Try again.");
+    } else if (result === "error") {
+      showError("Could not enable notifications.");
     }
   };
 
-  const body =
-    status === "on"
-        ? "This device will get alerts when your order is confirmed, shipped, or delivered."
-      : status === "blocked"
-        ? "Notifications are blocked for this site. Open browser settings → Site permissions → Notifications → Allow, then tap Enable below."
-        : status === "unsupported"
-          ? "Use Chrome or Edge on desktop/Android for order alerts. iOS needs Safari 16.4+ and may require adding the site to your Home Screen."
-          : status === "unconfigured"
-            ? "The store has not finished push setup yet."
-            : "Each browser profile (normal vs incognito) needs its own permission — enable here on this device.";
-
-  if (compact) {
-    return (
-      <div className="px-4 py-3.5">
-        <div className="flex items-center gap-3">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gray-100 text-gray-700">
-            <Bell className="h-5 w-5" />
-          </span>
-          <div className="min-w-0 flex-1">
-            <p className="text-sm font-bold text-gray-900">Order notifications</p>
-            <p className="text-xs text-gray-500">{body}</p>
-          </div>
-          <span className="text-xs font-semibold text-gray-500">{label}</span>
-        </div>
-        {status !== "on" && status !== "unconfigured" ? (
-          <button
-            type="button"
-            disabled={busy}
-            onClick={() => void onEnable()}
-            className="mt-3 w-full rounded-xl bg-[#0a255d] py-2.5 text-sm font-extrabold text-white disabled:opacity-60"
-          >
-            {busy ? (
-              <span className="inline-flex items-center gap-2 justify-center">
-                <Loader2 className="h-4 w-4 animate-spin" />
-                Enabling…
-              </span>
-            ) : status === "blocked"
-              ? "Try again"
-              : "Enable notifications"}
-          </button>
-        ) : null}
-      </div>
-    );
-  }
+  const statusNote =
+    status === "blocked"
+      ? "Blocked in browser settings — allow notifications for this site, then turn on below."
+      : status === "unsupported"
+        ? "Use Chrome or Edge on desktop/Android for alerts."
+        : status === "unconfigured"
+          ? "The store has not finished push setup."
+          : "Each browser window (normal or private) needs its own setting on this device.";
 
   return (
-    <section className="px-4 py-4 sm:px-5 sm:py-5">
-      <div className="flex flex-wrap items-start justify-between gap-2">
-        <h2 className="text-sm font-semibold text-gray-900">Order notifications</h2>
-        <span className="rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-bold text-gray-700">
-          {label}
-        </span>
-      </div>
-      <p className="mt-2 text-sm text-gray-600">{body}</p>
-      {status !== "on" && status !== "unconfigured" ? (
+    <div className={dense ? "p-4" : "px-4 py-5 sm:px-5"}>
+      <div className="flex items-start justify-between gap-3 rounded-xl border border-gray-100 bg-gray-50/80 p-3">
+        <div className="flex min-w-0 gap-2.5">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white text-[#0a255d] shadow-sm">
+            <Bell className="h-5 w-5" />
+          </span>
+          <div className="min-w-0">
+            <p className="text-sm font-bold text-gray-900">Push on this device</p>
+            <p className="mt-0.5 text-xs leading-relaxed text-gray-500">{statusNote}</p>
+          </div>
+        </div>
         <button
           type="button"
-          disabled={busy}
-          onClick={() => void onEnable()}
-          className="mt-4 rounded-lg bg-[#0a255d] px-4 py-2 text-sm font-bold text-white disabled:opacity-60"
+          role="switch"
+          aria-checked={enabled}
+          disabled={busy || status === "unconfigured" || status === "unsupported"}
+          onClick={() => void onToggle()}
+          className={`relative h-7 w-12 shrink-0 rounded-full transition-colors disabled:opacity-40 ${
+            enabled ? "bg-emerald-500" : "bg-gray-300"
+          }`}
         >
-          {busy ? "Enabling…" : status === "blocked" ? "Try again" : "Enable notifications"}
+          <span
+            className={`absolute top-0.5 h-6 w-6 rounded-full bg-white shadow transition-transform ${
+              enabled ? "left-[22px]" : "left-0.5"
+            }`}
+          />
+          {busy ? (
+            <Loader2 className="absolute left-1/2 top-1/2 h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 animate-spin text-gray-600" />
+          ) : null}
         </button>
-      ) : null}
-    </section>
+      </div>
+
+      <p className="mt-2 text-right text-[11px] font-semibold text-gray-500">Status: {label}</p>
+
+      <div className="mt-4">
+        <p className="mb-2 text-[11px] font-bold uppercase tracking-wide text-gray-500">
+          You will be notified about
+        </p>
+        <ul className="divide-y divide-gray-100 rounded-xl border border-gray-100 bg-white">
+          {ORDER_PUSH_ALERTS.map((item) => (
+            <li key={item.id} className="flex items-start gap-3 px-3 py-2.5">
+              <span
+                className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${
+                  enabled ? "bg-emerald-50 text-emerald-700" : "bg-gray-100 text-gray-400"
+                }`}
+              >
+                {alertIcon(item.id)}
+              </span>
+              <span className="min-w-0 flex-1">
+                <p className="text-sm font-semibold text-gray-900">{item.title}</p>
+                <p className="text-xs text-gray-500">{item.description}</p>
+              </span>
+              {enabled ? (
+                <span className="text-[10px] font-bold uppercase text-emerald-600">On</span>
+              ) : (
+                <span className="text-[10px] font-bold uppercase text-gray-400">Off</span>
+              )}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
   );
 }

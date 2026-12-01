@@ -133,6 +133,9 @@ export function loadGoogleIdentityScript(): Promise<void> {
   return gsiScriptPromise;
 }
 
+let gsiInitClientId: string | null = null;
+let gsiCredentialHandler: ((credential: string) => void) | null = null;
+
 export function initializeGoogleSignIn(
   clientId: string,
   onCredential: (credential: string) => void
@@ -141,12 +144,15 @@ export function initializeGoogleSignIn(
     throw new Error("Google sign-in is not ready yet.");
   }
 
+  gsiCredentialHandler = onCredential;
+  if (gsiInitClientId === clientId) return;
+
   window.google.accounts.id.initialize({
     client_id: clientId,
     callback: (response) => {
       const credential = response.credential?.trim();
-      if (credential) {
-        onCredential(credential);
+      if (credential && gsiCredentialHandler) {
+        gsiCredentialHandler(credential);
       }
     },
     auto_select: false,
@@ -154,6 +160,7 @@ export function initializeGoogleSignIn(
     context: "signin",
     ux_mode: "popup",
   });
+  gsiInitClientId = clientId;
 }
 
 type GooglePromptNotification = {

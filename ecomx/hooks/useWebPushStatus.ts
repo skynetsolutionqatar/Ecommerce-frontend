@@ -7,6 +7,7 @@ import {
   getNotificationPermission,
   isPushDeviceRegisteredLocally,
   registerWebPushNotifications,
+  unregisterWebPushNotifications,
   type PushRegisterResult,
 } from "@/lib/firebase/register-push";
 
@@ -101,6 +102,18 @@ export function useWebPushStatus() {
     }
   }, [busy, refresh]);
 
+  const disablePush = useCallback(async (): Promise<boolean> => {
+    if (busy) return false;
+    setBusy(true);
+    try {
+      const ok = await unregisterWebPushNotifications();
+      refresh();
+      return ok;
+    } finally {
+      setBusy(false);
+    }
+  }, [busy, refresh]);
+
   return {
     configured,
     permission,
@@ -111,5 +124,6 @@ export function useWebPushStatus() {
     busy,
     refresh,
     enablePush,
+    disablePush,
   };
 }

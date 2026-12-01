@@ -27,7 +27,6 @@ import { isPhoneViewport } from "@/lib/store/mobile-chrome";
 import { selectIsAuthenticated, useAuthStore } from "@/store/auth.store";
 import type { AuthUser } from "@/types/auth.types";
 import { useWebPushStatus } from "@/hooks/useWebPushStatus";
-import OrderPushSettingsSheet from "@/components/store/mobile/OrderPushSettingsSheet";
 
 const HEADER_NAVY = "#0a255d";
 
@@ -48,7 +47,6 @@ export default function MobileAccountTab({
   const isLoggedIn = useAuthStore(selectIsAuthenticated);
   const clearAuth = useAuthStore((s) => s.clearAuth);
   const [areaSheetOpen, setAreaSheetOpen] = useState(false);
-  const [pushSheetOpen, setPushSheetOpen] = useState(false);
   const pushStatus = useWebPushStatus();
   const { areaLabel, refreshAreaLabel } = useDeliveryAreaLabel("");
   const hasArea = areaLabel !== DEFAULT_DELIVERY_AREA_LABEL && areaLabel.length > 0;
@@ -176,7 +174,7 @@ export default function MobileAccountTab({
               label="Order notifications"
               value={pushStatus.status === "on" ? pushStatus.label : undefined}
               hint={pushStatus.status !== "on" ? pushStatus.hint ?? "Enable" : undefined}
-              onClick={() => setPushSheetOpen(true)}
+              onClick={() => router.push(`${ROUTES.account}?section=notifications`)}
             />
           ) : null}
           <SettingsRow icon={<Globe className="h-5 w-5" />} label="Country & currency" value="Qatar · QAR" />
@@ -213,7 +211,6 @@ export default function MobileAccountTab({
           refreshArea();
         }}
       />
-      <OrderPushSettingsSheet open={pushSheetOpen} onClose={() => setPushSheetOpen(false)} />
     </div>
   );
 }

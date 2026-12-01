@@ -61,13 +61,19 @@ importScripts("https://www.gstatic.com/firebasejs/11.8.0/firebase-app-compat.js"
 importScripts("https://www.gstatic.com/firebasejs/11.8.0/firebase-messaging-compat.js");
 firebase.initializeApp(${JSON.stringify(config, null, 2)});
 const messaging = firebase.messaging();
+// Do not call showNotification when payload.notification is set — Chrome already shows it (duplicate otherwise).
 messaging.onBackgroundMessage((payload) => {
-  const title = payload.notification?.title || "Order update";
-  const body = payload.notification?.body || "";
+  if (payload.notification && payload.notification.title) return;
+  const data = payload.data || {};
+  const title = data.title || "Order update";
+  const body = data.body || "";
+  const tag = data.orderNumber || data.templateKey || "skynet-order";
   self.registration.showNotification(title, {
     body,
-    data: payload.data || {},
+    data,
     icon: "/icon.png",
+    tag,
+    renotify: true,
   });
 });
 `;

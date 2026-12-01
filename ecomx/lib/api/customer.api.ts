@@ -48,7 +48,7 @@ export const customerApi = {
     token: string;
     platform?: "web" | "ios" | "android" | "unknown";
   }) =>
-    apiPatch<{ registered: boolean }>("/customers/profile/fcm-token", payload),
+    apiPost<{ registered: boolean }>("/customers/profile/fcm-token", payload),
 
   removeFcmToken: (token: string) =>
     apiDelete<{ removed: boolean }>(

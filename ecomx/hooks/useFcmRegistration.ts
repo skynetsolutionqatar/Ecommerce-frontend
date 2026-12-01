@@ -1,22 +1,44 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { isWebPushEnabled } from "@/lib/firebase/web-config";
-import { getNotificationPermission, registerWebPushNotifications } from "@/lib/firebase/register-push";
+import {
+  getNotificationPermission,
+  registerWebPushNotifications,
+  syncWebPushToken,
+} from "@/lib/firebase/register-push";
 
 /**
- * When permission was already granted (e.g. earlier visit), register silently after login.
- * First-time prompt is handled by PushNotificationPrompt (user gesture).
+ * Keeps FCM token in sync with the API (rotation, tab restore, after failed CORS save).
  */
 export function useFcmRegistration(
   isAuthenticated: boolean,
   isAuthHydrated: boolean
 ) {
+  const synced = useRef(false);
+
   useEffect(() => {
     if (!isAuthenticated || !isAuthHydrated || !isWebPushEnabled()) return;
     if (typeof window === "undefined") return;
     if (getNotificationPermission() !== "granted") return;
 
-    void registerWebPushNotifications();
+    if (!synced.current) {
+      synced.current = true;
+      void registerWebPushNotifications({ requestPermission: false, silent: true });
+    }
+
+    const onVisible = () => {
+      if (document.visibilityState !== "visible") return;
+      if (getNotificationPermission() !== "granted") return;
+      void syncWebPushToken();
+    };
+
+    window.addEventListener("focus", onVisible);
+    document.addEventListener("visibilitychange", onVisible);
+
+    return () => {
+      window.removeEventListener("focus", onVisible);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
   }, [isAuthenticated, isAuthHydrated]);
 }

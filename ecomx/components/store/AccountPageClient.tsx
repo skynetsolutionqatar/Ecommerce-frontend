@@ -33,11 +33,12 @@ import type { CustomerAddress } from "@/types/customer.types";
 import type { AuthUser } from "@/types/auth.types";
 import OrderPushSettingsPanel from "@/components/store/OrderPushSettingsPanel";
 
-type AccountSection = "profile" | "addresses" | "password";
+type AccountSection = "profile" | "addresses" | "password" | "notifications";
 
 function resolveAccountSection(sectionParam: string | null): AccountSection {
   if (sectionParam === "addresses") return "addresses";
   if (sectionParam === "password") return "password";
+  if (sectionParam === "notifications") return "notifications";
   return "profile";
 }
 
@@ -168,7 +169,9 @@ export default function AccountPageClient() {
       ? "Saved addresses"
       : activeSection === "password"
         ? "Password"
-        : "Profile";
+        : activeSection === "notifications"
+          ? "Notifications"
+          : "Profile";
 
   return (
     <>
@@ -213,6 +216,16 @@ export default function AccountPageClient() {
           )}
           avatarUrl={customer?.avatar ?? authUser?.avatar}
         >
+            {activeSection === "notifications" ? (
+              <div className="rounded-sm border border-gray-200 bg-white shadow-sm">
+                <div className="border-b border-gray-100 px-4 py-3 sm:px-5 sm:py-4">
+                  <h1 className="text-base font-semibold text-gray-900 sm:text-lg">Notifications</h1>
+                  <p className="mt-1 text-xs text-gray-500">Manage order alerts on this device.</p>
+                </div>
+                <OrderPushSettingsPanel />
+              </div>
+            ) : null}
+
             {activeSection === "profile" ? (
               <div className="rounded-sm border border-gray-200 bg-white shadow-sm">
                 <div className="border-b border-gray-100 px-4 py-3 sm:px-5 sm:py-4">
@@ -222,7 +235,6 @@ export default function AccountPageClient() {
                   <p className="px-5 py-8 text-sm text-gray-500">Loading profile...</p>
                 ) : (
                   <div className="divide-y divide-gray-100">
-                    <OrderPushSettingsPanel />
                     <section className="px-4 py-4 sm:px-5 sm:py-5">
                       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
                         <h2 className="text-sm font-semibold text-gray-900">Personal Information</h2>
