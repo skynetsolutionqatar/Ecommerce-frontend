@@ -24,10 +24,10 @@ import { useProducts } from "@/hooks/useProducts";
 import { useShopFilterMeta } from "@/hooks/useShopFilterMeta";
 import { topBrands } from "@/lib/store/category-insights";
 import {
-  categoryScopeIds,
   childCategories,
   departmentCategories,
   departmentProductScopeIds,
+  listingCategoryScopeIds,
   resolveCategoryParam,
 } from "@/lib/store/category-utils";
 import { ROUTES, shopUrl } from "@/lib/routes";
@@ -86,10 +86,10 @@ export default function MobileShopListingTab({
     if (!categoryId) return undefined;
     if (!categories.length) return [categoryId];
     if (appliedFilters.subcategoryId) {
-      return categoryScopeIds(categories, appliedFilters.subcategoryId);
+      return listingCategoryScopeIds(categories, appliedFilters.subcategoryId);
     }
     if (isDepartment) return departmentProductScopeIds(categories, categoryId);
-    return categoryScopeIds(categories, categoryId);
+    return listingCategoryScopeIds(categories, categoryId);
   }, [categories, categoryId, isDepartment, appliedFilters.subcategoryId]);
 
   const sortQuery = mobileSortToQuery(sort);
@@ -109,13 +109,8 @@ export default function MobileShopListingTab({
     [appliedFilters, search, sortQuery]
   );
 
-  const scopedProducts = useCategoryScopeProducts(
-    scopeIds,
-    query,
-    Boolean(categoryId),
-    categoryName
-  );
-  const flatProducts = useProducts({ ...query, page: 1, ...(categoryId ? { categoryId } : {}) }, !categoryId);
+  const scopedProducts = useCategoryScopeProducts(scopeIds, query, Boolean(categoryId));
+  const flatProducts = useProducts(query, !categoryId);
 
   const activeQuery = categoryId ? scopedProducts : flatProducts;
   const { isLoading, isError, refetch } = activeQuery;

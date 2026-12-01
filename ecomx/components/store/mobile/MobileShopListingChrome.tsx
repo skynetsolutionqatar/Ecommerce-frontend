@@ -65,9 +65,9 @@ export function mobileSortToQuery(sort: MobileListingSort) {
     case "price-desc":
       return { sortBy: "price" as const, sortOrder: "desc" as const };
     case "newest":
-      return { sortBy: "createdAt" as const, sortOrder: "desc" as const, isNew: true };
+      return { sortBy: "createdAt" as const, sortOrder: "desc" as const };
     case "bestseller":
-      return { sortBy: "totalSold" as const, sortOrder: "desc" as const, isBestSeller: true };
+      return { sortBy: "totalSold" as const, sortOrder: "desc" as const };
     default:
       return { sortBy: "createdAt" as const, sortOrder: "desc" as const };
   }

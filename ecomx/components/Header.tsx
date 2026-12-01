@@ -416,10 +416,10 @@ export default function Header({
           }}
           transition={{ duration: 0.22, ease: [0.4, 0, 0.2, 1] }}
         >
-          <div className={`${tw.storeContainer} w-full min-w-0`}>
-            <div
-              className={`grid w-full min-w-0 auto-cols-[minmax(4.5rem,1fr)] grid-flow-col items-stretch gap-2 overflow-x-auto scroll-smooth py-1.5 sm:gap-3 md:gap-4 lg:gap-5 md:overflow-x-visible ${tw.scrollbarHide}`}
-            >
+          <div
+            className={`${tw.storeContainer} w-full min-w-0 overflow-x-auto overscroll-x-contain ${tw.scrollbarHide}`}
+          >
+            <div className="flex w-max min-w-full items-stretch gap-2 scroll-smooth py-1.5 sm:gap-3 md:gap-4 lg:gap-5">
               {categoriesLoading ? (
                 <span className="col-span-full px-3 py-2 text-[11px] text-gray-400">
                   Loading categories...
@@ -431,7 +431,7 @@ export default function Header({
                       key={cat._id}
                       type="button"
                       onClick={() => handleCategoryClick(cat)}
-                      className="group flex min-w-0 w-full flex-col items-center justify-center gap-0.5 border-0 bg-transparent px-1 py-1 cursor-pointer transition-transform hover:-translate-y-px active:scale-95"
+                      className="group flex w-[4.75rem] shrink-0 flex-col items-center justify-center gap-0.5 border-0 bg-transparent px-1 py-1 cursor-pointer transition-transform hover:-translate-y-px active:scale-95 sm:w-[5.25rem]"
                     >
                       <span className="flex h-6 w-6 md:h-5 md:w-5 shrink-0 items-center justify-center text-gray-600 transition-colors group-hover:text-blue-600">
                         {resolveCategoryIcon(cat.name)}
@@ -444,7 +444,7 @@ export default function Header({
                   <button
                     type="button"
                     onClick={() => goTo(ROUTES.shop)}
-                    className="group flex min-w-0 w-full flex-col items-center justify-center gap-0.5 border-0 bg-transparent px-1 py-1 cursor-pointer transition-transform hover:-translate-y-px active:scale-95"
+                    className="group flex w-[4.75rem] shrink-0 flex-col items-center justify-center gap-0.5 border-0 bg-transparent px-1 py-1 cursor-pointer transition-transform hover:-translate-y-px active:scale-95 sm:w-[5.25rem]"
                   >
                     <span className="flex h-6 w-6 md:h-5 md:w-5 shrink-0 items-center justify-center text-gray-600 transition-colors group-hover:text-blue-600">
                       {CategoryIcons.More}

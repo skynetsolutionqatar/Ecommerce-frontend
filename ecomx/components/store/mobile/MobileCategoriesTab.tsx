@@ -24,11 +24,11 @@ import { useProducts } from "@/hooks/useProducts";
 import { useShopFilterMeta } from "@/hooks/useShopFilterMeta";
 import { topBrands } from "@/lib/store/category-insights";
 import {
-  categoryScopeIds,
   childCategories,
   categoryParentId,
   departmentCategories,
   departmentProductScopeIds,
+  listingCategoryScopeIds,
   resolveCategoryId,
   resolveDepartmentId,
 } from "@/lib/store/category-utils";
@@ -111,7 +111,7 @@ export default function MobileCategoriesTab({
   const scopeIds = useMemo(() => {
     if (!categories.length) return selectedDepartmentId ? [selectedDepartmentId] : undefined;
     if (appliedFilters.subcategoryId) {
-      return categoryScopeIds(categories, appliedFilters.subcategoryId);
+      return listingCategoryScopeIds(categories, appliedFilters.subcategoryId);
     }
     if (selectedDepartmentId) {
       return departmentProductScopeIds(categories, selectedDepartmentId);
@@ -139,8 +139,7 @@ export default function MobileCategoriesTab({
   const scopedProductsQuery = useCategoryScopeProducts(
     scopeIds,
     productQuery,
-    Boolean(scopeIds?.length),
-    selected?.name
+    Boolean(scopeIds?.length)
   );
   const allProductsQuery = useProducts(
     productQuery,

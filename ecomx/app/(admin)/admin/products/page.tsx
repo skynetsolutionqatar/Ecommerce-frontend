@@ -9,6 +9,7 @@ import {
   ListTableCard,
   ListToolbar,
 } from "@/components/admin/shared";
+import { useCategories } from "@/hooks/useCategories";
 import { useProducts } from "@/hooks/useProducts";
 import { useDebounce } from "@/hooks/useDebounce";
 import { PRODUCT_STATUS } from "@/lib/Constant";
@@ -38,12 +39,25 @@ export default function AdminProductsPage() {
   const router = useRouter();
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("");
+  const [categoryId, setCategoryId] = useState("");
   const [page, setPage] = useState(1);
   const debouncedSearch = useDebounce(search);
+
+  const { data: categoryData, isLoading: categoriesLoading } = useCategories({
+    limit: 200,
+    sortBy: "name",
+    sortOrder: "asc",
+  });
+
+  const categoryOptions = useMemo(
+    () => (categoryData?.categories ?? []).map((cat) => ({ label: cat.name, value: cat._id })),
+    [categoryData?.categories]
+  );
 
   const { data, isLoading, isError } = useProducts({
     search: debouncedSearch || undefined,
     status: status ? (status as ProductStatus) : "all",
+    categoryId: categoryId || undefined,
     page,
     limit: PAGE_SIZE,
     sortBy: "createdAt",
@@ -65,13 +79,19 @@ export default function AdminProductsPage() {
         setStatus(value);
         setPage(1);
       },
+      onCategory: (value: string) => {
+        setCategoryId(value);
+        setPage(1);
+      },
     }),
     []
   );
 
+  const listLoading = isLoading || categoriesLoading;
+
   return (
     <ListPageShell
-      isLoading={isLoading}
+      isLoading={listLoading}
       isError={isError}
       loadingMessage="Loading products..."
       errorMessage="Failed to load products"
@@ -89,6 +109,13 @@ export default function AdminProductsPage() {
         onSearchChange={resetPage.onSearch}
         searchPlaceholder="Search products..."
         filters={[
+          {
+            key: "category",
+            value: categoryId,
+            placeholder: "All categories",
+            options: categoryOptions,
+            onChange: resetPage.onCategory,
+          },
           {
             key: "status",
             value: status,

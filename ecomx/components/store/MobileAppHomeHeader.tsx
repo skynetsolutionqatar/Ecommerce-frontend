@@ -144,7 +144,9 @@ export default function MobileAppHomeHeader({
           </button>
         </div>
 
-        <div className={`${tw.scrollbarHide} mt-1.5 flex min-h-16 gap-2.5 overflow-x-auto px-4 pb-1`}>
+        <div
+          className={`${tw.scrollbarHide} mt-1.5 flex min-h-16 touch-pan-x gap-2.5 overflow-x-auto overscroll-x-contain px-4 pb-1`}
+        >
           <button
             type="button"
             onClick={onShopAll}

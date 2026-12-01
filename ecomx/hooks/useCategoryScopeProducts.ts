@@ -8,16 +8,14 @@ import type { ProductQueryParams } from "@/types/product.types";
 export function useCategoryScopeProducts(
   scopeIds: string[] | undefined,
   params: ProductQueryParams | undefined,
-  enabled: boolean,
-  fallbackSearch?: string
+  enabled: boolean
 ) {
   const scope = scopeIds?.filter(Boolean) ?? [];
   const useScope = scope.length > 0;
-  const fallback = fallbackSearch?.trim() || undefined;
 
   return useQuery({
-    queryKey: [PRODUCTS_KEY, params, "scope", fallback, ...scope],
-    queryFn: () => fetchProductsForCategoryScope(scope, params, scope.length > 1, fallback),
+    queryKey: [PRODUCTS_KEY, params, "scope", ...scope],
+    queryFn: () => fetchProductsForCategoryScope(scope, params, true),
     staleTime: 120_000,
     enabled: enabled && params != null && useScope,
     placeholderData: undefined,

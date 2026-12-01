@@ -11,11 +11,10 @@ import type {
 export const CATEGORIES_KEY = "categories";
 export const CATEGORY_KEY = "category";
 
-/** Default query for store header, shop filters, and category strips. */
+/** Store browse list: active categories (parents + leaves) for header, shop filters, and strips. */
 export const STORE_CATEGORY_QUERY: CategoryQuery = {
-  isParent: false,
   isActive: true,
-  limit: 50,
+  limit: 200,
   sortBy: "displayOrder",
   sortOrder: "asc",
 };

@@ -1,5 +1,6 @@
 import { apiResourcePath } from "@/lib/api/path-segment";
 import { apiDelete, apiGet, apiPatch, apiPost } from "./client";
+import { sortMergedProducts } from "@/lib/store/product-list-query";
 import type { PaginationMeta } from "@/types/api.types";
 import type {
   ApiProduct,
@@ -73,66 +74,68 @@ export async function fetchProductsAllPages(params?: ProductQueryParams): Promis
   return { products, pagination };
 }
 
-async function fetchByCategoryNameSearch(
+async function fetchProductsForScopeId(
+  categoryId: string,
   base: ProductQueryParams,
-  searchTerm: string,
   allPages: boolean
-): Promise<ProductsResult> {
-  const { categoryId: _drop, ...rest } = base;
-  const fallback: ProductQueryParams = { ...rest, search: searchTerm.trim() };
-  return allPages ? fetchProductsAllPages(fallback) : fetchProducts(fallback);
+): Promise<ApiProduct[]> {
+  const { page: _page, ...scopeBase } = base;
+  const single = { ...scopeBase, categoryId };
+  const result = allPages ? await fetchProductsAllPages(single) : await fetchProducts(single);
+  return result.products;
 }
 
-/** Parent department scope: merge products for each category id (exact API match per id). */
+/** Merge products per category id (exact API categoryId match only). */
 export async function fetchProductsForCategoryScope(
   scopeIds: string[],
   params?: ProductQueryParams,
-  allPages = false,
-  /** When exact categoryId returns 0 rows (e.g. sibling category holds SKUs), retry name search. */
-  fallbackSearch?: string
+  allPages = false
 ): Promise<ProductsResult> {
   const uniqueScope = [...new Set(scopeIds.filter(Boolean))];
   const base: ProductQueryParams = { ...(params ?? {}) };
-  const canFallback = Boolean(fallbackSearch?.trim()) && !base.search?.trim();
 
   if (uniqueScope.length === 0) {
     return allPages ? fetchProductsAllPages(base) : fetchProducts(base);
   }
 
   if (uniqueScope.length === 1) {
-    const single = { ...base, categoryId: uniqueScope[0] };
-    const result = allPages ? await fetchProductsAllPages(single) : await fetchProducts(single);
-    if (result.products.length === 0 && canFallback) {
-      return fetchByCategoryNameSearch(base, fallbackSearch!, allPages);
-    }
-    return result;
+    const products = await fetchProductsForScopeId(uniqueScope[0], base, allPages);
+    const sorted = sortMergedProducts(products, base);
+    return {
+      products: sorted,
+      pagination: {
+        total: sorted.length,
+        page: 1,
+        limit: sorted.length || (params?.limit ?? 100),
+        totalPages: 1,
+        hasNextPage: false,
+        hasPrevPage: false,
+      },
+    };
   }
 
   const pages = await Promise.all(
-    uniqueScope.map((categoryId) => fetchProductsAllPages({ ...base, categoryId }))
+    uniqueScope.map((categoryId) => fetchProductsForScopeId(categoryId, base, true))
   );
   const seen = new Set<string>();
   const products: ApiProduct[] = [];
-  for (const page of pages) {
-    for (const product of page.products) {
+  for (const chunk of pages) {
+    for (const product of chunk) {
       if (seen.has(product._id)) continue;
       seen.add(product._id);
       products.push(product);
     }
   }
-  const merged: ProductsResult = {
-    products,
+  const sorted = sortMergedProducts(products, base);
+  return {
+    products: sorted,
     pagination: {
-      total: products.length,
+      total: sorted.length,
       page: 1,
-      limit: products.length || (params?.limit ?? 100),
+      limit: sorted.length || (params?.limit ?? 100),
       totalPages: 1,
       hasNextPage: false,
       hasPrevPage: false,
     },
   };
-  if (merged.products.length === 0 && canFallback) {
-    return fetchByCategoryNameSearch(base, fallbackSearch!, allPages);
-  }
-  return merged;
 }

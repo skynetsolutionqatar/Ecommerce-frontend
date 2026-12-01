@@ -18,10 +18,7 @@ import {
   filtersToProductQuerySansCategory,
   FALLBACK_PRICE_MAX,
 } from "@/lib/store/shop-filters";
-import {
-  categoryScopeIds,
-  resolveCategoryParam,
-} from "@/lib/store/category-utils";
+import { listingCategoryScopeIds, resolveCategoryParam } from "@/lib/store/category-utils";
 import { useCategoryScopeProducts } from "@/hooks/useCategoryScopeProducts";
 import { apiProductToStoreProduct } from "@/lib/store/product-mapper";
 import { apiProductToWishlistItem } from "@/lib/store/wishlist-helpers";
@@ -61,9 +58,9 @@ function sortToQuery(sort: SortOption) {
     case "rating":
       return { sortBy: "averageRating" as const, sortOrder: "desc" as const };
     case "newest":
-      return { sortBy: "createdAt" as const, sortOrder: "desc" as const, isNew: true };
+      return { sortBy: "createdAt" as const, sortOrder: "desc" as const };
     case "bestseller":
-      return { sortBy: "totalSold" as const, sortOrder: "desc" as const, isBestSeller: true };
+      return { sortBy: "totalSold" as const, sortOrder: "desc" as const };
     default:
       return { sortBy: "createdAt" as const, sortOrder: "desc" as const };
   }
@@ -110,11 +107,6 @@ export default function ShopPage({
   const sortQuery = sortToQuery(sort);
 
   const selectedCategoryId = appliedFilters.categories[0];
-  const selectedCategoryName = useMemo(() => {
-    if (!selectedCategoryId) return undefined;
-    return categories.find((c) => c._id === selectedCategoryId)?.name;
-  }, [categories, selectedCategoryId]);
-
   const filterQuery = useMemo(
     () =>
       filtersToProductQuery(
@@ -136,10 +128,10 @@ export default function ShopPage({
   const scopeIds = useMemo(() => {
     if (!selectedCategoryId) return undefined;
     if (!categories.length) return [selectedCategoryId];
-    return categoryScopeIds(categories, selectedCategoryId);
+    return listingCategoryScopeIds(categories, selectedCategoryId);
   }, [categories, selectedCategoryId]);
 
-  const catalogParams = useMemo(
+  const flatCatalogParams = useMemo(
     () => ({
       status: PRODUCT_STATUS.ACTIVE,
       search: debouncedSearch || undefined,
@@ -150,9 +142,19 @@ export default function ShopPage({
     [currentPage, debouncedSearch, sortQuery]
   );
 
+  const scopedCatalogParams = useMemo(
+    () => ({
+      status: PRODUCT_STATUS.ACTIVE,
+      search: debouncedSearch || undefined,
+      limit: ITEMS_PER_PAGE,
+      ...sortQuery,
+    }),
+    [debouncedSearch, sortQuery]
+  );
+
   const flatProductsQuery = useProducts(
     {
-      ...catalogParams,
+      ...flatCatalogParams,
       ...filterQuery,
     },
     !selectedCategoryId
@@ -160,18 +162,25 @@ export default function ShopPage({
 
   const scopedProductsQuery = useCategoryScopeProducts(
     scopeIds,
-    { ...catalogParams, ...filterQuerySansCategory },
-    Boolean(selectedCategoryId),
-    selectedCategoryName
+    { ...scopedCatalogParams, ...filterQuerySansCategory },
+    Boolean(selectedCategoryId)
   );
 
   const activeProductsQuery = selectedCategoryId ? scopedProductsQuery : flatProductsQuery;
   const { data, isLoading, isError } = activeProductsQuery;
 
-  const products = data?.products ?? [];
+  const rawProducts = data?.products ?? [];
+  const products = useMemo(() => {
+    if (!selectedCategoryId) return rawProducts;
+    const start = (currentPage - 1) * ITEMS_PER_PAGE;
+    return rawProducts.slice(start, start + ITEMS_PER_PAGE);
+  }, [rawProducts, selectedCategoryId, currentPage]);
+
   const pagination = data?.pagination;
-  const totalPages = pagination?.totalPages ?? 1;
-  const total = pagination?.total ?? products.length;
+  const total = selectedCategoryId ? rawProducts.length : (pagination?.total ?? rawProducts.length);
+  const totalPages = selectedCategoryId
+    ? Math.max(1, Math.ceil(rawProducts.length / ITEMS_PER_PAGE))
+    : (pagination?.totalPages ?? 1);
 
   useEffect(() => {
     const q = debouncedSearch.trim();

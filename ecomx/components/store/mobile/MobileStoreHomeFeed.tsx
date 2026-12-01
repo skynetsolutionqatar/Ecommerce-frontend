@@ -13,6 +13,7 @@ import StoreImage from "@/components/StoreImage";
 import { useCategories, STORE_CATEGORY_QUERY } from "@/hooks/useCategories";
 import { apiProductDiscountPercent, apiProductImage } from "@/lib/store/api-product-display";
 import { resolveCategoryIcon } from "@/lib/store/category-icons";
+import { departmentCategories } from "@/lib/store/category-utils";
 import { shopDealsUrl } from "@/lib/store/mobile-chrome";
 import { shopUrl as listingUrl } from "@/lib/routes";
 import { tw } from "@/lib/theme";
@@ -75,7 +76,7 @@ export default function MobileStoreHomeFeed({
   const { scrollY } = useScroll();
   const heroShift = useTransform(scrollY, [0, 180], [0, -14]);
   const { data } = useCategories(STORE_CATEGORY_QUERY);
-  const categories = (data?.categories ?? []).slice(0, 8);
+  const categories = departmentCategories(data?.categories ?? []);
 
   const biggestDeals = [...catalogDeals]
     .sort((a, b) => apiProductDiscountPercent(b) - apiProductDiscountPercent(a))

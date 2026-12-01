@@ -20,6 +20,38 @@ function norm(value: string): string {
   return value.trim().toLowerCase();
 }
 
+const CATEGORY_TOKEN_STOP = new Set(["and", "the", "for", "with", "a", "an"]);
+
+function categoryNameTokens(name: string): string[] {
+  return norm(name)
+    .replace(/[^a-z0-9\s]/g, " ")
+    .split(/\s+/)
+    .filter((t) => t.length > 2 && !CATEGORY_TOKEN_STOP.has(t));
+}
+
+/**
+ * Leaf siblings under the same parent that share a name token (e.g. "Barcode scanner" → "Scanners").
+ * Still fetches by categoryId only — never by name search.
+ */
+function relatedSiblingCategoryIds(categories: ApiCategory[], categoryId: string): string[] {
+  const self = categories.find((c) => c._id === categoryId);
+  const parentId = self ? categoryParentId(self) : undefined;
+  if (!self || !parentId) return [categoryId];
+
+  const tokens = categoryNameTokens(self.name);
+  if (!tokens.length) return [categoryId];
+
+  const siblings = childCategories(categories, parentId);
+  const related = siblings.filter((s) => {
+    if (s._id === categoryId) return true;
+    const sname = norm(s.name);
+    return tokens.some((t) => sname.includes(t) || t.includes(sname));
+  });
+
+  if (related.length <= 1) return [categoryId];
+  return [...new Set(related.map((c) => c._id))];
+}
+
 /** Resolve a category Mongo id from id, slug, name, or alias labels. */
 export function resolveCategoryId(
   categories: ApiCategory[],
@@ -166,6 +198,21 @@ export function resolveDepartmentId(
     current = cat ? categoryParentId(cat) : undefined;
   }
   return undefined;
+}
+
+/** Store listing scope: department (with children), leaf + descendants, or related siblings. */
+export function listingCategoryScopeIds(categories: ApiCategory[], categoryId: string): string[] {
+  if (!categories.length) return [categoryId];
+  if (childCategories(categories, categoryId).length > 0) {
+    return departmentProductScopeIds(categories, categoryId);
+  }
+
+  const siblingIds = relatedSiblingCategoryIds(categories, categoryId);
+  if (siblingIds.length > 1) {
+    return [...new Set(siblingIds.flatMap((id) => categoryScopeIds(categories, id)))];
+  }
+
+  return categoryScopeIds(categories, categoryId);
 }
 
 export function departmentProductScopeIds(categories: ApiCategory[], departmentId: string): string[] {
