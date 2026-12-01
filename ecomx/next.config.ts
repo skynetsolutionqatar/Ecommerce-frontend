@@ -37,12 +37,13 @@ const googleFontsFileSrc = "https://fonts.gstatic.com";
 /** Firebase Cloud Messaging (web push token + delivery). */
 const firebaseConnectSrc =
   "https://fcmregistrations.googleapis.com https://firebaseinstallations.googleapis.com https://firebase.googleapis.com https://www.googleapis.com https://www.gstatic.com";
+const firebaseScriptSrc = "https://www.gstatic.com";
 
 const contentSecurityPolicy = [
   "default-src 'self'",
   // Next.js inlines its bootstrap/hydration scripts; dev also needs eval for HMR.
   // @react-pdf/renderer (invoice PDF) compiles WebAssembly in the browser — wasm-unsafe-eval in prod.
-  `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' ${googleIdentitySrc} ${msg91ScriptSrc} ${captchaSrc} ${hcaptchaSrc}${isDev ? " 'unsafe-eval'" : ""}`,
+  `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' ${googleIdentitySrc} ${msg91ScriptSrc} ${captchaSrc} ${hcaptchaSrc} ${firebaseScriptSrc}${isDev ? " 'unsafe-eval'" : ""}`,
   // Tailwind/framer-motion/react-pdf all emit inline style attributes.
   `style-src 'self' 'unsafe-inline' ${googleIdentitySrc} ${captchaSrc} ${hcaptchaSrc} ${googleFontsStyleSrc}`,
   // Remote product images (Cloudinary/Unsplash) and OpenStreetMap tiles.
