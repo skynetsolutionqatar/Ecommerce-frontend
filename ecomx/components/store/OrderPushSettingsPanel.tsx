@@ -26,19 +26,25 @@ export default function OrderPushSettingsPanel({ dense = false }: { dense?: bool
       showError("This browser does not support web push.");
     } else if (result === "disabled") {
       showError("Push is not configured on this store yet.");
+    } else if (result === "dismissed") {
+      showError("Notification permission was not granted. Try again.");
     } else if (result === "error") {
-      showError("Could not enable notifications.");
+      showError(
+        "Could not enable notifications. Check your connection, stay signed in, then try again."
+      );
     }
   };
 
   const statusNote =
     status === "blocked"
       ? "Blocked in browser settings — allow notifications for this site, then turn on below."
-      : status === "unsupported"
-        ? "Use Chrome or Edge on desktop/Android for alerts."
-        : status === "unconfigured"
-          ? "The store has not finished push setup."
-          : "Each browser window (normal or private) needs its own setting on this device.";
+      : status === "sync"
+        ? "Browser allows alerts — turn on to register this device again."
+        : status === "unsupported"
+          ? "Use Chrome or Edge on desktop/Android for alerts."
+          : status === "unconfigured"
+            ? "The store has not finished push setup."
+            : "Each browser window (normal or private) needs its own setting on this device.";
 
   return (
     <div className={dense ? "p-4" : "px-4 py-5 sm:px-5"}>

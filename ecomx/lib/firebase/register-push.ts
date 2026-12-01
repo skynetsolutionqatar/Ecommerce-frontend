@@ -80,6 +80,55 @@ function getOrInitApp(): FirebaseApp | null {
   return initializeApp(config);
 }
 
+async function getPushServiceWorkerRegistration(): Promise<ServiceWorkerRegistration> {
+  let registration = await navigator.serviceWorker.getRegistration("/");
+  if (!registration) {
+    registration = await navigator.serviceWorker.register("/firebase-messaging-sw.js", {
+      scope: "/",
+    });
+  } else {
+    await registration.update().catch(() => {});
+  }
+  await navigator.serviceWorker.ready;
+  return registration;
+}
+
+async function unsubscribePushManager(registration: ServiceWorkerRegistration): Promise<void> {
+  try {
+    const sub = await registration.pushManager.getSubscription();
+    if (sub) await sub.unsubscribe();
+  } catch {
+    /* ignore */
+  }
+}
+
+async function obtainFcmToken(
+  messaging: Messaging,
+  vapidKey: string,
+  registration: ServiceWorkerRegistration,
+  logErrors: boolean
+): Promise<string | null> {
+  const opts = { vapidKey, serviceWorkerRegistration: registration };
+
+  const tryGet = async (): Promise<string | null> => {
+    try {
+      const t = await getToken(messaging, opts);
+      return t || null;
+    } catch (err) {
+      if (logErrors) console.warn("[Push] getToken failed:", err);
+      return null;
+    }
+  };
+
+  const first = await tryGet();
+  if (first) return first;
+
+  await deleteToken(messaging).catch(() => {});
+  await unsubscribePushManager(registration);
+
+  return tryGet();
+}
+
 export type PushRegisterResult =
   | "registered"
   | "disabled"
@@ -131,19 +180,15 @@ export async function registerWebPushNotifications(options?: {
       }
     }
 
-    const registration = await navigator.serviceWorker.register("/firebase-messaging-sw.js", {
-      scope: "/",
-    });
-    await navigator.serviceWorker.ready;
+    const registration = await getPushServiceWorkerRegistration();
 
     const messaging: Messaging = getMessaging(app);
-    const token = await getToken(messaging, {
-      vapidKey,
-      serviceWorkerRegistration: registration,
-    });
+    const token = await obtainFcmToken(messaging, vapidKey, registration, !silent);
 
     if (!token) {
-      console.warn("[Push] getToken returned empty — check VAPID key and service worker.");
+      if (!silent) {
+        console.warn("[Push] getToken returned empty — check VAPID key and service worker.");
+      }
       return "error";
     }
 
@@ -157,7 +202,7 @@ export async function registerWebPushNotifications(options?: {
     } catch {
       /* ignore */
     }
-  if (previous && previous !== token) {
+    if (previous && previous !== token) {
       try {
         await customerApi.removeFcmToken(previous);
       } catch {
@@ -194,9 +239,13 @@ export async function unregisterWebPushNotifications(): Promise<boolean> {
   }
 
   try {
-    if (isWebPushEnabled() && token) {
+    if (isWebPushEnabled()) {
       const supported = await isSupported();
       const app = getOrInitApp();
+      const registration = await navigator.serviceWorker.getRegistration("/");
+      if (registration) {
+        await unsubscribePushManager(registration);
+      }
       if (supported && app) {
         const messaging = getMessaging(app);
         await deleteToken(messaging).catch(() => {});

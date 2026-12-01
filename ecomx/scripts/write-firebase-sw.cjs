@@ -61,17 +61,22 @@ importScripts("https://www.gstatic.com/firebasejs/11.8.0/firebase-app-compat.js"
 importScripts("https://www.gstatic.com/firebasejs/11.8.0/firebase-messaging-compat.js");
 firebase.initializeApp(${JSON.stringify(config, null, 2)});
 const messaging = firebase.messaging();
-// Do not call showNotification when payload.notification is set — Chrome already shows it (duplicate otherwise).
+// Single display path — backend sends data-only FCM (no platform notification payload).
 messaging.onBackgroundMessage((payload) => {
-  if (payload.notification && payload.notification.title) return;
   const data = payload.data || {};
-  const title = data.title || "Order update";
-  const body = data.body || "";
-  const tag = data.orderNumber || data.templateKey || "skynet-order";
-  self.registration.showNotification(title, {
+  const title =
+    data.title || payload.notification?.title || "Order update";
+  const body = data.body || payload.notification?.body || "";
+  const tag =
+    "skynet-" +
+    (data.orderNumber || "order") +
+    "-" +
+    (data.templateKey || "update");
+  return self.registration.showNotification(title, {
     body,
     data,
     icon: "/icon.png",
+    badge: "/icon.png",
     tag,
     renotify: true,
   });
