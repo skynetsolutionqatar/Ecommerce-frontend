@@ -358,7 +358,12 @@ html:not(:has(.admin-shell)) {
   .store-shell--mobile-web {
     --mobile-tab-bar-body: clamp(58px, 17vmin, 82px);
     --mobile-tab-bar-space: calc(var(--mobile-tab-bar-body) + max(8px, env(safe-area-inset-bottom, 0px)));
-    --mobile-scroll-inset-bottom: var(--mobile-tab-bar-space);
+    /* Deals FAB sits above the tab shell — keep list footers (e.g. Sign out) above it */
+    --mobile-tab-deals-clearance: clamp(22px, 6vmin, 34px);
+    --mobile-tab-bar-footprint: calc(
+      var(--mobile-tab-bar-space) + var(--mobile-tab-deals-clearance)
+    );
+    --mobile-scroll-inset-bottom: var(--mobile-tab-bar-footprint);
     width: 100%;
     max-width: 100%;
     overflow-x: hidden;
@@ -385,6 +390,8 @@ html:not(:has(.admin-shell)) {
 
   .store-shell--mobile-web .store-mobile-main:has(.mobile-account-tab) {
     padding-top: 0;
+    /* Inset lives on .mobile-account-tab__body (avoids double padding with main). */
+    padding-bottom: 0;
   }
 
   .store-shell--mobile-web .store-mobile-main:has(.mobile-checkout) {

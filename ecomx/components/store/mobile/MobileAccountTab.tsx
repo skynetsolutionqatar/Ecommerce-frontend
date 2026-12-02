@@ -120,7 +120,7 @@ export default function MobileAccountTab({
         )}
       </div>
 
-      <div className="flex flex-col gap-3.5 px-4 pt-4 pb-[calc(var(--mobile-tab-bar-space)+16px)]">
+      <div className="mobile-account-tab__body flex flex-col gap-3.5 px-4 pt-4 pb-[calc(var(--mobile-tab-bar-footprint,var(--mobile-tab-bar-space,88px))+20px)]">
         <div className="grid grid-cols-3 gap-2 sm:gap-2.5">
           <Shortcut
             label="Orders"
@@ -194,7 +194,7 @@ export default function MobileAccountTab({
           <button
             type="button"
             onClick={signOut}
-            className="flex w-full items-center gap-3 rounded-2xl border border-gray-200 bg-white px-4 py-3.5 text-left"
+            className="flex w-full items-center gap-3 rounded-2xl border border-gray-200 bg-white px-4 py-3.5 text-left max-md:mb-1"
           >
             <LogOut className="h-5 w-5 text-gray-600" strokeWidth={1.75} />
             <span className="text-sm font-bold text-gray-900">Sign out</span>

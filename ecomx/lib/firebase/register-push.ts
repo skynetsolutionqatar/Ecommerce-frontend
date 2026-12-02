@@ -50,6 +50,22 @@ export function isPushDeviceRegisteredLocally(): boolean {
   }
 }
 
+function readForegroundPushCopy(payload: {
+  notification?: { title?: string; body?: string };
+  data?: Record<string, string | undefined>;
+}): { title: string; body: string } {
+  const data = payload.data ?? {};
+  const title =
+    (typeof data.title === "string" && data.title.trim()) ||
+    payload.notification?.title?.trim() ||
+    "Order update";
+  const body =
+    (typeof data.body === "string" && data.body.trim()) ||
+    payload.notification?.body?.trim() ||
+    "";
+  return { title, body };
+}
+
 /** In-app toast when a push arrives while the tab is open (customer storefront). */
 export async function ensureForegroundPushListener(): Promise<void> {
   if (!isWebPushEnabled() || foregroundListenerBound) return;
@@ -61,8 +77,7 @@ export async function ensureForegroundPushListener(): Promise<void> {
     const messaging: Messaging = getMessaging(app);
     foregroundListenerBound = true;
     onMessage(messaging, (payload) => {
-      const title = payload.notification?.title ?? "Order update";
-      const body = payload.notification?.body ?? "";
+      const { title, body } = readForegroundPushCopy(payload);
       void import("@/lib/toast").then(({ showSuccess }) =>
         showSuccess(body ? `${title}: ${body}` : title)
       );
