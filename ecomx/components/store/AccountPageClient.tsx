@@ -202,7 +202,7 @@ export default function AccountPageClient() {
         <button
           type="button"
           onClick={() => router.push(ROUTES.account)}
-          className={`${tw.storeBackLink} mb-4 hidden md:inline-flex`}
+          className={`${tw.storeBackLink} mb-4 max-md:!hidden`}
         >
           <Icons.ChevronLeft /> Back
         </button>

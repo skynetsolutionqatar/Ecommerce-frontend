@@ -43,7 +43,7 @@ export default function StoreAccountLayout({
     <>
       <div className="mb-4 flex gap-2 overflow-x-auto pb-1 lg:hidden [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         <Link
-          href={ROUTES.account}
+          href={`${ROUTES.account}?section=profile`}
           className={mobileTabClass(active === "profile")}
           style={active === "profile" ? { background: Colors.base_color } : undefined}
         >

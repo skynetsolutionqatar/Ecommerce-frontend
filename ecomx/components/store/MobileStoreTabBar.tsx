@@ -218,7 +218,7 @@ export default function MobileStoreTabBar({
       initial={false}
       animate={{ opacity: showBar ? 1 : 0 }}
       transition={{ duration: 0.18, ease: "easeOut" }}
-      className="mobile-store-tab-bar pointer-events-none fixed inset-x-0 bottom-0 z-[140] md:hidden"
+      className="mobile-store-tab-bar pointer-events-none fixed inset-x-0 bottom-0 z-[152] md:hidden"
     >
       <div
         className={`mobile-tab-bar__outer pb-[max(8px,env(safe-area-inset-bottom,0px))] ${

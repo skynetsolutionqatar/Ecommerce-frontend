@@ -84,14 +84,14 @@ function OrderCard({
     <article className="overflow-hidden rounded-sm border border-gray-200 bg-white shadow-sm">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-gray-100 bg-[#fafafa] px-4 py-3 sm:px-5">
         <p
-          className={`text-[13px] font-semibold sm:text-sm ${statusHeadlineClass(order.status)}`}
+          className={`min-w-0 text-[13px] font-semibold sm:text-sm ${statusHeadlineClass(order.status)}`}
         >
           {orderStatusHeadline(order)}
         </p>
         <button
           type="button"
           onClick={onView}
-          className="inline-flex items-center gap-0.5 text-[13px] font-semibold hover:underline"
+          className="inline-flex shrink-0 items-center gap-0.5 text-[13px] font-semibold hover:underline"
           style={{ color: Colors.base_color }}
         >
           View Details
@@ -102,13 +102,13 @@ function OrderCard({
       <button
         type="button"
         onClick={onView}
-        className="flex w-full cursor-pointer gap-4 border-0 bg-white px-4 py-4 text-left transition hover:bg-gray-50/80 sm:px-5"
+        className="flex w-full cursor-pointer flex-col gap-3 border-0 bg-white px-4 py-4 text-left transition hover:bg-gray-50/80 sm:flex-row sm:gap-4 sm:px-5"
       >
         <div className="flex shrink-0 items-start gap-2">
           {previewItems.map((item, index) => (
             <div
               key={`${item.productId}-${index}`}
-              className={`relative h-[72px] w-[72px] shrink-0 overflow-hidden rounded-sm border border-gray-100 sm:h-20 sm:w-20 ${productImageSurfaceClass}`}
+              className={`relative h-16 w-16 shrink-0 overflow-hidden rounded-sm border border-gray-100 sm:h-20 sm:w-20 ${productImageSurfaceClass}`}
             >
               <StoreImage
                 src={itemImageSrc(item)}
@@ -127,7 +127,7 @@ function OrderCard({
         <div className="min-w-0 flex-1">
           {primary ? (
             <>
-              <p className="line-clamp-2 text-sm font-medium text-gray-900 sm:text-[15px]">
+              <p className="line-clamp-2 break-words text-sm font-medium text-gray-900 sm:text-[15px]">
                 {primary.name}
               </p>
               {primary.variant ? (
@@ -157,7 +157,7 @@ function OrderCard({
           <span className="font-semibold text-gray-900 sm:hidden">{formatPrice(total)}</span>
           <span className="hidden sm:inline">Total: {formatPrice(total)}</span>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
           {canCancel(order.status) ? (
             <button
               type="button"
@@ -166,7 +166,7 @@ function OrderCard({
                 onCancel();
               }}
               disabled={cancelling}
-              className="rounded-sm border border-red-200 px-3 py-1.5 text-xs font-semibold text-red-600 hover:bg-red-50 disabled:opacity-50"
+              className="flex-1 rounded-sm border border-red-200 px-3 py-2 text-xs font-semibold text-red-600 hover:bg-red-50 disabled:opacity-50 sm:flex-none sm:py-1.5"
             >
               {cancelling ? "Cancelling..." : "Cancel Order"}
             </button>
@@ -174,7 +174,7 @@ function OrderCard({
           <button
             type="button"
             onClick={onView}
-            className={`${tw.btnPrimarySm} !rounded-sm !px-4`}
+            className={`${tw.btnPrimarySm} flex-1 !rounded-sm !px-4 sm:flex-none`}
           >
             View Order
           </button>

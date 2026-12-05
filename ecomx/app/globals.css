@@ -645,10 +645,6 @@ html:not(:has(.admin-shell)) {
     border: 0;
   }
 
-  .store-shell--mobile-web .mobile-cart-screen {
-    bottom: var(--mobile-tab-bar-footprint);
-  }
-
   .store-shell--mobile-web .mobile-delivery-sheet--above-tabs {
     bottom: var(--mobile-tab-bar-footprint);
   }

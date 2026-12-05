@@ -103,11 +103,16 @@ export default function MobileCartScreen({
   );
 
   useEffect(() => {
-    const prev = document.body.style.overflow;
+    // html sets its own overflow on the mobile shell, so lock both or the page behind keeps scrolling.
+    const html = document.documentElement;
+    const prevBody = document.body.style.overflow;
+    const prevHtml = html.style.overflow;
     document.body.style.overflow = "hidden";
+    html.style.overflow = "hidden";
     onRefresh?.();
     return () => {
-      document.body.style.overflow = prev;
+      document.body.style.overflow = prevBody;
+      html.style.overflow = prevHtml;
     };
     // Refresh once when the phone cart opens.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -145,7 +150,7 @@ export default function MobileCartScreen({
   };
 
   return (
-    <div className="mobile-cart-screen mobile-canvas-bg fixed inset-x-0 top-0 z-[120] flex flex-col">
+    <div className="mobile-cart-screen mobile-canvas-bg fixed inset-0 z-[151] flex flex-col overscroll-none">
       <header className="mobile-chrome-header flex shrink-0 items-center gap-2 border-b px-2 pb-3 pt-[max(10px,env(safe-area-inset-top))]">
         <button
           type="button"
@@ -163,7 +168,9 @@ export default function MobileCartScreen({
 
       <div
         className={`mobile-scroll-pane min-h-0 flex-1 overflow-y-auto px-4 pt-3.5 ${
-          hasItems ? "pb-32" : "pb-[max(1rem,var(--mobile-tab-bar-space))]"
+          hasItems
+            ? "pb-[calc(var(--mobile-tab-bar-footprint,88px)+6rem)]"
+            : "pb-[calc(var(--mobile-tab-bar-footprint,88px)+1rem)]"
         }`}
       >
         {hasItems ? (
@@ -347,7 +354,7 @@ export default function MobileCartScreen({
       </div>
 
       {hasItems ? (
-        <footer className="mobile-cart-footer absolute inset-x-0 bottom-0 flex items-center gap-3.5 rounded-t-2xl border-t px-4 pb-[max(14px,env(safe-area-inset-bottom))] pt-3.5">
+        <footer className="mobile-cart-footer absolute inset-x-0 bottom-[var(--mobile-tab-bar-footprint,88px)] flex items-center gap-3.5 rounded-t-2xl border-t px-4 pb-[max(14px,env(safe-area-inset-bottom))] pt-3.5">
           <div>
             <p className="mobile-chrome-muted text-xs">Total</p>
             <p className="mobile-chrome-title text-xl font-extrabold leading-6">{formatPrice(payable)}</p>
