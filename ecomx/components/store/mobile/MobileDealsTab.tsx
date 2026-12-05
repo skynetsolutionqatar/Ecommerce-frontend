@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import StoreProductCard from "@/components/store/StoreProductCard";
+import MobileSearchTrigger from "@/components/store/mobile/MobileSearchTrigger";
 import MobileTabTitleHeader from "@/components/store/mobile/MobileTabTitleHeader";
 import {
   mobileListingFiltersFromParams,
@@ -46,6 +47,7 @@ function sortDealsClient(products: readonly ApiProduct[], sort: MobileListingSor
 export default function MobileDealsTab({
   cartCount,
   onCartOpen,
+  onSearchOpen,
   onProductClick,
   onAddToCart,
   onWishlistToggle,
@@ -53,6 +55,7 @@ export default function MobileDealsTab({
 }: {
   cartCount: number;
   onCartOpen: () => void;
+  onSearchOpen?: () => void;
   onProductClick: (product: ApiProduct) => void;
   onAddToCart: (product: ApiProduct) => void;
   onWishlistToggle: (product: ApiProduct) => void;
@@ -167,8 +170,13 @@ export default function MobileDealsTab({
   return (
     <div className="mobile-deals-tab mobile-shop-listing mobile-canvas-bg flex h-full min-h-0 flex-1 flex-col overflow-hidden md:hidden">
       <MobileTabTitleHeader title="Deals" cartCount={cartCount} onCartOpen={onCartOpen}>
+        <MobileSearchTrigger
+          label="Search deals and products"
+          onClick={() => onSearchOpen?.()}
+          ariaLabel="Search deals and products"
+        />
         {resultCount > 0 ? (
-          <p className="-mt-1 text-[13px] text-gray-500">
+          <p className="text-[13px] text-gray-500">
             {resultCount} {resultCount === 1 ? "offer" : "offers"} · prices include VAT
           </p>
         ) : null}

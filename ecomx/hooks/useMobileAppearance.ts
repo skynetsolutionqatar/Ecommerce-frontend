@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
+import { useCallback, useSyncExternalStore } from "react";
 import {
   MOBILE_APPEARANCE_EVENT,
   type MobileAppearanceEffective,
@@ -25,17 +25,16 @@ function getPreferenceSnapshot(): MobileAppearancePreference {
   return readMobileAppearancePreference();
 }
 
+function getEffectiveSnapshot(): MobileAppearanceEffective {
+  return resolveMobileAppearance(readMobileAppearancePreference());
+}
+
 export function useMobileAppearance() {
   const preference = useSyncExternalStore(subscribe, getPreferenceSnapshot, () => "system" as const);
-  const [effective, setEffective] = useState<MobileAppearanceEffective>("light");
-
-  useEffect(() => {
-    setEffective(resolveMobileAppearance(preference));
-  }, [preference]);
+  const effective = useSyncExternalStore(subscribe, getEffectiveSnapshot, () => "light" as const);
 
   const setPreference = useCallback((next: MobileAppearancePreference) => {
     writeMobileAppearancePreference(next);
-    setEffective(resolveMobileAppearance(next));
   }, []);
 
   return { preference, effective, setPreference };

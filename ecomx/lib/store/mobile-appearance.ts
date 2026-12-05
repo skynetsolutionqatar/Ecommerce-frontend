@@ -1,4 +1,12 @@
-export const MOBILE_APPEARANCE_KEY = "skynet_mobile_appearance";
+/** Matches ecommerce-mobile-app `STORAGE_KEYS.THEME`. */
+export const MOBILE_APPEARANCE_KEY = "skynet_theme";
+const LEGACY_MOBILE_APPEARANCE_KEY = "skynet_mobile_appearance";
+
+export const MOBILE_APPEARANCE_OPTIONS: readonly MobileAppearancePreference[] = [
+  "system",
+  "light",
+  "dark",
+];
 
 export type MobileAppearancePreference = "light" | "dark" | "system";
 export type MobileAppearanceEffective = "light" | "dark";
@@ -12,8 +20,10 @@ export function isMobileAppearancePreference(
 export function readMobileAppearancePreference(): MobileAppearancePreference {
   if (typeof window === "undefined") return "system";
   try {
-    const raw = localStorage.getItem(MOBILE_APPEARANCE_KEY);
-    if (isMobileAppearancePreference(raw)) return raw;
+    for (const key of [MOBILE_APPEARANCE_KEY, LEGACY_MOBILE_APPEARANCE_KEY]) {
+      const raw = localStorage.getItem(key);
+      if (isMobileAppearancePreference(raw)) return raw;
+    }
   } catch {
     /* ignore */
   }
@@ -24,6 +34,13 @@ export function writeMobileAppearancePreference(preference: MobileAppearancePref
   if (typeof window === "undefined") return;
   try {
     localStorage.setItem(MOBILE_APPEARANCE_KEY, preference);
+    localStorage.setItem(LEGACY_MOBILE_APPEARANCE_KEY, preference);
+  } catch {
+    /* ignore */
+  }
+  try {
+    const maxAge = 60 * 60 * 24 * 365;
+    document.cookie = `${MOBILE_APPEARANCE_KEY}=${encodeURIComponent(preference)};path=/;max-age=${maxAge};SameSite=Lax`;
   } catch {
     /* ignore */
   }

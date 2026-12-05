@@ -16,10 +16,9 @@ import {
   Package,
   User,
 } from "lucide-react";
-import MobileAppearanceSheet from "@/components/store/mobile/MobileAppearanceSheet";
+import MobileAppearanceSegmented from "@/components/store/mobile/MobileAppearanceSegmented";
 import MobileDeliveryAreaSheet from "@/components/store/mobile/MobileDeliveryAreaSheet";
 import { useMobileAppearance } from "@/hooks/useMobileAppearance";
-import { mobileAppearanceLabel } from "@/lib/store/mobile-appearance";
 import { useDeliveryAreaLabel } from "@/hooks/useDeliveryAreaLabel";
 import { DEFAULT_DELIVERY_AREA_LABEL } from "@/lib/store/delivery-area-label";
 import { ROUTES } from "@/lib/routes";
@@ -50,7 +49,6 @@ export default function MobileAccountTab({
   const isLoggedIn = useAuthStore(selectIsAuthenticated);
   const clearAuth = useAuthStore((s) => s.clearAuth);
   const [areaSheetOpen, setAreaSheetOpen] = useState(false);
-  const [appearanceOpen, setAppearanceOpen] = useState(false);
   const { preference: appearancePref, setPreference: setAppearance } = useMobileAppearance();
   const pushStatus = useWebPushStatus();
   const { areaLabel, refreshAreaLabel } = useDeliveryAreaLabel("");
@@ -175,8 +173,9 @@ export default function MobileAccountTab({
           <SettingsRow
             icon={<Moon className="h-5 w-5" />}
             label="Appearance"
-            value={mobileAppearanceLabel(appearancePref)}
-            onClick={() => setAppearanceOpen(true)}
+            control={
+              <MobileAppearanceSegmented value={appearancePref} onChange={setAppearance} />
+            }
           />
           {isLoggedIn ? (
             <SettingsRow
@@ -213,13 +212,6 @@ export default function MobileAccountTab({
 
         <p className="mobile-account-tab__footer pt-1 text-center text-xs">Skynet Store</p>
       </div>
-
-      <MobileAppearanceSheet
-        open={appearanceOpen}
-        preference={appearancePref}
-        onSelect={setAppearance}
-        onClose={() => setAppearanceOpen(false)}
-      />
 
       <MobileDeliveryAreaSheet
         open={areaSheetOpen}
@@ -281,12 +273,14 @@ function SettingsRow({
   label,
   value,
   hint,
+  control,
   onClick,
 }: {
   icon: React.ReactNode;
   label: string;
   value?: string;
   hint?: string;
+  control?: React.ReactNode;
   onClick?: () => void;
 }) {
   const inner = (
@@ -295,12 +289,18 @@ function SettingsRow({
         {icon}
       </span>
       <span className="mobile-glass-label min-w-0 flex-1 text-sm font-bold">{label}</span>
-      {value ? (
-        <span className="mobile-glass-muted max-w-[45%] truncate text-xs font-semibold">{value}</span>
-      ) : hint ? (
-        <span className="mobile-glass-accent text-xs font-extrabold">{hint}</span>
-      ) : null}
-      {onClick ? <ChevronRight className="h-4 w-4 shrink-0 text-gray-400" /> : null}
+      {control ? (
+        <div className="shrink-0">{control}</div>
+      ) : (
+        <>
+          {value ? (
+            <span className="mobile-glass-muted max-w-[45%] truncate text-xs font-semibold">{value}</span>
+          ) : hint ? (
+            <span className="mobile-glass-accent text-xs font-extrabold">{hint}</span>
+          ) : null}
+          {onClick ? <ChevronRight className="h-4 w-4 shrink-0 text-gray-400" /> : null}
+        </>
+      )}
     </div>
   );
   if (onClick) {

@@ -1,4 +1,6 @@
 import { Suspense } from "react";
+import Script from "next/script";
+import { MOBILE_APPEARANCE_BOOTSTRAP_SCRIPT } from "@/lib/store/mobile-appearance-bootstrap";
 import AppToaster from "@/components/AppToaster";
 import StoreProvider from "@/components/StoreProvider";
 import StoreShell from "@/components/store/StoreShell";
@@ -12,6 +14,9 @@ import PushPromptHost from "@/components/store/PushPromptHost";
 export default function StoreLayout({ children }: { children: React.ReactNode }) {
   return (
     <Suspense fallback={null}>
+      <Script id="mobile-appearance-bootstrap" strategy="beforeInteractive">
+        {MOBILE_APPEARANCE_BOOTSTRAP_SCRIPT}
+      </Script>
       <StoreProvider>
         <StoreThemeGuard />
         <MobileBrowserChrome />

@@ -1,10 +1,17 @@
 import type { Metadata, Viewport } from "next";
+import { cookies, headers } from "next/headers";
 import ThemeProvider from "@/components/ThemeProvider";
 import QueryProvider from "@/components/QueryProvider";
 import AuthInitializer from "@/components/AuthInitializer";
 import UTMTracker from "@/components/UTMTracker";
 import { getClientConfig } from "@/config/clients";
 import { urbanist } from "@/lib/fonts";
+import {
+  mobileAppearanceHtmlStyle,
+  readAppearancePreferenceFromCookie,
+  resolveAppearanceForRequest,
+} from "@/lib/store/mobile-appearance-server";
+import { MOBILE_APPEARANCE_KEY } from "@/lib/store/mobile-appearance";
 import { themeToCssProperties } from "@/lib/theme-css";
 import "./globals.css";
 
@@ -35,17 +42,32 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const cookieStore = await cookies();
+  const headerStore = await headers();
+  const appearancePref = readAppearancePreferenceFromCookie(
+    cookieStore.get(MOBILE_APPEARANCE_KEY)?.value
+  );
+  const effectiveAppearance = resolveAppearanceForRequest(
+    appearancePref,
+    headerStore.get("sec-ch-prefers-color-scheme")
+  );
+
   return (
     <html
       lang="en"
       className={`h-full ${urbanist.variable}`}
       data-client={client.id}
-      style={themeToCssProperties(client.theme)}
+      data-store-appearance={effectiveAppearance}
+      suppressHydrationWarning
+      style={{
+        ...themeToCssProperties(client.theme),
+        ...mobileAppearanceHtmlStyle(effectiveAppearance),
+      }}
     >
       <body
         className={`${urbanist.className} app-body flex min-h-full min-h-[100dvh] flex-col overflow-x-hidden bg-[#f1f3f6] font-sans antialiased`}

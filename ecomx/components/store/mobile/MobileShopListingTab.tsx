@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import StoreProductCard from "@/components/store/StoreProductCard";
+import MobileSearchTrigger from "@/components/store/mobile/MobileSearchTrigger";
 import MobileTabTitleHeader from "@/components/store/mobile/MobileTabTitleHeader";
 import {
   mobileListingFiltersFromParams,
@@ -34,6 +35,7 @@ import type { ApiProduct } from "@/types/product.types";
 export default function MobileShopListingTab({
   cartCount,
   onCartOpen,
+  onSearchOpen,
   onProductClick,
   onAddToCart,
   onWishlistToggle,
@@ -41,6 +43,7 @@ export default function MobileShopListingTab({
 }: {
   cartCount: number;
   onCartOpen: () => void;
+  onSearchOpen?: (categoryId?: string) => void;
   onProductClick: (product: ApiProduct) => void;
   onAddToCart: (product: ApiProduct) => void;
   onWishlistToggle: (product: ApiProduct) => void;
@@ -177,6 +180,11 @@ export default function MobileShopListingTab({
   };
 
   const title = categoryName ?? (search ? `“${search}”` : "Products");
+  const searchPlaceholder = search
+    ? search
+    : categoryName
+      ? `Search in ${categoryName}`
+      : "Search labels, printers, POS…";
 
   const openProduct = (product: ApiProduct) => {
     if (product.slug) {
@@ -188,7 +196,13 @@ export default function MobileShopListingTab({
 
   return (
     <div className="mobile-shop-listing mobile-canvas-bg flex h-full min-h-0 flex-1 flex-col overflow-hidden md:hidden">
-      <MobileTabTitleHeader title={title} cartCount={cartCount} onCartOpen={onCartOpen} />
+      <MobileTabTitleHeader title={title} cartCount={cartCount} onCartOpen={onCartOpen}>
+        <MobileSearchTrigger
+          label={searchPlaceholder}
+          onClick={() => onSearchOpen?.(categoryId)}
+          ariaLabel={categoryName ? `Search in ${categoryName}` : "Search products"}
+        />
+      </MobileTabTitleHeader>
 
       <MobileShopListingToolbar
         onSortOpen={() => setSortOpen(true)}

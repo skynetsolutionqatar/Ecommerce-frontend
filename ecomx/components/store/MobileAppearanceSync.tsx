@@ -11,16 +11,11 @@ export default function MobileAppearanceSync() {
     const shell = document.querySelector(".store-shell--mobile-web");
     const root = document.documentElement;
     const canvas = effective === "dark" ? "#0b1224" : "#eef1f7";
-    if (shell) shell.setAttribute("data-appearance", effective);
+    shell?.setAttribute("data-appearance", effective);
     root.setAttribute("data-store-appearance", effective);
+    root.style.colorScheme = effective;
     root.style.setProperty("--store-body-canvas", canvas);
     root.style.setProperty("--mobile-canvas", canvas);
-    return () => {
-      shell?.removeAttribute("data-appearance");
-      root.removeAttribute("data-store-appearance");
-      root.style.removeProperty("--store-body-canvas");
-      root.style.removeProperty("--mobile-canvas");
-    };
   }, [effective]);
 
   return null;

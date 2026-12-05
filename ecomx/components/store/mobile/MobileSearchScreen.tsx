@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowUpLeft, ChevronLeft, Clock, Home, Search, X } from "lucide-react";
+import { ArrowUpLeft, ChevronLeft, Clock, Search, X } from "lucide-react";
 import StoreImage from "@/components/StoreImage";
 import { useDebounce } from "@/hooks/useDebounce";
 import { useProducts } from "@/hooks/useProducts";
@@ -172,53 +172,44 @@ export default function MobileSearchScreen({
 
   return (
     <div className="mobile-search-screen mobile-canvas-bg fixed inset-0 z-[300] flex flex-col md:hidden">
-      <header className="mobile-chrome-header flex items-center gap-2 border-b px-2 pb-3 pt-[max(8px,env(safe-area-inset-top))]">
-        <button
-          type="button"
-          onClick={onClose}
-          className="mobile-chrome-icon-btn flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-0 bg-transparent"
-          aria-label="Back"
-        >
-          <ChevronLeft className="h-6 w-6" strokeWidth={2.2} />
-        </button>
-        <button
-          type="button"
-          onClick={() => {
-            onClose();
-            router.push(ROUTES.home);
-          }}
-          className="mobile-chrome-icon-btn flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-0 bg-transparent"
-          aria-label="Go to home"
-        >
-          <Home className="h-5 w-5" strokeWidth={2} />
-        </button>
-        <div className="mobile-search-field flex h-12 min-w-0 flex-1 items-center gap-2 rounded-lg ps-3 pe-1.5">
-          <Search className="mobile-chrome-field-icon h-5 w-5 shrink-0" strokeWidth={2} aria-hidden />
-          <input
-            ref={inputRef}
-            type="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") commit(query);
-            }}
-            placeholder="Search labels, printers, POS"
-            autoCapitalize="off"
-            autoCorrect="off"
-            enterKeyHint="search"
-            className="mobile-search-input min-w-0 flex-1 border-0 bg-transparent p-0 text-[15px] font-medium outline-none"
-            aria-label="Search products"
-          />
-          {query.length > 0 ? (
-            <button
-              type="button"
-              onClick={() => setQuery("")}
-              className="mobile-chrome-clear-btn flex h-8 w-8 items-center justify-center rounded-full border-0"
-              aria-label="Clear search"
-            >
-              <X className="h-4 w-4" strokeWidth={2} />
-            </button>
-          ) : null}
+      <header className="mobile-chrome-header border-b px-3 pb-3 pt-[max(8px,env(safe-area-inset-top))]">
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={onClose}
+            className="mobile-chrome-icon-btn flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-0 bg-transparent"
+            aria-label="Back"
+          >
+            <ChevronLeft className="h-6 w-6" strokeWidth={2.2} />
+          </button>
+          <div className="mobile-search-field flex h-12 min-w-0 flex-1 items-center gap-2 rounded-full ps-4 pe-2 shadow-sm">
+            <Search className="mobile-chrome-field-icon h-5 w-5 shrink-0" strokeWidth={2} aria-hidden />
+            <input
+              ref={inputRef}
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") commit(query);
+              }}
+              placeholder="Search labels, printers, POS…"
+              autoCapitalize="off"
+              autoCorrect="off"
+              enterKeyHint="search"
+              className="mobile-search-input min-w-0 flex-1 border-0 bg-transparent p-0 text-base font-medium outline-none"
+              aria-label="Search products"
+            />
+            {query.length > 0 ? (
+              <button
+                type="button"
+                onClick={() => setQuery("")}
+                className="mobile-chrome-clear-btn flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-0"
+                aria-label="Clear search"
+              >
+                <X className="h-4 w-4" strokeWidth={2} />
+              </button>
+            ) : null}
+          </div>
         </div>
       </header>
 

@@ -646,6 +646,22 @@ html:not(:has(.admin-shell)) {
     color: var(--mobile-glass-accent);
   }
 
+  .store-shell--mobile-web .mobile-appearance-segmented {
+    background: var(--mobile-glass-icon-bg);
+  }
+
+  .store-shell--mobile-web .mobile-appearance-segmented__btn {
+    font-weight: 600;
+    color: var(--mobile-glass-muted);
+    background: transparent;
+  }
+
+  .store-shell--mobile-web .mobile-appearance-segmented__btn--active {
+    background: #0a255d;
+    color: #ffffff;
+    font-weight: 800;
+  }
+
   .store-shell--mobile-web[data-appearance="dark"] {
     --mobile-canvas: #0b1224;
     --mobile-glass-bg: rgba(15, 23, 42, 0.62);
@@ -757,6 +773,16 @@ html:not(:has(.admin-shell)) {
     border: 1px solid var(--mobile-chrome-control-border);
     background: var(--mobile-chrome-control-bg);
     color: var(--mobile-chrome-fg);
+  }
+
+  html[data-store-appearance] .mobile-shop-search-trigger,
+  .store-shell--mobile-web .mobile-shop-search-trigger {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html[data-store-appearance] .mobile-shop-search-trigger:active,
+  .store-shell--mobile-web .mobile-shop-search-trigger:active {
+    background: color-mix(in srgb, var(--mobile-chrome-control-bg) 88%, var(--mobile-chrome-accent) 12%);
   }
 
   html[data-store-appearance] .mobile-search-field .mobile-chrome-field-icon,
