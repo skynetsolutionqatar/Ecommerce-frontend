@@ -25,7 +25,7 @@ const ORDER_FILTERS: { key: OrderFilter; label: string }[] = [
 ];
 
 function canCancel(status: string) {
-  return status === ORDER_STATUS.PENDING || status === ORDER_STATUS.CONFIRMED;
+  return status === ORDER_STATUS.PENDING;
 }
 
 function orderStatusHeadline(order: ApiOrder): string {

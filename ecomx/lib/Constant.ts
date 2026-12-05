@@ -84,7 +84,7 @@ export const allowedTransitions: Record<OrderStatus, OrderStatus[]> = {
   confirmed: ["processing", "cancelled"],
   processing: ["shipped", "cancelled"],
   shipped: ["delivered"],
-  delivered: ["refunded"],
+  delivered: [],
   cancelled: [],
   refunded: [],
 };

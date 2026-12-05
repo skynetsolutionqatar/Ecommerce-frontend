@@ -121,7 +121,7 @@ export default function AdminOrderDetailPage({
             <ViewField label="Total" value={formatPrice(orderTotal(order))} />
             <ViewField
               label="Status"
-              value={order.status}
+              value={ORDER_STATUS_LABEL[order.status as OrderStatus] ?? order.status}
               badge
               badgeColor="blue"
             />
@@ -142,6 +142,12 @@ export default function AdminOrderDetailPage({
             <h3 className="mb-3 text-sm font-semibold text-gray-700">
               Update Status
             </h3>
+            {order.status === ORDER_STATUS.PENDING ? (
+              <p className="mb-3 text-xs text-gray-600">
+                Set status to <strong>Confirmed</strong> when the store accepts this order.
+                Customers can cancel only while the order is still pending.
+              </p>
+            ) : null}
             <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
               {/* <select
                 value={newStatus}

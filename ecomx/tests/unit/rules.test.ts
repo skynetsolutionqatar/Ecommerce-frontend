@@ -41,8 +41,8 @@ describe("order status transitions", () => {
     expect(allowedTransitions.refunded).toEqual([]);
   });
 
-  it("only allows refunds after delivery", () => {
-    expect(allowedTransitions.delivered).toEqual(["refunded"]);
+  it("treats delivered as terminal (no refund status in workflow)", () => {
+    expect(allowedTransitions.delivered).toEqual([]);
   });
 });
 

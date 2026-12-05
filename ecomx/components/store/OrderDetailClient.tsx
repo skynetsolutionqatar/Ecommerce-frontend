@@ -66,8 +66,7 @@ export default function OrderDetailClient({ id }: { id: string }) {
     void queryClient.invalidateQueries({ queryKey: [MY_ORDER_KEY, id] });
   }, [lastUpdate, order, id, queryClient]);
 
-  const canCancel =
-    order?.status === ORDER_STATUS.PENDING || order?.status === ORDER_STATUS.CONFIRMED;
+  const canCancel = order?.status === ORDER_STATUS.PENDING;
 
   const handleConfirmCancel = async () => {
     if (!order) return;
@@ -254,14 +253,19 @@ export default function OrderDetailClient({ id }: { id: string }) {
             </div>
 
             {canCancel ? (
-              <button
-                type="button"
-                onClick={() => setCancelOpen(true)}
-                disabled={cancel.isPending}
-                className="rounded-xl border border-red-200 py-2.5 text-sm font-bold text-red-600 hover:bg-red-50 disabled:opacity-50"
-              >
-                Cancel Order
-              </button>
+              <div className="space-y-2">
+                <p className="text-xs text-muted">
+                  You can cancel until the store confirms your order.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setCancelOpen(true)}
+                  disabled={cancel.isPending}
+                  className="w-full rounded-xl border border-red-200 py-2.5 text-sm font-bold text-red-600 hover:bg-red-50 disabled:opacity-50"
+                >
+                  Cancel Order
+                </button>
+              </div>
             ) : null}
 
             {isDelivered ? (
