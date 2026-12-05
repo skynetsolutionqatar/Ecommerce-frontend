@@ -21,14 +21,26 @@ interface CheckoutAddressPickerModalProps {
   onSelect: (address: CustomerAddress) => void;
 }
 
+/**
+ * The modal body only exists while open. It owns `mode` and `pendingId`, so
+ * closing unmounts it and every open starts on the list with the current
+ * selection (otherwise "add" mode from a previous save would persist).
+ */
 export default function CheckoutAddressPickerModal({
   open,
+  ...props
+}: CheckoutAddressPickerModalProps) {
+  if (!open) return null;
+  return <CheckoutAddressPickerContent {...props} />;
+}
+
+function CheckoutAddressPickerContent({
   selectedId,
   defaultFullName = "",
   defaultPhone = "",
   onClose,
   onSelect,
-}: CheckoutAddressPickerModalProps) {
+}: Omit<CheckoutAddressPickerModalProps, "open">) {
   const { data: addresses = [], isLoading } = useCustomerAddresses();
   const { addAddress } = useCustomerAddressMutations();
   const [mode, setMode] = useState<"list" | "add">("list");
@@ -43,15 +55,12 @@ export default function CheckoutAddressPickerModal({
   }, [addresses]);
 
   useEffect(() => {
-    if (!open) return;
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     return () => {
       document.body.style.overflow = prev;
     };
-  }, [open]);
-
-  if (!open) return null;
+  }, []);
 
   const confirmSelection = () => {
     const picked = sorted.find((a) => a._id === pendingId);
