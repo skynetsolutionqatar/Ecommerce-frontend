@@ -353,37 +353,42 @@ export function MobileShopFilterSheet({
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-[220] flex flex-col bg-white md:hidden" role="dialog" aria-modal="true">
-      <header className="flex items-center gap-3 border-b border-gray-200 px-3 py-3 pt-[max(12px,env(safe-area-inset-top))]">
-        <button type="button" onClick={onClose} className="border-0 bg-transparent p-1" aria-label="Close filters">
-          <X className="h-5 w-5 text-gray-800" />
+    <div
+      className="mobile-filter-sheet fixed inset-0 z-[220] flex flex-col md:hidden"
+      role="dialog"
+      aria-modal="true"
+    >
+      <header className="mobile-filter-sheet__header flex items-center gap-3 border-b px-3 py-3 pt-[max(12px,env(safe-area-inset-top))]">
+        <button type="button" onClick={onClose} className="mobile-chrome-icon-btn border-0 bg-transparent p-1" aria-label="Close filters">
+          <X className="h-5 w-5" strokeWidth={2} />
         </button>
-        <span className="text-base font-bold text-gray-900">Filters</span>
+        <span className="mobile-chrome-title text-base font-bold">Filters</span>
         <button
           type="button"
           onClick={onClear}
-          className="ml-auto border-0 bg-transparent text-sm font-semibold text-[#0a255d]"
+          className="mobile-chrome-accent ml-auto border-0 bg-transparent text-sm font-semibold"
         >
           Clear
         </button>
       </header>
 
       <div className="flex min-h-0 flex-1">
-        <nav className="w-[132px] shrink-0 overflow-y-auto bg-[#f5f5f5]">
+        <nav className="mobile-filter-sheet__nav w-[132px] shrink-0 overflow-y-auto">
           {sectionLabels.map((s) => (
             <button
               key={s.id}
               type="button"
               onClick={() => setSection(s.id)}
-              className={`block w-full border-0 px-3 py-3.5 text-left text-xs font-bold leading-snug ${
-                section === s.id ? "bg-white text-[#0a255d]" : "text-gray-700"
+              aria-current={section === s.id ? "true" : undefined}
+              className={`mobile-filter-sheet__nav-btn block w-full border-0 py-3.5 pl-2.5 pr-2 text-left text-xs leading-snug ${
+                section === s.id ? "mobile-filter-sheet__nav-btn--active" : ""
               }`}
             >
               {s.label}
             </button>
           ))}
         </nav>
-        <div className="min-w-0 flex-1 overflow-y-auto bg-white p-3">
+        <div className="mobile-filter-sheet__panel min-w-0 flex-1 overflow-y-auto p-3">
           {section === "category" ? (
             <ul className="space-y-1">
               <li>
@@ -395,7 +400,7 @@ export function MobileShopFilterSheet({
                     onChange={() => onDraft({ ...draft, categoryId: undefined, subcategoryId: undefined })}
                     className="h-4 w-4 accent-[#0a255d]"
                   />
-                  <span className="text-sm font-semibold text-gray-900">All categories</span>
+                  <span className="mobile-filter-sheet__option text-sm font-semibold">All categories</span>
                 </label>
               </li>
               {departments.map((c) => (
@@ -408,13 +413,13 @@ export function MobileShopFilterSheet({
                       onChange={() => onDraft({ ...draft, categoryId: c.id, subcategoryId: undefined })}
                       className="h-4 w-4 accent-[#0a255d]"
                     />
-                    <span className="text-sm font-semibold text-gray-900">{c.name}</span>
+                    <span className="mobile-filter-sheet__option text-sm font-semibold">{c.name}</span>
                   </label>
                 </li>
               ))}
               {subcategories.length > 0 ? (
-                <li className="border-t border-gray-100 pt-2 mt-2">
-                  <p className="px-1 pb-1 text-[11px] font-bold uppercase tracking-wide text-gray-500">
+                <li className="mt-2 border-t border-[color:var(--mobile-chrome-header-border)] pt-2">
+                  <p className="mobile-chrome-muted px-1 pb-1 text-[11px] font-bold uppercase tracking-wide">
                     Subcategories
                   </p>
                   <ul className="space-y-1">
@@ -428,7 +433,7 @@ export function MobileShopFilterSheet({
                             onChange={() => onDraft({ ...draft, subcategoryId: c.id })}
                             className="h-4 w-4 accent-[#0a255d]"
                           />
-                          <span className="text-sm text-gray-900">{c.name}</span>
+                          <span className="mobile-filter-sheet__option text-sm">{c.name}</span>
                         </label>
                       </li>
                     ))}
@@ -449,11 +454,11 @@ export function MobileShopFilterSheet({
                       onChange={() => onDraft({ ...draft, brand: b })}
                       className="h-4 w-4 accent-[#0a255d]"
                     />
-                    <span className="text-sm text-gray-900">{b}</span>
+                    <span className="mobile-filter-sheet__option text-sm">{b}</span>
                   </label>
                 </li>
               ))}
-              {!brands.length ? <p className="text-sm text-gray-500">No brands in this list.</p> : null}
+              {!brands.length ? <p className="mobile-chrome-muted text-sm">No brands in this list.</p> : null}
             </ul>
           ) : null}
           {section === "offers" ? (
@@ -471,7 +476,7 @@ export function MobileShopFilterSheet({
                       onChange={(e) => onDraft({ ...draft, [item.key]: e.target.checked })}
                       className="h-4 w-4 rounded accent-[#0a255d]"
                     />
-                    <span className="text-sm text-gray-900">{item.label}</span>
+                    <span className="mobile-filter-sheet__option text-sm">{item.label}</span>
                   </label>
                 </li>
               ))}
@@ -488,7 +493,7 @@ export function MobileShopFilterSheet({
                     onChange={() => onDraft({ ...draft, maxPrice: 300 })}
                     className="h-4 w-4 accent-[#0a255d]"
                   />
-                  <span className="text-sm text-gray-900">Under QAR 300</span>
+                  <span className="mobile-filter-sheet__option text-sm">Under QAR 300</span>
                 </label>
               </li>
               <li>
@@ -500,7 +505,7 @@ export function MobileShopFilterSheet({
                     onChange={() => onDraft({ ...draft, maxPrice: undefined })}
                     className="h-4 w-4 accent-[#0a255d]"
                   />
-                  <span className="text-sm text-gray-900">Any price</span>
+                  <span className="mobile-filter-sheet__option text-sm">Any price</span>
                 </label>
               </li>
             </ul>
@@ -508,8 +513,8 @@ export function MobileShopFilterSheet({
         </div>
       </div>
 
-      <footer className="flex items-center justify-between gap-3 border-t border-gray-200 bg-white px-4 py-3 pb-[max(12px,env(safe-area-inset-bottom))]">
-        <span className="text-sm font-semibold text-gray-700">{resultCount} products found</span>
+      <footer className="mobile-filter-sheet__footer flex items-center justify-between gap-3 border-t px-4 py-3 pb-[max(12px,env(safe-area-inset-bottom))]">
+        <span className="mobile-chrome-muted text-sm font-semibold">{resultCount} products found</span>
         <button
           type="button"
           onClick={onApply}

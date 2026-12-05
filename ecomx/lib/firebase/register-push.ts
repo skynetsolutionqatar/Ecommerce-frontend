@@ -96,7 +96,10 @@ function getOrInitApp(): FirebaseApp | null {
 }
 
 async function getPushServiceWorkerRegistration(): Promise<ServiceWorkerRegistration> {
-  let registration = await navigator.serviceWorker.getRegistration("/");
+  const registrations = await navigator.serviceWorker.getRegistrations();
+  let registration = registrations.find((r) =>
+    r.active?.scriptURL?.includes("firebase-messaging-sw.js")
+  );
   if (!registration) {
     registration = await navigator.serviceWorker.register("/firebase-messaging-sw.js", {
       scope: "/",

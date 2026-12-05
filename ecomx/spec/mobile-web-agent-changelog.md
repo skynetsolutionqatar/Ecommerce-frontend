@@ -5,6 +5,14 @@ Track incremental mobile storefront (`store-shell--mobile-web`) changes.
 
 ---
 
+## 2026-12-06 — Filter sheet tabs + iOS web push (no PWA)
+
+- **Filter sheet:** Theme-aware `mobile-filter-sheet__*` nav — active section uses accent left bar + background (`light`/`dark`).
+- **Appearance control:** Selected System/Light/Dark pill keeps navy background on the active option so label stays readable before the slider measures.
+- **Web push:** Reverted `push-capability` pre-check layer (Android unchanged, FCM `isSupported()` only). iOS/Mac hints via `push-platform-hints.ts`; `manifest.ts` kept for Apple web push when opened from Home Screen; Safari uses dedicated `firebase-messaging-sw.js` registration.
+
+---
+
 ## 2026-12-06 — Push notification icon + COD copy (with BE / native)
 
 - **Copy:** BE `ORDER_PLACED` — removed online-payment / 10-minute wording; COD uses pay-on-delivery message (`push-templates.js`).

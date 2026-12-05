@@ -801,9 +801,17 @@ html:not(:has(.admin-shell)) {
     background: transparent;
   }
 
+  /* Fallback pill on the selected option so label stays readable before the sliding indicator measures. */
   .store-shell--mobile-web .mobile-appearance-segmented__btn--active {
     color: #ffffff;
     font-weight: 800;
+    background: var(--mobile-cta);
+    border-radius: 999px;
+    box-shadow: 0 1px 4px rgba(10, 37, 93, 0.22);
+  }
+
+  html[data-store-appearance="dark"] .store-shell--mobile-web .mobile-appearance-segmented__btn--active {
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
   }
 
   /* One indicator slides and resizes under the selected option (translate + width). */
@@ -1015,6 +1023,44 @@ html:not(:has(.admin-shell)) {
   html[data-store-appearance] .mobile-chrome-toolbar-btn:active,
   .store-shell--mobile-web .mobile-chrome-toolbar-btn:active {
     background: var(--mobile-chrome-btn-bg);
+  }
+
+  .store-shell--mobile-web .mobile-filter-sheet {
+    background: var(--mobile-chrome-control-bg);
+    color: var(--mobile-chrome-fg);
+  }
+
+  .store-shell--mobile-web .mobile-filter-sheet__header,
+  .store-shell--mobile-web .mobile-filter-sheet__footer {
+    border-color: var(--mobile-chrome-header-border);
+    background: var(--mobile-chrome-header-bg);
+  }
+
+  .store-shell--mobile-web .mobile-filter-sheet__nav {
+    background: var(--mobile-chrome-btn-bg);
+    border-right: 1px solid var(--mobile-chrome-header-border);
+  }
+
+  .store-shell--mobile-web .mobile-filter-sheet__nav-btn {
+    color: var(--mobile-chrome-muted);
+    font-weight: 700;
+    border-left: 3px solid transparent;
+  }
+
+  .store-shell--mobile-web .mobile-filter-sheet__nav-btn--active {
+    color: var(--mobile-chrome-accent);
+    background: var(--mobile-chrome-control-bg);
+    border-left-color: var(--mobile-chrome-accent);
+    font-weight: 800;
+    box-shadow: inset 0 0 0 1px var(--mobile-chrome-header-border);
+  }
+
+  .store-shell--mobile-web .mobile-filter-sheet__panel {
+    background: var(--mobile-chrome-control-bg);
+  }
+
+  .store-shell--mobile-web .mobile-filter-sheet__option {
+    color: var(--mobile-chrome-fg);
   }
 
   .store-shell--mobile-web .mobile-filter-count-badge {

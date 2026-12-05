@@ -2,6 +2,7 @@
 
 import { Bell, Loader2 } from "lucide-react";
 import { useWebPushStatus } from "@/hooks/useWebPushStatus";
+import { webPushUnsupportedHint } from "@/lib/firebase/push-platform-hints";
 import { showError, showSuccess } from "@/lib/toast";
 
 export default function OrderPushSettingsPanel({ dense = false }: { dense?: boolean }) {
@@ -23,7 +24,7 @@ export default function OrderPushSettingsPanel({ dense = false }: { dense?: bool
     if (result === "denied") {
       showError("Allow notifications in your browser site settings, then try again.");
     } else if (result === "unsupported") {
-      showError("This browser does not support web push.");
+      showError(webPushUnsupportedHint() ?? "This browser does not support web push.");
     } else if (result === "disabled") {
       showError("Push is not configured on this store yet.");
     } else if (result === "dismissed") {
@@ -41,7 +42,7 @@ export default function OrderPushSettingsPanel({ dense = false }: { dense?: bool
       : status === "sync"
         ? "Browser allows alerts — turn on to register this device again."
         : status === "unsupported"
-          ? "Use Chrome or Edge on desktop/Android for alerts."
+          ? webPushUnsupportedHint() ?? "Use Chrome or Edge on desktop/Android for alerts."
           : status === "unconfigured"
             ? "The store has not finished push setup."
             : "Each browser window (normal or private) needs its own setting on this device.";
