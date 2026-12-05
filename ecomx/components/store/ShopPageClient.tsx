@@ -1,18 +1,13 @@
 "use client";
 
 import ShopPage from "@/components/ShopPage";
-import MobileCategoriesTab from "@/components/store/mobile/MobileCategoriesTab";
 import MobileDealsTab from "@/components/store/mobile/MobileDealsTab";
 import MobileShopListingTab from "@/components/store/mobile/MobileShopListingTab";
 import { useStore } from "@/components/StoreProvider";
-import {
-  isMobileCategoriesTab,
-  isMobileDealsTab,
-  isMobileShopListingTab,
-} from "@/lib/store/mobile-chrome";
+import { isMobileDealsTab } from "@/lib/store/mobile-chrome";
 import { apiProductToStoreProduct } from "@/lib/store/product-mapper";
 import { apiProductToWishlistItem } from "@/lib/store/wishlist-helpers";
-import { usePathname, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { useSyncExternalStore } from "react";
 import type { ApiProduct } from "@/types/product.types";
 
@@ -29,7 +24,6 @@ function isDesktopShop() {
 export default function ShopPageClient() {
   const renderDesktopShop = useSyncExternalStore(subscribeDesktopMq, isDesktopShop, () => false);
   const searchParams = useSearchParams();
-  const pathname = usePathname() ?? "/shop";
   const category = searchParams.get("category") ?? undefined;
   const {
     cart,
@@ -40,7 +34,6 @@ export default function ShopPageClient() {
     openProduct,
     goToShop,
     setCartOpen,
-    openSearch,
   } = useStore();
 
   const cartCount = cart.reduce((sum, item) => sum + item.qty, 0);
@@ -59,8 +52,6 @@ export default function ShopPageClient() {
   };
 
   const showDeals = isMobileDealsTab(searchParams);
-  const showListing = isMobileShopListingTab(searchParams);
-  const showCategories = isMobileCategoriesTab(pathname, searchParams);
 
   return (
     <>
@@ -74,7 +65,7 @@ export default function ShopPageClient() {
             onWishlistToggle={onWishlistToggle}
             isWishlisted={isWishlisted}
           />
-        ) : showListing ? (
+        ) : (
           <MobileShopListingTab
             cartCount={cartCount}
             onCartOpen={() => setCartOpen(true)}
@@ -83,17 +74,7 @@ export default function ShopPageClient() {
             onWishlistToggle={onWishlistToggle}
             isWishlisted={isWishlisted}
           />
-        ) : showCategories ? (
-          <MobileCategoriesTab
-            cartCount={cartCount}
-            onCartOpen={() => setCartOpen(true)}
-            onSearchOpen={(departmentId) => openSearch(departmentId)}
-            onProductClick={onProductClick}
-            onAddToCart={onAddToCart}
-            onWishlistToggle={onWishlistToggle}
-            isWishlisted={isWishlisted}
-          />
-        ) : null}
+        )}
       </div>
 
       {renderDesktopShop ? (

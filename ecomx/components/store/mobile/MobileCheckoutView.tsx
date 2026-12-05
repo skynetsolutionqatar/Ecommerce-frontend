@@ -115,14 +115,14 @@ export default function MobileCheckoutView({
   onPaymentMethod: (id: CheckoutPaymentMethodId) => void;
 }) {
   return (
-    <div className="mobile-checkout flex min-h-[100dvh] flex-col bg-[#f1f3f6]">
-      <header className="flex items-center gap-2 border-b border-gray-200 bg-white px-2 pb-3 pt-[max(10px,env(safe-area-inset-top))]">
-        <button type="button" onClick={onBack} className="flex h-11 w-11 items-center justify-center rounded-full border-0 bg-transparent" aria-label="Back">
+    <div className="mobile-checkout mobile-canvas-bg flex min-h-[100dvh] flex-col">
+      <header className="mobile-chrome-header flex items-center gap-2 border-b px-2 pb-3 pt-[max(10px,env(safe-area-inset-top))]">
+        <button type="button" onClick={onBack} className="mobile-chrome-icon-btn flex h-11 w-11 items-center justify-center rounded-full border-0 bg-transparent" aria-label="Back">
           <ChevronLeft className="h-6 w-6" strokeWidth={2.2} />
         </button>
         <div>
-          <h1 className="text-[18px] font-extrabold leading-tight text-gray-900">Checkout</h1>
-          <p className="text-xs text-gray-500">
+          <h1 className="mobile-chrome-title text-[18px] font-extrabold leading-tight">Checkout</h1>
+          <p className="mobile-chrome-muted text-xs">
             {cartCount} {cartCount === 1 ? "item" : "items"} · {checkoutPaymentLabel(paymentMethod)}
           </p>
         </div>

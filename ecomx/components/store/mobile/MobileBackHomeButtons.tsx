@@ -3,10 +3,10 @@
 import { ChevronLeft, Home } from "lucide-react";
 
 const photoBtn =
-  "flex h-10 w-10 items-center justify-center rounded-full border border-white/80 bg-white/95 text-gray-900 shadow-sm backdrop-blur-sm";
+  "mobile-chrome-photo-btn flex h-10 w-10 items-center justify-center rounded-full";
 
 const barBtn =
-  "flex h-11 w-11 items-center justify-center rounded-full border-0 bg-transparent text-gray-900";
+  "mobile-chrome-icon-btn flex h-11 w-11 items-center justify-center rounded-full border-0 bg-transparent";
 
 type Variant = "photo" | "bar";
 

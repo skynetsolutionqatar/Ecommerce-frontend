@@ -90,7 +90,7 @@ export default function MobileStoreHomeFeed({
   };
 
   return (
-    <div className="min-h-screen bg-[#f1f3f6] pb-[var(--mobile-tab-bar-space,88px)] md:hidden">
+    <div className="mobile-canvas-bg min-h-screen pb-[var(--mobile-tab-bar-footprint,var(--mobile-tab-bar-space,88px))] md:hidden">
       <MobileAppHomeHeader
         onSearchOpen={onSearchOpen}
         onCategorySelect={(cat) => onCategorySelect(cat._id)}
@@ -99,16 +99,15 @@ export default function MobileStoreHomeFeed({
       />
 
       <div
-        className="pointer-events-none shrink-0"
-        style={{ height: "var(--mobile-home-header-height, 168px)" }}
-        aria-hidden
-      />
-
-      <MobileHotDealsBlock
-        products={hotDeals}
-        loading={hotDealsLoading}
-        onProductPress={onProductClick}
-      />
+        className="mobile-home-hot-deals-anchor"
+        style={{ paddingTop: "var(--mobile-home-header-height, 168px)" }}
+      >
+        <MobileHotDealsBlock
+          products={hotDeals}
+          loading={hotDealsLoading}
+          onProductPress={onProductClick}
+        />
+      </div>
 
       <div className="pt-4">
         <MobileFreeDeliveryStrip settings={deliverySettings} />
@@ -130,11 +129,11 @@ export default function MobileStoreHomeFeed({
             <Link
               key={tile.id}
               href={tile.href}
-              className="h-[126px] w-[108px] shrink-0 rounded-[14px] border-2 border-gray-900 p-[3px]"
+              className="mobile-home-tile-frame h-[126px] w-[108px] shrink-0 rounded-[14px] border-2 p-[3px]"
             >
               <span
                 className={`flex h-full flex-col justify-between overflow-hidden rounded-[10px] p-2 ${
-                  danger ? "bg-red-600 text-white" : "bg-white text-[#0a255d]"
+                  danger ? "bg-red-600 text-white" : "mobile-home-tile-surface"
                 }`}
               >
                 <span className="whitespace-pre-line text-[15px] font-extrabold leading-[18px]">
@@ -176,7 +175,7 @@ export default function MobileStoreHomeFeed({
 
       {categories.length > 0 ? (
         <section className="px-4 pt-5">
-          <h2 className="text-[18px] font-extrabold text-gray-900">Top Categories</h2>
+          <h2 className="mobile-home-section-title text-[18px] font-extrabold">Top Categories</h2>
           <div className="mt-3 grid grid-cols-4 gap-2.5">
             {categories.map((category) => (
               <button
@@ -185,14 +184,14 @@ export default function MobileStoreHomeFeed({
                 onClick={() => onCategorySelect(category._id)}
                 className="flex flex-col items-center gap-1.5 border-0 bg-transparent p-0"
               >
-                <span className="flex aspect-square w-full items-center justify-center overflow-hidden rounded-xl border border-gray-200 bg-white text-[#0a255d]">
+                <span className="mobile-home-category-tile flex aspect-square w-full items-center justify-center overflow-hidden rounded-xl border">
                   {category.image ? (
                     <StoreImage src={category.image} alt="" className="h-full w-full object-contain p-2" />
                   ) : (
                     resolveCategoryIcon(category.name)
                   )}
                 </span>
-                <span className="line-clamp-2 w-full text-center text-[10px] font-bold leading-[13px] text-[#0a255d]">
+                <span className="mobile-home-category-label line-clamp-2 w-full text-center text-[10px] font-bold leading-[13px]">
                   {category.name}
                 </span>
               </button>
@@ -205,10 +204,10 @@ export default function MobileStoreHomeFeed({
         <MobileBiggestSavings products={biggestDeals} onProductPress={onProductClick} />
       </div>
 
-      <section className="bg-[#f1f3f6] pt-4">
+      <section className="mobile-canvas-bg pt-4">
         <div className="mb-3 flex items-center justify-between px-4">
-          <h2 className="text-[20px] font-extrabold text-gray-900">Top Deals</h2>
-          <Link href={shopDealsUrl()} className="text-sm font-extrabold text-[#0a255d]">
+          <h2 className="mobile-home-section-title text-[20px] font-extrabold">Top Deals</h2>
+          <Link href={shopDealsUrl()} className="mobile-home-section-link text-sm font-extrabold">
             See All
           </Link>
         </div>

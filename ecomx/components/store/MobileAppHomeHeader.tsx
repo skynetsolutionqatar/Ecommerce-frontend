@@ -2,12 +2,13 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { motion, useScroll, useTransform } from "framer-motion";
-import { ChevronDown, MapPin, Search, Store, Truck } from "lucide-react";
+import MobileSearchTrigger from "@/components/store/mobile/MobileSearchTrigger";
+import { ChevronDown, MapPin, Truck } from "lucide-react";
 import MobileDeliveryAreaSheet from "@/components/store/mobile/MobileDeliveryAreaSheet";
 import { useCategories, STORE_CATEGORY_QUERY } from "@/hooks/useCategories";
 import { CategoryIcons, resolveCategoryIcon } from "@/lib/store/category-icons";
 import { useDeliveryAreaLabel } from "@/hooks/useDeliveryAreaLabel";
-import { Colors, tw } from "@/lib/theme";
+import { tw } from "@/lib/theme";
 import type { ApiCategory } from "@/types/category.types";
 import type { PublicDeliverySettings } from "@/types/delivery-settings.types";
 
@@ -122,26 +123,13 @@ export default function MobileAppHomeHeader({
         </div>
 
         <div className="px-4 pb-2">
-          <button
-            type="button"
+          <MobileSearchTrigger
+            variant="home"
             onClick={onSearchOpen}
-            className="flex h-[46px] w-full items-center gap-2 rounded-full border-0 bg-white px-3.5 text-left shadow-sm"
-          >
-            <Store className="h-[22px] w-[22px] shrink-0" style={{ color: HEADER_BG }} strokeWidth={1.8} />
-            <span className="shrink-0 text-[15px] font-semibold text-gray-800">Search for </span>
-            <span
-              className="min-w-0 flex-1 truncate text-[15px] font-bold transition-opacity duration-300"
-              style={{ color: HEADER_BG, opacity: hintVisible ? 1 : 0.35 }}
-            >
-              {searchHints[hintIdx]}
-            </span>
-            <span
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-white"
-              style={{ background: Colors.base_color }}
-            >
-              <Search className="h-[18px] w-[18px]" strokeWidth={2.2} />
-            </span>
-          </button>
+            label="Search for "
+            hint={searchHints[hintIdx]}
+            hintVisible={hintVisible}
+          />
         </div>
 
         <div

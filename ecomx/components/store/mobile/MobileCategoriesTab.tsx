@@ -263,7 +263,7 @@ export default function MobileCategoriesTab({
   const searchLabel = selected ? `Search in ${selected.name}` : "Search all products";
 
   return (
-    <div className="mobile-categories-tab flex h-full min-h-0 flex-1 flex-col overflow-hidden bg-[#f1f3f6] md:hidden">
+    <div className="mobile-categories-tab mobile-canvas-bg flex h-full min-h-0 flex-1 flex-col overflow-hidden md:hidden">
       <MobileTabTitleHeader title={title} cartCount={cartCount} onCartOpen={onCartOpen}>
         <button
           type="button"

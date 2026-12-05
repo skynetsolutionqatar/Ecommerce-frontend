@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { ArrowDownUp, LayoutGrid, List, SlidersHorizontal, X } from "lucide-react";
+import { SHOW_SHOP_BRAND_FILTERS } from "@/lib/store/shop-filters";
 import { Colors } from "@/lib/theme";
 import type { ShopViewMode } from "@/components/store/StoreProductCard";
 export type MobileListingSort =
@@ -82,7 +83,7 @@ export function MobileShopViewToggle({
 }) {
   return (
     <div
-      className="flex shrink-0 overflow-hidden rounded-lg border border-gray-200 bg-white"
+      className="mobile-chrome-segment flex shrink-0 overflow-hidden rounded-lg border"
       role="group"
       aria-label="Product layout"
     >
@@ -92,7 +93,7 @@ export function MobileShopViewToggle({
         aria-label="Two column grid"
         aria-pressed={value === "grid"}
         className={`flex h-9 w-9 items-center justify-center border-0 transition ${
-          value === "grid" ? "text-white" : "bg-white text-gray-500"
+          value === "grid" ? "text-white" : "mobile-chrome-segment-btn bg-transparent"
         }`}
         style={value === "grid" ? { background: Colors.base_color } : undefined}
       >
@@ -104,7 +105,7 @@ export function MobileShopViewToggle({
         aria-label="Single column list"
         aria-pressed={value === "list"}
         className={`flex h-9 w-9 items-center justify-center border-0 transition ${
-          value === "list" ? "text-white" : "bg-white text-gray-500"
+          value === "list" ? "text-white" : "mobile-chrome-segment-btn bg-transparent"
         }`}
         style={value === "list" ? { background: Colors.base_color } : undefined}
       >
@@ -124,11 +125,11 @@ export function MobileShopListingToolbar({
   viewToggle?: ReactNode;
 }) {
   return (
-    <div className="sticky top-0 z-[2] flex items-stretch border-y border-gray-200 bg-white text-sm font-semibold text-gray-800 shadow-sm">
+    <div className="mobile-chrome-toolbar sticky top-0 z-[2] flex items-stretch border-y text-sm font-semibold shadow-sm">
       <button
         type="button"
         onClick={onSortOpen}
-        className="flex flex-1 items-center justify-center gap-2 border-0 border-r border-gray-200 bg-white py-3 active:bg-gray-50"
+        className="mobile-chrome-toolbar-btn flex flex-1 items-center justify-center gap-2 border-0 border-r py-3"
       >
         <ArrowDownUp className="h-4 w-4" strokeWidth={2} />
         Sort
@@ -136,13 +137,15 @@ export function MobileShopListingToolbar({
       <button
         type="button"
         onClick={onFilterOpen}
-        className="flex flex-1 items-center justify-center gap-2 border-0 bg-white py-3 active:bg-gray-50"
+        className="mobile-chrome-toolbar-btn flex flex-1 items-center justify-center gap-2 border-0 py-3"
       >
         <SlidersHorizontal className="h-4 w-4" strokeWidth={2} />
         Filter
       </button>
       {viewToggle ? (
-        <div className="flex items-center border-l border-gray-200 px-2 py-1.5">{viewToggle}</div>
+        <div className="flex items-center border-l border-[color:var(--mobile-chrome-header-border)] px-2 py-1.5">
+          {viewToggle}
+        </div>
       ) : null}
     </div>
   );
@@ -159,7 +162,7 @@ export function MobileShopQuickChips({
 }) {
   if (!chips.length) return null;
   return (
-    <div className="border-b border-gray-200 bg-white px-3 py-2">
+    <div className="mobile-chrome-chip-row border-b px-3 py-2">
       <div className="flex gap-2 overflow-x-auto [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {chips.map((chip) => {
           const active = activeKey === chip.key;
@@ -169,7 +172,7 @@ export function MobileShopQuickChips({
               type="button"
               onClick={() => onSelect(active ? undefined : chip.key)}
               className={`shrink-0 rounded-md border px-3 py-1.5 text-xs font-semibold ${
-                active ? "border-[#0a255d] bg-[#0a255d]/10 text-[#0a255d]" : "border-gray-300 bg-white text-gray-700"
+                active ? "mobile-chrome-chip mobile-chrome-chip--active" : "mobile-chrome-chip"
               }`}
             >
               {chip.label}
@@ -255,7 +258,11 @@ export function MobileShopFilterSheet({
   onApply: () => void;
   onClear: () => void;
 }) {
-  const [section, setSection] = useState<FilterSection>(categories.length ? "category" : "brand");
+  const [section, setSection] = useState<FilterSection>(() => {
+    if (categories.length) return "category";
+    if (SHOW_SHOP_BRAND_FILTERS) return "brand";
+    return "offers";
+  });
 
   useEffect(() => {
     if (!open) return;
@@ -269,7 +276,8 @@ export function MobileShopFilterSheet({
   const sectionLabels: { id: FilterSection; label: string }[] = useMemo(() => {
     const rows: { id: FilterSection; label: string }[] = [];
     if (categories.length) rows.push({ id: "category", label: "Category" });
-    rows.push({ id: "brand", label: "Brand" }, { id: "offers", label: "Offers" }, { id: "price", label: "Price" });
+    if (SHOW_SHOP_BRAND_FILTERS) rows.push({ id: "brand", label: "Brand" });
+    rows.push({ id: "offers", label: "Offers" }, { id: "price", label: "Price" });
     return rows;
   }, [categories.length]);
 
@@ -337,7 +345,7 @@ export function MobileShopFilterSheet({
               ))}
             </ul>
           ) : null}
-          {section === "brand" ? (
+          {SHOW_SHOP_BRAND_FILTERS && section === "brand" ? (
             <ul className="space-y-1">
               {brands.map((b) => (
                 <li key={b}>

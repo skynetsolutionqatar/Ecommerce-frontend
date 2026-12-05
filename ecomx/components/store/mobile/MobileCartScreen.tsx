@@ -116,20 +116,20 @@ export default function MobileCartScreen({
   };
 
   return (
-    <div className="mobile-cart-screen fixed inset-0 z-[300] flex flex-col bg-[#f1f3f6]">
+    <div className="mobile-cart-screen mobile-canvas-bg fixed inset-0 z-[300] flex flex-col">
       {hasItems ? (
-        <header className="flex items-center gap-2 border-b border-gray-200 bg-white px-2 pb-3 pt-[max(10px,env(safe-area-inset-top))]">
+        <header className="mobile-chrome-header flex items-center gap-2 border-b px-2 pb-3 pt-[max(10px,env(safe-area-inset-top))]">
           <button
             type="button"
             onClick={onClose}
-            className="flex h-11 w-11 items-center justify-center rounded-full border-0 bg-transparent"
+            className="mobile-chrome-icon-btn flex h-11 w-11 items-center justify-center rounded-full border-0 bg-transparent"
             aria-label="Back"
           >
             <ChevronLeft className="h-6 w-6" strokeWidth={2.2} />
           </button>
           <div>
-            <h1 className="text-[18px] font-extrabold leading-tight text-gray-900">My cart</h1>
-            <p className="text-xs text-gray-500">{itemCountLabel(count)} · Skynet Store</p>
+            <h1 className="mobile-glass-label text-[18px] font-extrabold leading-tight">My cart</h1>
+            <p className="mobile-glass-muted text-xs">{itemCountLabel(count)} · Skynet Store</p>
           </div>
         </header>
       ) : (
@@ -144,7 +144,7 @@ export default function MobileCartScreen({
             <button
               type="button"
               onClick={() => setAreaOpen(true)}
-              className="flex w-full items-center justify-between rounded-xl border border-gray-200 bg-white px-3.5 py-3 text-left"
+              className="mobile-glass-panel flex w-full items-center justify-between rounded-xl px-3.5 py-3 text-left"
             >
               <span>
                 <span className="block text-[11px] font-bold uppercase tracking-wide text-gray-500">Deliver to</span>
@@ -157,7 +157,7 @@ export default function MobileCartScreen({
               const out = item.stock != null && item.stock <= 0;
               const low = item.stock != null && item.stock > 0 && item.qty >= item.stock;
               return (
-                <article key={item.id} className="flex flex-col gap-3 rounded-xl border border-gray-200 bg-white p-3.5">
+                <article key={item.id} className="mobile-glass-panel flex flex-col gap-3 rounded-xl p-3.5">
                   <button
                     type="button"
                     onClick={() => item.slug && router.push(ROUTES.product(item.slug))}

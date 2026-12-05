@@ -39,13 +39,13 @@ function categoryName(product: ApiProduct): string | undefined {
 function HighlightedLabel({ label, query }: { label: string; query: string }) {
   const idx = query ? label.toLowerCase().indexOf(query.toLowerCase()) : -1;
   if (idx < 0) {
-    return <span className="text-[15px] font-semibold text-gray-700">{label}</span>;
+    return <span className="mobile-chrome-suggest-text text-[15px] font-semibold">{label}</span>;
   }
   const end = idx + query.length;
   return (
-    <span className="text-[15px] text-gray-700">
+    <span className="mobile-chrome-suggest-text text-[15px]">
       {label.slice(0, idx)}
-      <span className="font-extrabold text-gray-900">{label.slice(idx, end)}</span>
+      <span className="mobile-chrome-suggest-strong">{label.slice(idx, end)}</span>
       {label.slice(end)}
     </span>
   );
@@ -171,12 +171,12 @@ export default function MobileSearchScreen({
   }, []);
 
   return (
-    <div className="mobile-search-screen fixed inset-0 z-[300] flex flex-col bg-[#f1f3f6] md:hidden">
-      <header className="flex items-center gap-2 border-b border-gray-200 bg-white px-2 pb-3 pt-[max(8px,env(safe-area-inset-top))]">
+    <div className="mobile-search-screen mobile-canvas-bg fixed inset-0 z-[300] flex flex-col md:hidden">
+      <header className="mobile-chrome-header flex items-center gap-2 border-b px-2 pb-3 pt-[max(8px,env(safe-area-inset-top))]">
         <button
           type="button"
           onClick={onClose}
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-0 bg-transparent"
+          className="mobile-chrome-icon-btn flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-0 bg-transparent"
           aria-label="Back"
         >
           <ChevronLeft className="h-6 w-6" strokeWidth={2.2} />
@@ -187,13 +187,13 @@ export default function MobileSearchScreen({
             onClose();
             router.push(ROUTES.home);
           }}
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-0 bg-transparent"
+          className="mobile-chrome-icon-btn flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-0 bg-transparent"
           aria-label="Go to home"
         >
           <Home className="h-5 w-5" strokeWidth={2} />
         </button>
-        <div className="flex h-12 min-w-0 flex-1 items-center gap-2 rounded-lg border border-gray-200 bg-white ps-3 pe-1.5">
-          <Search className="h-5 w-5 shrink-0 text-gray-400" strokeWidth={2} aria-hidden />
+        <div className="mobile-search-field flex h-12 min-w-0 flex-1 items-center gap-2 rounded-lg ps-3 pe-1.5">
+          <Search className="mobile-chrome-field-icon h-5 w-5 shrink-0" strokeWidth={2} aria-hidden />
           <input
             ref={inputRef}
             type="search"
@@ -206,14 +206,14 @@ export default function MobileSearchScreen({
             autoCapitalize="off"
             autoCorrect="off"
             enterKeyHint="search"
-            className="min-w-0 flex-1 border-0 bg-transparent p-0 text-[15px] font-medium text-gray-900 outline-none"
+            className="mobile-search-input min-w-0 flex-1 border-0 bg-transparent p-0 text-[15px] font-medium outline-none"
             aria-label="Search products"
           />
           {query.length > 0 ? (
             <button
               type="button"
               onClick={() => setQuery("")}
-              className="flex h-8 w-8 items-center justify-center rounded-full border-0 bg-gray-100 text-gray-600"
+              className="mobile-chrome-clear-btn flex h-8 w-8 items-center justify-center rounded-full border-0"
               aria-label="Clear search"
             >
               <X className="h-4 w-4" strokeWidth={2} />
@@ -223,7 +223,7 @@ export default function MobileSearchScreen({
       </header>
 
       {!typing && history.length > 0 ? (
-        <div className="flex items-center justify-between bg-[#f1f3f6] px-4 pb-1 pt-4">
+        <div className="mobile-canvas-bg flex items-center justify-between px-4 pb-1 pt-4">
           <h2 className="text-base font-extrabold text-gray-900">Recent searches</h2>
           <button
             type="button"

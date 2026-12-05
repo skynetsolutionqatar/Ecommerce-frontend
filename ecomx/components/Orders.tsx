@@ -339,7 +339,7 @@ export default function OrdersPage({
   );
 
   return (
-    <div className={`${tw.pageTopOffset} min-h-screen bg-[#f1f3f6] pb-24`}>
+    <div className={`${tw.pageTopOffset} mobile-canvas-bg min-h-screen pb-24`}>
       <div className="mx-auto max-w-[1200px] px-4 pt-2 sm:px-6">
         <button type="button" onClick={onBack} className={`${tw.storeBackLink} mb-4`}>
           <Icons.ChevronLeft /> Back

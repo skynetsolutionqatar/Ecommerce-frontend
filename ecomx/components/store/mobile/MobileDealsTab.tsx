@@ -17,10 +17,8 @@ import {
   type MobileListingSort,
 } from "@/components/store/mobile/MobileShopListingChrome";
 import { useProducts } from "@/hooks/useProducts";
-import { useShopFilterMeta } from "@/hooks/useShopFilterMeta";
 import { useMobileShopViewMode } from "@/hooks/useMobileShopViewMode";
 import { apiProductDiscountPercent } from "@/lib/store/api-product-display";
-import { topBrands } from "@/lib/store/category-insights";
 import { ROUTES, shopUrl } from "@/lib/routes";
 import { PRODUCT_STATUS } from "@/lib/Constant";
 import type { ApiProduct } from "@/types/product.types";
@@ -73,7 +71,6 @@ export default function MobileDealsTab({
   const gridClass = viewMode === "grid" ? "grid grid-cols-2 gap-2.5" : "grid grid-cols-1 gap-3";
 
   const appliedFilters = useMemo(() => mobileListingFiltersFromParams(searchParams), [searchParams]);
-  const { brands: catalogBrands } = useShopFilterMeta();
 
   const sortQuery = dealsSortToApi(sort);
   const query = useMemo(
@@ -97,18 +94,11 @@ export default function MobileDealsTab({
   );
   const resultCount = data?.pagination?.total ?? products.length;
 
-  const brands = useMemo(() => {
-    const fromProducts = topBrands(products);
-    if (fromProducts.length) return fromProducts;
-    return catalogBrands.slice(0, 16);
-  }, [catalogBrands, products]);
-
   const quickChips = useMemo(() => {
     const chips: { key: string; label: string }[] = [{ key: "discount", label: "Biggest discount" }];
     if (appliedFilters.maxPrice === 300) chips.push({ key: "max300", label: "Under QAR 300" });
-    brands.slice(0, 4).forEach((b) => chips.push({ key: `brand:${b}`, label: b }));
     return chips;
-  }, [appliedFilters.maxPrice, brands]);
+  }, [appliedFilters.maxPrice]);
 
   const buildDealsUrl = useCallback(
     (s: MobileListingSort | "discount", f: MobileListingFilters) =>
@@ -158,7 +148,6 @@ export default function MobileDealsTab({
       return;
     }
     if (key === "max300") next.maxPrice = appliedFilters.maxPrice === 300 ? undefined : 300;
-    else if (key.startsWith("brand:")) next.brand = key.slice(6);
     router.replace(buildDealsUrl(sort, next), { scroll: false });
   };
 
@@ -176,7 +165,7 @@ export default function MobileDealsTab({
   const sheetSort: MobileListingSort = sort === "discount" ? "relevance" : sort;
 
   return (
-    <div className="mobile-deals-tab mobile-shop-listing flex h-full min-h-0 flex-1 flex-col overflow-hidden bg-[#f1f3f6] md:hidden">
+    <div className="mobile-deals-tab mobile-shop-listing mobile-canvas-bg flex h-full min-h-0 flex-1 flex-col overflow-hidden md:hidden">
       <MobileTabTitleHeader title="Deals" cartCount={cartCount} onCartOpen={onCartOpen}>
         {resultCount > 0 ? (
           <p className="-mt-1 text-[13px] text-gray-500">
@@ -205,7 +194,7 @@ export default function MobileDealsTab({
           </div>
         ) : isError ? (
           <div className="py-12 text-center">
-            <p className="text-sm font-semibold text-gray-900">Could not load deals</p>
+            <p className="mobile-home-section-title text-sm font-semibold">Could not load deals</p>
             <button
               type="button"
               onClick={() => void refetch()}
@@ -216,7 +205,7 @@ export default function MobileDealsTab({
           </div>
         ) : products.length === 0 ? (
           <div className="py-12 text-center">
-            <p className="text-base font-extrabold text-gray-900">No deals right now</p>
+            <p className="mobile-home-section-title text-base font-extrabold">No deals right now</p>
             <button
               type="button"
               onClick={() => router.push(ROUTES.shop)}
@@ -252,7 +241,7 @@ export default function MobileDealsTab({
       <MobileShopFilterSheet
         open={filterOpen}
         resultCount={resultCount}
-        brands={brands}
+        brands={[]}
         draft={filterOpen ? filterDraft : appliedFilters}
         onDraft={setFilterDraft}
         onClose={() => setFilterOpen(false)}

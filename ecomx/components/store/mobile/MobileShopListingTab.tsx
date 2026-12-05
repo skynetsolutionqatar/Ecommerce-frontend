@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ChevronLeft } from "lucide-react";
 import StoreProductCard from "@/components/store/StoreProductCard";
 import MobileTabTitleHeader from "@/components/store/mobile/MobileTabTitleHeader";
 import {
@@ -21,8 +20,6 @@ import { useMobileShopViewMode } from "@/hooks/useMobileShopViewMode";
 import { useCategories, STORE_CATEGORY_QUERY } from "@/hooks/useCategories";
 import { useCategoryScopeProducts } from "@/hooks/useCategoryScopeProducts";
 import { useProducts } from "@/hooks/useProducts";
-import { useShopFilterMeta } from "@/hooks/useShopFilterMeta";
-import { topBrands } from "@/lib/store/category-insights";
 import {
   childCategories,
   departmentCategories,
@@ -75,8 +72,6 @@ export default function MobileShopListingTab({
   }, [categories, categoryId]);
 
   const appliedFilters = useMemo(() => mobileListingFiltersFromParams(searchParams), [searchParams]);
-  const { brands: catalogBrands } = useShopFilterMeta();
-
   const filterCategories = useMemo(() => {
     if (!categoryId || !isDepartment) return [];
     return childCategories(categories, categoryId).map((c) => ({ id: c._id, name: c.name }));
@@ -117,12 +112,6 @@ export default function MobileShopListingTab({
   const products = activeQuery.data?.products ?? [];
   const resultCount = activeQuery.data?.pagination?.total ?? products.length;
 
-  const brands = useMemo(() => {
-    const fromProducts = topBrands(products);
-    if (fromProducts.length) return fromProducts;
-    return catalogBrands.slice(0, 16);
-  }, [catalogBrands, products]);
-
   const quickChips = useMemo(() => {
     const chips: { key: string; label: string }[] = [];
     if (appliedFilters.sale) chips.push({ key: "sale", label: "On sale" });
@@ -131,9 +120,8 @@ export default function MobileShopListingTab({
       const name = filterCategories.find((c) => c.id === appliedFilters.subcategoryId)?.name;
       if (name) chips.push({ key: `subcat:${appliedFilters.subcategoryId}`, label: name });
     }
-    brands.slice(0, 4).forEach((b) => chips.push({ key: `brand:${b}`, label: b }));
     return chips;
-  }, [appliedFilters.maxPrice, appliedFilters.sale, appliedFilters.subcategoryId, brands, filterCategories]);
+  }, [appliedFilters.maxPrice, appliedFilters.sale, appliedFilters.subcategoryId, filterCategories]);
 
   const buildListingUrl = useCallback(
     (s: MobileListingSort, f: MobileListingFilters) =>
@@ -184,7 +172,6 @@ export default function MobileShopListingTab({
     const next = { ...appliedFilters };
     if (key === "sale") next.sale = !appliedFilters.sale;
     else if (key === "max300") next.maxPrice = appliedFilters.maxPrice === 300 ? undefined : 300;
-    else if (key.startsWith("brand:")) next.brand = key.slice(6);
     else if (key.startsWith("subcat:")) next.subcategoryId = undefined;
     router.replace(buildListingUrl(sort, next), { scroll: false });
   };
@@ -200,17 +187,8 @@ export default function MobileShopListingTab({
   };
 
   return (
-    <div className="mobile-shop-listing flex h-full min-h-0 flex-1 flex-col overflow-hidden bg-[#f1f3f6] md:hidden">
-      <MobileTabTitleHeader title={title} cartCount={cartCount} onCartOpen={onCartOpen}>
-        <button
-          type="button"
-          onClick={() => router.push(shopUrl({ categoryId }))}
-          className="inline-flex items-center gap-1 border-0 bg-transparent p-0 text-sm font-bold text-[#0a255d]"
-        >
-          <ChevronLeft className="h-4 w-4" />
-          Categories
-        </button>
-      </MobileTabTitleHeader>
+    <div className="mobile-shop-listing mobile-canvas-bg flex h-full min-h-0 flex-1 flex-col overflow-hidden md:hidden">
+      <MobileTabTitleHeader title={title} cartCount={cartCount} onCartOpen={onCartOpen} />
 
       <MobileShopListingToolbar
         onSortOpen={() => setSortOpen(true)}
@@ -263,7 +241,7 @@ export default function MobileShopListingTab({
       <MobileShopFilterSheet
         open={filterOpen}
         resultCount={resultCount}
-        brands={brands}
+        brands={[]}
         categories={filterCategories}
         draft={filterOpen ? filterDraft : appliedFilters}
         onDraft={setFilterDraft}

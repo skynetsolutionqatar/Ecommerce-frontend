@@ -15,11 +15,11 @@ export default function MobileStackHeader({
 }) {
   return (
     <header
-      className={`sticky top-0 z-40 flex items-center gap-3 border-b border-gray-200 bg-white px-3 pb-3 md:hidden ${MOBILE_SAFE_TOP}`}
+      className={`mobile-chrome-header sticky top-0 z-40 flex items-center gap-3 border-b px-3 pb-3 md:hidden ${MOBILE_SAFE_TOP}`}
     >
       <MobileBackHomeButtons onBack={onBack} onHome={onHome} variant="bar" />
       {title ? (
-        <h1 className="min-w-0 flex-1 truncate text-base font-bold text-gray-900">{title}</h1>
+        <h1 className="mobile-chrome-title min-w-0 flex-1 truncate text-base font-bold">{title}</h1>
       ) : (
         <span className="flex-1" aria-hidden />
       )}

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Colors } from "@/lib/theme";
 import { formatPrice } from "@/lib/utils";
-import { countActiveFilters } from "@/lib/store/shop-filters";
+import { countActiveFilters, SHOW_SHOP_BRAND_FILTERS } from "@/lib/store/shop-filters";
 import type { FilterState } from "@/lib/types";
 import * as Icons from "./Icons";
 
@@ -114,23 +114,25 @@ export default function FilterSidebar({
         )}
       </FilterSection>
 
-      <FilterSection title="Brand" open={sections.brand} onToggle={() => toggle("brand")}>
-        {brands.length > 0 ? (
-          brands.map((brand) => (
-            <FilterCheckbox
-              key={brand}
-              label={brand}
-              checked={filters.brands.includes(brand)}
-              onChange={() => {
-                const next = filters.brands.includes(brand) ? [] : [brand];
-                onChange({ ...filters, brands: next });
-              }}
-            />
-          ))
-        ) : (
-          <p className="text-[12px] md:text-[11px] text-gray-400">No brands</p>
-        )}
-      </FilterSection>
+      {SHOW_SHOP_BRAND_FILTERS ? (
+        <FilterSection title="Brand" open={sections.brand} onToggle={() => toggle("brand")}>
+          {brands.length > 0 ? (
+            brands.map((brand) => (
+              <FilterCheckbox
+                key={brand}
+                label={brand}
+                checked={filters.brands.includes(brand)}
+                onChange={() => {
+                  const next = filters.brands.includes(brand) ? [] : [brand];
+                  onChange({ ...filters, brands: next });
+                }}
+              />
+            ))
+          ) : (
+            <p className="text-[12px] md:text-[11px] text-gray-400">No brands</p>
+          )}
+        </FilterSection>
+      ) : null}
 
       <FilterSection title="Price Range" open={sections.price} onToggle={() => toggle("price")}>
         <div className="py-1 pb-2">

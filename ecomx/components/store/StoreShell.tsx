@@ -5,6 +5,7 @@ import dynamic from "next/dynamic";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import MobileConfirmDialog from "@/components/store/mobile/MobileConfirmDialog";
+import MobileAppearanceSync from "@/components/store/MobileAppearanceSync";
 import MobileStoreTabBar from "@/components/store/MobileStoreTabBar";
 import { useStore } from "@/components/StoreProvider";
 import { shouldShowMobileTabBar } from "@/lib/store/mobile-chrome";
@@ -56,6 +57,7 @@ export default function StoreShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="store-shell store-shell--mobile-web flex min-h-0 w-full flex-1 flex-col">
+      <MobileAppearanceSync />
       <Header
         cart={cart}
         wishlist={wishlist}

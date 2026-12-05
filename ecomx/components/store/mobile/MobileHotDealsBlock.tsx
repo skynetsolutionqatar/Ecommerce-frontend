@@ -21,13 +21,12 @@ export default function MobileHotDealsBlock({
   if (!loading && products.length === 0) return null;
 
   return (
-    <div className="bg-[#f1f3f6]">
-      <section
-        className="overflow-hidden rounded-b-[28px] pb-4"
-        style={{ background: HEADER_NAVY }}
-        aria-labelledby="mobile-hot-deals-title"
-      >
-        <div className="flex items-end justify-between px-5 pt-3">
+    <section
+      className="mobile-home-hot-deals overflow-hidden rounded-b-[28px] pb-4"
+      style={{ background: HEADER_NAVY }}
+      aria-labelledby="mobile-hot-deals-title"
+    >
+        <div className="flex items-end justify-between px-5 pt-2">
           <div className="min-w-0 flex-1 pe-3">
             <h2
               id="mobile-hot-deals-title"
@@ -64,7 +63,6 @@ export default function MobileHotDealsBlock({
         >
           View all
         </Link>
-      </section>
-    </div>
+    </section>
   );
 }

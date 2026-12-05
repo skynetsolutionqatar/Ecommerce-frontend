@@ -3,6 +3,9 @@ import type { ProductQueryParams } from "@/types/product.types";
 
 export const FALLBACK_PRICE_MAX = 10000;
 
+/** Brand filter UI in shop (desktop sidebar, tablet drawer, mobile sheets). */
+export const SHOW_SHOP_BRAND_FILTERS = false;
+
 export function createDefaultFilters(priceMax = FALLBACK_PRICE_MAX): FilterState {
   return {
     categories: [],

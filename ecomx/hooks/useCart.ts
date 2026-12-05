@@ -1,7 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import axios from "axios";
 import { cartApi } from "@/lib/api/cart.api";
+import { HTTP_STATUS } from "@/lib/Constant";
 import { showError } from "@/lib/toast";
 import {
   apiCartToCartItems,
@@ -32,10 +34,24 @@ export function useCart() {
     itemsRef.current = items;
   }, [items]);
 
-  const applyServerCart = useCallback(async () => {
-    const res = await cartApi.get();
-    setItems(apiCartToCartItems(res.data.cart));
+  const fallbackToGuestAfterAuthLoss = useCallback(() => {
+    hasMergedGuestCart.current = false;
+    useAuthStore.getState().clearAuth();
+    setItems(loadGuestCartItems());
   }, []);
+
+  const applyServerCart = useCallback(async () => {
+    try {
+      const res = await cartApi.get();
+      setItems(apiCartToCartItems(res.data.cart));
+    } catch (error) {
+      if (axios.isAxiosError(error) && error.response?.status === HTTP_STATUS.UNAUTHORIZED) {
+        fallbackToGuestAfterAuthLoss();
+        return;
+      }
+      throw error;
+    }
+  }, [fallbackToGuestAfterAuthLoss]);
 
   // Guest users: read cart from local storage.
   useEffect(() => {
@@ -57,14 +73,18 @@ export function useCart() {
         await applyServerCart();
         hasMergedGuestCart.current = true;
       } catch (error) {
-        setItems(loadGuestCartItems());
-        showError(error, "Could not sync your cart");
+        if (axios.isAxiosError(error) && error.response?.status === HTTP_STATUS.UNAUTHORIZED) {
+          fallbackToGuestAfterAuthLoss();
+        } else {
+          setItems(loadGuestCartItems());
+          showError(error, "Could not sync your cart");
+        }
       } finally {
         isSyncingRef.current = false;
         setIsSyncing(false);
       }
     })();
-  }, [isHydrated, isLoggedIn, applyServerCart]);
+  }, [isHydrated, isLoggedIn, applyServerCart, fallbackToGuestAfterAuthLoss]);
 
   const persistGuestCart = useCallback((nextItems: CartItem[]) => {
     saveGuestCart(nextItems);

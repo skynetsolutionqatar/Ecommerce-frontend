@@ -16,15 +16,15 @@ export default function MobileTabTitleHeader({
 }) {
   return (
     <header
-      className="bg-[#f1f3f6] px-4 pb-3.5"
+      className="mobile-canvas-bg px-4 pb-3.5"
       style={{ paddingTop: "max(10px, env(safe-area-inset-top))" }}
     >
       <div className="flex items-center justify-between gap-3">
-        <h1 className="text-[26px] font-extrabold leading-8 text-gray-900">{title}</h1>
+        <h1 className="mobile-chrome-title text-[26px] font-extrabold leading-8">{title}</h1>
         <button
           type="button"
           onClick={onCartOpen}
-          className="relative flex h-11 w-11 items-center justify-center rounded-full border border-gray-200 bg-white text-[#0a255d] shadow-sm"
+          className="mobile-glass-panel mobile-chrome-accent relative flex h-11 w-11 items-center justify-center rounded-full shadow-sm"
           aria-label="Open cart"
         >
           <ShoppingCart className="h-5 w-5" strokeWidth={1.9} />

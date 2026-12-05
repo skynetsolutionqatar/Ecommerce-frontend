@@ -38,7 +38,7 @@ function DealsFab({ active, href }: { active: boolean; href: string }) {
         }
       />
       <motion.span
-        className="mobile-tab-bar__deals-fab relative flex items-center justify-center rounded-full border-white bg-red-500 text-white shadow-[0_6px_18px_rgba(239,68,68,0.45)]"
+        className="mobile-tab-bar__deals-fab relative flex items-center justify-center rounded-full bg-red-500 text-white shadow-[0_6px_18px_rgba(239,68,68,0.45)]"
         animate={
           reduceMotion
             ? { y: 0, scaleY: 1, scaleX: 1 }
@@ -75,7 +75,7 @@ function TabItem({
     <>
       <span
         className={`mobile-tab-bar__icon-wrap relative flex items-center justify-center rounded-full transition-colors ${
-          active ? "text-white" : "text-gray-500"
+          active ? "mobile-tab-bar__icon-wrap--active text-white" : "mobile-tab-bar__icon-wrap--idle"
         }`}
         style={active ? { background: Colors.base_color } : undefined}
       >
@@ -88,7 +88,7 @@ function TabItem({
       </span>
       <span
         className={`mobile-tab-bar__label max-w-full truncate leading-tight ${
-          active ? "font-bold text-[#0a255d]" : "font-semibold text-gray-500"
+          active ? "mobile-tab-bar__label--active font-bold" : "mobile-tab-bar__label--idle font-semibold"
         }`}
       >
         {label}
@@ -130,7 +130,8 @@ export default function MobileStoreTabBar({
   const pathname = usePathname() ?? "/";
   const searchParams = useSearchParams();
   const reduceMotion = useReducedMotion();
-  const { visible: barVisible } = useMobileTabBarReveal(cartOpen);
+  /** Keep tab bar fixed — auto hide on scroll caused layout jitter on account/shop. */
+  const { visible: barVisible } = useMobileTabBarReveal(true);
   const dealsActive = pathname === ROUTES.shop && searchParams.get("deals") === "1";
 
   const activeTab = (): TabKey => {
@@ -161,11 +162,8 @@ export default function MobileStoreTabBar({
       aria-label="Store"
       aria-hidden={!showBar}
       initial={false}
-      animate={{
-        y: showBar ? 0 : 120,
-        opacity: showBar ? 1 : 0,
-      }}
-      transition={{ duration: 0.22, ease: [0.25, 0.46, 0.45, 0.94] }}
+      animate={{ opacity: showBar ? 1 : 0 }}
+      transition={{ duration: 0.18, ease: "easeOut" }}
       className="mobile-store-tab-bar pointer-events-none fixed inset-x-0 bottom-0 z-[140] md:hidden"
     >
       <div
@@ -173,10 +171,7 @@ export default function MobileStoreTabBar({
           showBar ? "pointer-events-auto" : "pointer-events-none"
         }`}
       >
-        <div
-          className="mobile-tab-bar__shell relative overflow-visible rounded-2xl border border-gray-200/90 bg-white/95 shadow-[0_6px_24px_rgba(15,23,42,0.14)] backdrop-blur-md"
-          style={{ borderTopColor: "rgba(10, 37, 93, 0.12)", borderTopWidth: 2 }}
-        >
+        <div className="mobile-tab-bar__shell relative overflow-visible rounded-2xl">
           <div className="mobile-tab-bar__deals-slot absolute left-1/2 z-10 -translate-x-1/2">
             <DealsFab active={active === "deals"} href={shopDealsUrl()} />
           </div>
@@ -205,7 +200,7 @@ export default function MobileStoreTabBar({
               }
             />
             <p
-              className="mobile-tab-bar__label flex min-w-[3.25rem] flex-1 items-end justify-center pb-0.5 text-center font-extrabold leading-tight text-red-500 max-[380px]:min-w-[2.75rem]"
+              className="mobile-tab-bar__label mobile-tab-bar__deals-label flex min-w-[3.25rem] flex-1 items-end justify-center pb-0.5 text-center font-extrabold leading-tight max-[380px]:min-w-[2.75rem]"
             >
               Deals
             </p>

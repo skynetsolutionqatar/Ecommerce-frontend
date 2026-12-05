@@ -62,6 +62,8 @@ export function isMobileShopListingTab(searchParams: URLSearchParams | null): bo
 /** Flipkart-style subcategory / shop-by / brand browse on Categories tab (listing uses full filters). */
 export const SHOW_MOBILE_CATEGORY_BROWSE_FILTERS = false;
 
+export { SHOW_SHOP_BRAND_FILTERS as SHOW_MOBILE_SHOP_BRAND_FILTERS } from "./shop-filters";
+
 export function isMobileCategoriesTab(pathname: string, searchParams: URLSearchParams | null): boolean {
   if (pathname !== "/shop") return false;
   if (isMobileDealsTab(searchParams)) return false;

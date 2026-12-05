@@ -194,7 +194,7 @@ export default function AccountPageClient() {
         </div>
       ) : null}
       <div
-        className={`${accountTopPad} min-h-screen bg-[#f1f3f6] pb-16 ${
+        className={`${accountTopPad} mobile-canvas-bg min-h-screen pb-16 ${
           isAccountHub ? "hidden lg:block" : "max-md:pt-0"
         }`}
       >
