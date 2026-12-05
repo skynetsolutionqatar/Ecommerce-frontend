@@ -241,7 +241,7 @@ export default function StoreAccountMenu({
                       className="w-full rounded-sm border border-gray-300 py-2 text-[13px] font-semibold transition hover:bg-gray-50"
                       style={{ color: Colors.base_color }}
                     >
-                      Go to Dashboard
+                      Admin panel
                     </button>
                   ) : null}
                   <button

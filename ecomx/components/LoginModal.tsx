@@ -612,7 +612,7 @@ export default function LoginModal({
                 </button>
                 {showAdminPanel && (
                   <button type="button" className={primaryBtnClass} onClick={onAdminPanelClick}>
-                    Go to Dashboard
+                    Admin panel
                     <ArrowRight className="h-4 w-4" />
                   </button>
                 )}

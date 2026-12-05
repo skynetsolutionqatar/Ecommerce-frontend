@@ -5,6 +5,13 @@ Track incremental mobile storefront (`store-shell--mobile-web`) changes.
 
 ---
 
+## 2026-12-06 — Mobile bootstrap scripts + Account admin entry
+
+- **React 19 / Next 16:** `MOBILE_APPEARANCE_BOOTSTRAP_SCRIPT` + `MOBILE_VIEWPORT_BOOTSTRAP_SCRIPT` moved from `(store)/layout` (`next/script` `beforeInteractive` in nested layout) to **root** `app/layout.tsx` as inline `<script dangerouslySetInnerHTML>` at start of `<body>` — fixes dev console error; keeps pre-hydration appearance/viewport behavior.
+- **`MobileAccountTab`:** Signed-in users with `canAccessAdminPanel(role)` see **Admin panel** → `ADMIN_ROUTES.dashboard` (parity with `StoreAccountMenu`).
+
+---
+
 ## 2026-12-07 — No PWA; web push only (Android + iOS Safari)
 
 - **Removed:** `app/manifest.ts`, `appleWebApp` / install metadata — site is a normal website, not installable.

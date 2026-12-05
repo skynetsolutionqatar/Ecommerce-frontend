@@ -12,6 +12,8 @@ import {
   resolveAppearanceForRequest,
 } from "@/lib/store/mobile-appearance-server";
 import { MOBILE_APPEARANCE_KEY } from "@/lib/store/mobile-appearance";
+import { MOBILE_APPEARANCE_BOOTSTRAP_SCRIPT } from "@/lib/store/mobile-appearance-bootstrap";
+import { MOBILE_VIEWPORT_BOOTSTRAP_SCRIPT } from "@/lib/store/mobile-viewport-bootstrap";
 import { themeToCssProperties } from "@/lib/theme-css";
 import "./globals.css";
 
@@ -75,6 +77,16 @@ export default async function RootLayout({
         suppressHydrationWarning
         className={`${urbanist.className} app-body flex min-h-full min-h-[100dvh] flex-col overflow-x-hidden bg-[#f1f3f6] font-sans antialiased`}
       >
+        <script
+          id="mobile-appearance-bootstrap"
+          suppressHydrationWarning
+          dangerouslySetInnerHTML={{ __html: MOBILE_APPEARANCE_BOOTSTRAP_SCRIPT }}
+        />
+        <script
+          id="mobile-viewport-bootstrap"
+          suppressHydrationWarning
+          dangerouslySetInnerHTML={{ __html: MOBILE_VIEWPORT_BOOTSTRAP_SCRIPT }}
+        />
         <QueryProvider>
           <AuthInitializer>
             <ThemeProvider clientId={client.id}>

@@ -9,6 +9,7 @@ import {
   Globe,
   Heart,
   HelpCircle,
+  LayoutDashboard,
   LogOut,
   Map,
   MapPin,
@@ -21,6 +22,7 @@ import MobileDeliveryAreaSheet from "@/components/store/mobile/MobileDeliveryAre
 import { useMobileAppearance } from "@/hooks/useMobileAppearance";
 import { useDeliveryAreaLabel } from "@/hooks/useDeliveryAreaLabel";
 import { DEFAULT_DELIVERY_AREA_LABEL } from "@/lib/store/delivery-area-label";
+import { ADMIN_ROUTES, canAccessAdminPanel } from "@/lib/config";
 import { ROUTES } from "@/lib/routes";
 import { accountContactLabel } from "@/lib/auth-utils";
 import { authApi } from "@/lib/api/auth.api";
@@ -57,6 +59,7 @@ export default function MobileAccountTab({
   const firstName = user?.name?.trim().split(/\s+/)[0] ?? "";
   const initial = firstName.charAt(0).toUpperCase();
   const contact = user ? accountContactLabel(user.email, user.phone) : "";
+  const showAdminPanel = canAccessAdminPanel(user?.role);
 
   const refreshArea = () => refreshAreaLabel();
 
@@ -161,6 +164,13 @@ export default function MobileAccountTab({
                 value="Manage"
                 onClick={() => router.push(ROUTES.accountAddresses)}
               />
+              {showAdminPanel ? (
+                <SettingsRow
+                  icon={<LayoutDashboard className="h-5 w-5" />}
+                  label="Admin panel"
+                  onClick={() => router.push(ADMIN_ROUTES.dashboard)}
+                />
+              ) : null}
             </>
           ) : null}
           <SettingsRow

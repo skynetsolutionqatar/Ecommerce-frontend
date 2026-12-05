@@ -670,7 +670,7 @@ export default function Header({
                         className="mb-1 flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-left text-[13px] font-semibold hover:bg-gray-50"
                         style={{ color: Colors.base_color }}
                       >
-                        Go to Dashboard
+                        Admin panel
                         <span className="text-gray-400">›</span>
                       </button>
                     ) : null}
