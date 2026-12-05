@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import StoreProductCard from "@/components/store/StoreProductCard";
 import MobileSearchTrigger from "@/components/store/mobile/MobileSearchTrigger";
+import MobileCategoryStrip from "@/components/store/mobile/MobileCategoryStrip";
 import MobileTabTitleHeader from "@/components/store/mobile/MobileTabTitleHeader";
 import {
   mobileListingFiltersFromParams,
@@ -17,6 +18,8 @@ import {
   parseMobileListingSort,
   type MobileListingSort,
 } from "@/components/store/mobile/MobileShopListingChrome";
+import { useCategories, STORE_CATEGORY_QUERY } from "@/hooks/useCategories";
+import { departmentCategories } from "@/lib/store/category-utils";
 import { useProducts } from "@/hooks/useProducts";
 import { useMobileShopViewMode } from "@/hooks/useMobileShopViewMode";
 import { apiProductDiscountPercent } from "@/lib/store/api-product-display";
@@ -72,6 +75,9 @@ export default function MobileDealsTab({
   const [activeChip, setActiveChip] = useState<string | undefined>();
   const { viewMode, setViewMode } = useMobileShopViewMode();
   const gridClass = viewMode === "grid" ? "grid grid-cols-2 gap-2.5" : "grid grid-cols-1 gap-3";
+
+  const { data: categoryData } = useCategories({ ...STORE_CATEGORY_QUERY, limit: 200 });
+  const departmentRoots = useMemo(() => departmentCategories(categoryData?.categories ?? []), [categoryData]);
 
   const appliedFilters = useMemo(() => mobileListingFiltersFromParams(searchParams), [searchParams]);
 
@@ -180,6 +186,10 @@ export default function MobileDealsTab({
             {resultCount} {resultCount === 1 ? "offer" : "offers"} · prices include VAT
           </p>
         ) : null}
+        <MobileCategoryStrip
+          departments={departmentRoots}
+          onSelect={(id) => router.push(shopUrl({ categoryId: id }))}
+        />
       </MobileTabTitleHeader>
 
       <MobileShopListingToolbar

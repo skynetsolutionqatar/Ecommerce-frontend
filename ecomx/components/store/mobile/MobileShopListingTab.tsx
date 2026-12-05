@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import StoreProductCard from "@/components/store/StoreProductCard";
 import MobileSearchTrigger from "@/components/store/mobile/MobileSearchTrigger";
+import MobileCategoryStrip from "@/components/store/mobile/MobileCategoryStrip";
 import MobileTabTitleHeader from "@/components/store/mobile/MobileTabTitleHeader";
 import {
   mobileListingFiltersFromParams,
@@ -27,6 +28,7 @@ import {
   departmentProductScopeIds,
   listingCategoryScopeIds,
   resolveCategoryParam,
+  resolveDepartmentId,
 } from "@/lib/store/category-utils";
 import { ROUTES, shopUrl } from "@/lib/routes";
 import { PRODUCT_STATUS } from "@/lib/Constant";
@@ -69,6 +71,10 @@ export default function MobileShopListingTab({
   const categoryId = categoryParam ? resolveCategoryParam(categories, categoryParam) : undefined;
   const departmentRoots = useMemo(() => departmentCategories(categories), [categories]);
   const isDepartment = Boolean(categoryId && departmentRoots.some((r) => r._id === categoryId));
+  const departmentId = useMemo(
+    () => (categoryId ? resolveDepartmentId(categories, departmentRoots, categoryId) ?? (isDepartment ? categoryId : undefined) : undefined),
+    [categories, departmentRoots, categoryId, isDepartment]
+  );
   const categoryName = useMemo(() => {
     if (!categoryId) return undefined;
     return categories.find((c) => c._id === categoryId)?.name;
@@ -201,6 +207,11 @@ export default function MobileShopListingTab({
           label={searchPlaceholder}
           onClick={() => onSearchOpen?.(categoryId)}
           ariaLabel={categoryName ? `Search in ${categoryName}` : "Search products"}
+        />
+        <MobileCategoryStrip
+          departments={departmentRoots}
+          selectedId={departmentId}
+          onSelect={(id) => router.push(shopUrl({ categoryId: id }))}
         />
       </MobileTabTitleHeader>
 

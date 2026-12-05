@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Search } from "lucide-react";
+import MobileCategoryStrip from "@/components/store/mobile/MobileCategoryStrip";
 import MobileTabTitleHeader from "@/components/store/mobile/MobileTabTitleHeader";
 import {
   mobileListingFiltersFromParams,
@@ -274,6 +275,7 @@ export default function MobileCategoriesTab({
           <Search className="h-5 w-5 shrink-0 text-gray-400" strokeWidth={1.8} />
           <span className="min-w-0 flex-1 truncate text-base text-gray-400">{searchLabel}</span>
         </button>
+        <MobileCategoryStrip departments={roots} selectedId={selectedDepartmentId} onSelect={selectDepartment} />
       </MobileTabTitleHeader>
 
       <MobileShopListingToolbar
@@ -282,38 +284,6 @@ export default function MobileCategoriesTab({
         viewToggle={<MobileShopViewToggle value={viewMode} onChange={setViewMode} />}
       />
       <MobileShopQuickChips chips={quickChips} activeKey={activeChip} onSelect={onQuickChip} />
-
-      {roots.length > 0 ? (
-        <div className="border-b border-gray-200 bg-white px-3 py-2">
-          <div className="flex gap-2 overflow-x-auto [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-            <button
-              type="button"
-              onClick={() => selectDepartment(undefined)}
-              className={`shrink-0 rounded-full border px-3 py-1.5 text-xs font-bold ${
-                !selectedDepartmentId
-                  ? "border-[#0a255d] bg-[#0a255d] text-white"
-                  : "border-gray-200 bg-white text-gray-700"
-              }`}
-            >
-              All
-            </button>
-            {roots.map((dept) => (
-              <button
-                key={dept._id}
-                type="button"
-                onClick={() => selectDepartment(dept._id)}
-                className={`shrink-0 rounded-full border px-3 py-1.5 text-xs font-bold ${
-                  selectedDepartmentId === dept._id
-                    ? "border-[#0a255d] bg-[#0a255d] text-white"
-                    : "border-gray-200 bg-white text-gray-700"
-                }`}
-              >
-                {dept.name}
-              </button>
-            ))}
-          </div>
-        </div>
-      ) : null}
 
       {categoriesError && !categories.length ? (
         <div className="px-4 py-8 text-center">
