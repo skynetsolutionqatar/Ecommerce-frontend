@@ -127,7 +127,10 @@ export default function StoreHomePage() {
         isWishlisted={isWishlisted}
       />
 
-    <div className={`${tw.pageTopOffset} hidden min-h-screen md:block`} style={{ background: "#f1f3f6" }}>
+    <div
+      className={`store-desktop-home ${tw.pageTopOffset} hidden min-h-screen md:block`}
+      style={{ background: "#f1f3f6" }}
+    >
       <div className={tw.storeContainer}>
         <div className="mb-2">
           <HeroSection

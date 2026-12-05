@@ -11,6 +11,7 @@ export default function MobileSearchTrigger({
   hint,
   hintVisible = true,
   variant = "shop",
+  compact = false,
   ariaLabel,
 }: {
   onClick: () => void;
@@ -19,6 +20,8 @@ export default function MobileSearchTrigger({
   hint?: string;
   hintVisible?: boolean;
   variant?: "home" | "shop";
+  /** Inline header row between title and cart (shop listing / deals). */
+  compact?: boolean;
   ariaLabel?: string;
 }) {
   if (variant === "home") {
@@ -55,15 +58,25 @@ export default function MobileSearchTrigger({
     );
   }
 
+  const compactClass = compact
+    ? "h-10 gap-2 rounded-full px-3 text-sm shadow-sm"
+    : "h-12 gap-2.5 rounded-full px-4 text-base shadow-sm";
+
   return (
     <button
       type="button"
       onClick={onClick}
       aria-label={ariaLabel ?? label}
-      className="mobile-search-field mobile-shop-search-trigger flex h-12 w-full items-center gap-2.5 rounded-full border px-4 text-left shadow-sm"
+      className={`mobile-search-field mobile-shop-search-trigger flex w-full min-w-0 items-center border text-left ${compactClass}`}
     >
-      <Search className="mobile-chrome-field-icon h-5 w-5 shrink-0" strokeWidth={2} aria-hidden />
-      <span className="mobile-chrome-muted min-w-0 flex-1 truncate text-base font-medium">{label}</span>
+      <Search
+        className={`mobile-chrome-field-icon shrink-0 ${compact ? "h-4 w-4" : "h-5 w-5"}`}
+        strokeWidth={2}
+        aria-hidden
+      />
+      <span className={`mobile-chrome-muted min-w-0 flex-1 truncate font-medium ${compact ? "text-[13px]" : ""}`}>
+        {label}
+      </span>
     </button>
   );
 }

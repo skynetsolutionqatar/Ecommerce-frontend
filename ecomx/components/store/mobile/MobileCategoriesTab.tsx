@@ -6,6 +6,7 @@ import { Search } from "lucide-react";
 import MobileCategoryStrip from "@/components/store/mobile/MobileCategoryStrip";
 import MobileTabTitleHeader from "@/components/store/mobile/MobileTabTitleHeader";
 import {
+  countMobileListingFilters,
   mobileListingFiltersFromParams,
   mobileSortToQuery,
   MobileListingFilters,
@@ -18,6 +19,7 @@ import {
   type MobileListingSort,
 } from "@/components/store/mobile/MobileShopListingChrome";
 import StoreProductCard from "@/components/store/StoreProductCard";
+import { MobileProductGridCardSkeleton } from "@/components/store/mobile/MobileSkeletons";
 import { useMobileShopViewMode } from "@/hooks/useMobileShopViewMode";
 import { useCategories, STORE_CATEGORY_QUERY } from "@/hooks/useCategories";
 import { useCategoryScopeProducts } from "@/hooks/useCategoryScopeProducts";
@@ -97,17 +99,13 @@ export default function MobileCategoriesTab({
   const appliedFilters = useMemo(() => mobileListingFiltersFromParams(searchParams), [searchParams]);
   const { brands: catalogBrands } = useShopFilterMeta();
 
-  const filterCategories = useMemo(() => {
-    if (selectedDepartmentId) {
-      return childCategories(categories, selectedDepartmentId).map((c) => ({ id: c._id, name: c.name }));
-    }
-    return categories
-      .filter((c) => {
-        const parent = categoryParentId(c);
-        return !parent || roots.some((r) => r._id === parent);
-      })
-      .map((c) => ({ id: c._id, name: c.name }));
-  }, [categories, roots, selectedDepartmentId]);
+  const filterDepartments = useMemo(() => roots.map((c) => ({ id: c._id, name: c.name })), [roots]);
+  const filterDraftDepartmentId = filterOpen ? filterDraft.categoryId : selectedDepartmentId;
+  const filterSubcategories = useMemo(() => {
+    const parentId = filterDraftDepartmentId;
+    if (!parentId) return [];
+    return childCategories(categories, parentId).map((c) => ({ id: c._id, name: c.name }));
+  }, [categories, filterDraftDepartmentId]);
 
   const scopeIds = useMemo(() => {
     if (!categories.length) return selectedDepartmentId ? [selectedDepartmentId] : undefined;
@@ -162,22 +160,31 @@ export default function MobileCategoriesTab({
     return catalogBrands.slice(0, 16);
   }, [catalogBrands, products]);
 
+  const activeFilterCount = useMemo(
+    () =>
+      countMobileListingFilters(
+        { ...appliedFilters, categoryId: selectedDepartmentId },
+        { routeDepartmentId: selectedDepartmentId }
+      ),
+    [appliedFilters, selectedDepartmentId]
+  );
+
   const quickChips = useMemo(() => {
     const chips: { key: string; label: string }[] = [];
     if (appliedFilters.sale) chips.push({ key: "sale", label: "On sale" });
     if (appliedFilters.maxPrice === 300) chips.push({ key: "max300", label: "Under QAR 300" });
     if (appliedFilters.subcategoryId) {
-      const name = filterCategories.find((c) => c.id === appliedFilters.subcategoryId)?.name;
+      const name = filterSubcategories.find((c) => c.id === appliedFilters.subcategoryId)?.name;
       if (name) chips.push({ key: `subcat:${appliedFilters.subcategoryId}`, label: name });
     }
     brands.slice(0, 4).forEach((b) => chips.push({ key: `brand:${b}`, label: b }));
     return chips;
-  }, [appliedFilters.maxPrice, appliedFilters.sale, appliedFilters.subcategoryId, brands, filterCategories]);
+  }, [appliedFilters.maxPrice, appliedFilters.sale, appliedFilters.subcategoryId, brands, filterSubcategories]);
 
   const buildCategoryUrl = useCallback(
     (s: MobileListingSort, f: MobileListingFilters, search?: string) =>
       shopUrl({
-        categoryId: selectedDepartmentId,
+        categoryId: f.categoryId ?? selectedDepartmentId,
         search,
         sort: s,
         brand: f.brand,
@@ -223,7 +230,10 @@ export default function MobileCategoriesTab({
   };
 
   const openFilters = () => {
-    setFilterDraft(mobileListingFiltersFromParams(searchParams));
+    setFilterDraft({
+      ...mobileListingFiltersFromParams(searchParams),
+      categoryId: selectedDepartmentId,
+    });
     setFilterOpen(true);
   };
 
@@ -278,6 +288,7 @@ export default function MobileCategoriesTab({
       <MobileShopListingToolbar
         onSortOpen={() => setSortOpen(true)}
         onFilterOpen={openFilters}
+        activeFilterCount={activeFilterCount}
         viewToggle={<MobileShopViewToggle value={viewMode} onChange={setViewMode} />}
       />
       <MobileShopQuickChips chips={quickChips} activeKey={activeChip} onSelect={onQuickChip} />
@@ -300,9 +311,7 @@ export default function MobileCategoriesTab({
         >
           {productsLoading ? (
             <div className={gridClass}>
-              {[0, 1, 2, 3].map((i) => (
-                <div key={i} className="aspect-[3/4] animate-pulse rounded-xl bg-gray-200" />
-              ))}
+              <MobileProductGridCardSkeleton count={4} />
             </div>
           ) : productsQuery.isError ? (
             <div className="py-12 text-center">
@@ -345,8 +354,9 @@ export default function MobileCategoriesTab({
         open={filterOpen}
         resultCount={resultCount}
         brands={brands}
-        categories={filterCategories}
-        draft={filterOpen ? filterDraft : appliedFilters}
+        departments={filterDepartments}
+        subcategories={filterSubcategories}
+        draft={filterOpen ? filterDraft : { ...appliedFilters, categoryId: selectedDepartmentId }}
         onDraft={setFilterDraft}
         onClose={() => setFilterOpen(false)}
         onApply={onApplyFilters}

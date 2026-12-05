@@ -5,6 +5,46 @@ Track incremental mobile storefront (`store-shell--mobile-web`) changes.
 
 ---
 
+## 2026-12-06 — Push notification icon + COD copy (with BE / native)
+
+- **Copy:** BE `ORDER_PLACED` — removed online-payment / 10-minute wording; COD uses pay-on-delivery message (`push-templates.js`).
+- **Web icon:** `public/icon.png` (Skynet mark) for `firebase-messaging-sw.js` notifications.
+- **Native:** `notification-icon.png` + `app.config.ts` expo-notifications icon (Android white silhouette); requires app rebuild.
+
+---
+
+## 2026-12-06 — Filter count badge (Flipkart-style)
+
+- **`MobileShopListingToolbar`:** Red count pill on the filter (`SlidersHorizontal`) icon when applied filters &gt; 0 (`#e23744`, capped `9+`).
+- **`countMobileListingFilters`:** Category section (+1 when dept/subcategory active) plus each offer/price/brand; category still counts alongside offers on a category URL (e.g. Consumables + New arrivals = **2**). Lone category browse (URL dept only, no other filters) stays **0**.
+
+---
+
+## 2026-12-06 — Hydration fix + theme-aware skeletons
+
+- **Hydration (`/shop` body className):** Bootstrap no longer adds `store-mobile-web-doc` to `<body>` (html-only). `suppressHydrationWarning` on `<body>` in root layout. `MobileViewportFix` syncs class on `documentElement` only.
+- **Skeletons:** `MobileSkeletons.tsx` — grid card, rail card, search rows, product detail, cart line/bill placeholders. Tokens `--mobile-skeleton-bg` (light) + dark override under `data-store-appearance="dark"`.
+- **Wired:** Shop/Deals/Categories grids, empty-cart suggestion rail, `ProductRouteView` (mobile detail skeleton), search suggestions.
+
+---
+
+## 2026-12-06 — Shop / Deals header + filter categories
+
+- **Search:** `MobileTabTitleHeader` — **title | search | cart** on one row (`MobileSearchTrigger` `compact`). Shop/Deals use `search` prop; categories stay in Filter, not header strip.
+- **Categories:** Removed `MobileCategoryStrip` from Shop + Deals headers; departments + subcategories live in **Filter → Category** (`MobileShopFilterSheet`: `departments` + `subcategories`, `MobileListingFilters.categoryId`).
+- **Deals:** Category filter scopes discounted products via `useCategoryScopeProducts`.
+
+---
+
+## 2026-12-06 — iOS full-width viewport fix
+
+- **Symptom:** On iOS Safari / in-app browsers, store content rendered in a narrow strip on the left while the fixed tab bar stayed full width (miniature layout).
+- **Fix:** `mobile-viewport-bootstrap.ts` + `MobileViewportFix.tsx` — enforce `viewport` meta (`device-width`, `minimum-scale=1`), `store-mobile-web-doc` on `html` only, sync `--store-vw` / `--store-vh` from `visualViewport`.
+- **CSS:** Full-width chain on phone (`min-width: 0`, `overflow-x: clip`); `.store-desktop-home { display: none }` under shell; `interactiveWidget: overlays-content` in root `viewport` (avoids iOS layout viewport shrink).
+- **Files:** `app/(store)/layout.tsx`, `app/layout.tsx`, `app/globals.css`, `lib/store/mobile-viewport-bootstrap.ts`, `components/store/MobileViewportFix.tsx`, `StoreShell.tsx`, `StoreHomePage.tsx`.
+
+---
+
 ## 2026-12-05 — Shop, search, theme, tab bar, cart
 
 ### Shop (mobile)

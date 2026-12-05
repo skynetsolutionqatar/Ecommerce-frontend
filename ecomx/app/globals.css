@@ -338,23 +338,43 @@ html:not(:has(.admin-shell)) {
  * Document scroll + 100dvh helps mobile browsers collapse the URL bar on scroll-down.
  */
 @media (max-width: 767px) {
+  /* Prefer class set by mobile-viewport-bootstrap (no :has() — older WKWebView / in-app browsers). */
+  html.store-mobile-web-doc,
   html:has(.store-shell--mobile-web) {
     width: 100%;
     max-width: 100%;
+    min-width: 0;
     min-height: 100dvh;
     overflow-x: hidden;
     overflow-x: clip; /* clip cannot be scrolled or widen the layout viewport; hidden is the fallback */
     -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
     --store-max-width: 100%;
   }
 
+  body.store-mobile-web-doc,
   body:has(.store-shell--mobile-web) {
     width: 100%;
     max-width: 100%;
+    min-width: 0;
     min-height: 100dvh;
     overflow-x: hidden;
     overflow-x: clip;
     -webkit-overflow-scrolling: touch;
+  }
+
+  html.store-mobile-web-doc body.app-body,
+  body.store-mobile-web-doc.app-body {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  html.store-mobile-web-doc body.app-body > *,
+  body.store-mobile-web-doc.app-body > * {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
   }
 
   .store-shell--mobile-web {
@@ -384,6 +404,8 @@ html:not(:has(.admin-shell)) {
     --mobile-tab-deals-fab-shadow: 0 4px 10px rgba(234, 88, 12, 0.35);
     --mobile-tab-highlight: rgba(255, 255, 255, 0.16);
     --mobile-cta: #0a255d;
+    --mobile-skeleton-bg: rgba(10, 37, 93, 0.1);
+    --mobile-skeleton-highlight: rgba(10, 37, 93, 0.06);
     --mobile-chrome-header-bg: rgba(255, 255, 255, 0.94);
     --mobile-chrome-header-border: rgba(15, 23, 42, 0.1);
     --mobile-chrome-fg: #0f172a;
@@ -410,7 +432,10 @@ html:not(:has(.admin-shell)) {
     background: var(--mobile-canvas);
     width: 100%;
     max-width: 100%;
+    min-width: 0;
     overflow-x: hidden;
+    overflow-x: clip;
+    align-self: stretch;
     min-height: 100vh;
     min-height: 100dvh;
     min-height: -webkit-fill-available;
@@ -426,10 +451,32 @@ html:not(:has(.admin-shell)) {
     display: flex;
     flex: 1 1 auto;
     flex-direction: column;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
     min-height: 0;
     padding-bottom: var(--mobile-tab-bar-space);
     overscroll-behavior-y: auto;
     -webkit-overflow-scrolling: touch;
+  }
+
+  .store-shell--mobile-web .store-desktop-home {
+    display: none !important;
+  }
+
+  .store-shell--mobile-web .mobile-canvas-bg,
+  .store-shell--mobile-web .mobile-home-hot-deals,
+  .store-shell--mobile-web .mobile-home-hot-deals-anchor {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  @supports (width: 100dvi) {
+    html.store-mobile-web-doc .store-shell--mobile-web,
+    html:has(.store-shell--mobile-web) .store-shell--mobile-web {
+      max-width: min(100%, 100dvi, var(--store-vw, 100dvi));
+    }
   }
 
   .store-shell--mobile-web .store-mobile-main:has(.mobile-account-tab) {
@@ -898,6 +945,19 @@ html:not(:has(.admin-shell)) {
   }
 
   html[data-store-appearance] .mobile-search-field,
+  .store-shell--mobile-web .mobile-skeleton {
+    background-color: var(--mobile-skeleton-bg);
+  }
+
+  html[data-store-appearance="dark"] .store-shell--mobile-web .mobile-skeleton {
+    background-color: rgba(148, 163, 184, 0.14);
+  }
+
+  .store-shell--mobile-web .mobile-tab-title-header__search .mobile-shop-search-trigger {
+    width: 100%;
+    min-width: 0;
+  }
+
   .store-shell--mobile-web .mobile-search-field {
     border: 1px solid var(--mobile-chrome-control-border);
     background: var(--mobile-chrome-control-bg);
@@ -955,6 +1015,27 @@ html:not(:has(.admin-shell)) {
   html[data-store-appearance] .mobile-chrome-toolbar-btn:active,
   .store-shell--mobile-web .mobile-chrome-toolbar-btn:active {
     background: var(--mobile-chrome-btn-bg);
+  }
+
+  .store-shell--mobile-web .mobile-filter-count-badge {
+    position: absolute;
+    top: -7px;
+    right: -10px;
+    display: flex;
+    min-width: 16px;
+    height: 16px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9999px;
+    border: 1.5px solid var(--mobile-chrome-toolbar-bg, #fff);
+    background: #e23744;
+    padding: 0 4px;
+    font-size: 10px;
+    font-weight: 800;
+    line-height: 1;
+    color: #fff;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+    pointer-events: none;
   }
 
   html[data-store-appearance] .mobile-chrome-chip-row,

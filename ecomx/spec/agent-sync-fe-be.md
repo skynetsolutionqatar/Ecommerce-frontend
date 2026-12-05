@@ -15,6 +15,9 @@ Backend mirror of this doc: `Ecommerce-Backend/store/spec/agent-sync-fe-be.md` (
 ## 1. Mobile web shell (`store-shell--mobile-web`)
 
 - **Breakpoint:** Phone layout is `max-width: 767px` (`md:hidden` / `isPhoneViewport()`). Tablet/desktop use existing `ShopPage`, `Header`, drawers.
+- **iOS width:** Store routes run `MOBILE_VIEWPORT_BOOTSTRAP_SCRIPT` + `MobileViewportFix` — `store-mobile-web-doc` on **`html` only** (avoids body hydration mismatch); `--store-vw` from `visualViewport`. Root `viewport.interactiveWidget: overlays-content`. Test on real iPhones + in-app browsers (WhatsApp) before changing.
+- **Loading UI (phone):** Use `components/store/mobile/MobileSkeletons.tsx` + `.mobile-skeleton` tokens for API fetches (shop/deals grids, cart suggestion rail, PDP, search) — not full-page gray blocks or text-only loaders.
+- **Shop filter badge:** `countMobileListingFilters` + `MobileShopListingToolbar` `activeFilterCount` — sums category section + each offer/price filter; combined with route category when any extra filter is applied (`routeDepartmentId` suppresses badge only for category-only URLs).
 - **Tab bar:** `MobileStoreTabBar` — Home, Shop, center **Deals** FAB, Account, Cart (opens overlay). Hidden on `/checkout`, `/reset-password` (`shouldShowMobileTabBar`).
 - **Tab bar (phone):** Navy glass pill **58px**, white icons only + center **Deals** label; FAB **60px** orange `#ea580c` above pill (`mobile-chrome.ts` constants). Tokens in `globals.css` under `.store-shell--mobile-web` (`@media max-width 767px`).
 - **Cart overlay:** `MobileCartScreen` — `bottom: var(--mobile-tab-bar-footprint)`, `z-index: 120`; tab bar `z-index: 140`. **Exit paths:** header back, Cart tab again (toggle), any other tab (closes then navigates), route change, Escape. `onCartClose` from `StoreShell`.
@@ -41,6 +44,7 @@ Active segmented pill uses **home navy** `#0a255d` (not emerald CTA from native)
 | No brand filter UI | `SHOW_SHOP_BRAND_FILTERS = false` in `lib/store/shop-filters.ts` (sidebar + mobile sheets + chips) |
 | Search | `MobileSearchTrigger` on home + shop; full UI `MobileSearchScreen` |
 | Deals page | `/shop?deals=1` → `MobileDealsTab` |
+| Mobile shop/deals chrome | Header row: **title · compact search · cart** (`MobileSearchTrigger` `compact`); categories in **Filter → Category** |
 
 `shopUrl()` in `lib/routes.ts` — `category`, `search`, `deals`, `listing`, filters as query params.
 
@@ -68,15 +72,23 @@ Active segmented pill uses **home navy** `#0a255d` (not emerald CTA from native)
 **Backend** (`store/src/modules/push/`):
 
 - FCM send path; templates in `push-templates.js`.
+- **Order placed (COD):** no online-payment / 10-minute copy — body mentions **cash on delivery** (`paymentMethod: cash_on_delivery` on order context).
+- Android FCM: `channelId: skynet_orders`, `color: #0E2A5E`, `icon: notification_icon` (must match Expo prebuild drawable).
 - Register/revoke customer device tokens; avoid duplicate active tokens per customer where implemented.
 
 **Frontend** (`ecomx`):
 
 - `lib/firebase/register-push.ts`, `public/firebase-messaging-sw.js` (generated via `scripts/write-firebase-sw.cjs`).
+- SW notification **icon/badge:** `public/icon.png` (Skynet launcher mark) — keep in sync with native `assets/images/icon.png` when branding changes.
 - Foreground: read `data.title` / `data.body` in `onMessage`.
 - Re-enable flow: unsubscribe + retry `getToken` after user turns notifications back on.
 
-**Deploy:** Frontend rebuild for SW; backend deploy for CORS/token routes and payload shape.
+**Native app** (`ecommerce-mobile-app`):
+
+- `expo-notifications` plugin uses `assets/images/notification-icon.png` (white silhouette on transparent) — **not** full-color `icon.png` (Android shows a black square otherwise).
+- Rebuild Android/iOS after icon or `app.config.ts` notification changes.
+
+**Deploy:** Frontend rebuild for SW + `public/icon.png`; backend deploy for template copy; **new native build** for notification icon.
 
 ---
 

@@ -7,6 +7,7 @@ import ProductPage from "@/components/ProductPage";
 import { useProductBySlug } from "@/hooks/useProducts";
 import { apiProductToStoreProduct } from "@/lib/store/product-mapper";
 import MobileStackHeader from "@/components/store/mobile/MobileStackHeader";
+import { MobileProductDetailSkeleton } from "@/components/store/mobile/MobileSkeletons";
 import { MOBILE_SAFE_TOP } from "@/lib/store/mobile-chrome";
 import { backOrHome } from "@/lib/store/store-navigation";
 import { ROUTES } from "@/lib/routes";
@@ -47,12 +48,17 @@ export default function ProductRouteView({
 
   if (isLoading) {
     return (
-      <div className={`min-h-[50vh] ${MOBILE_SAFE_TOP} md:pt-24`}>
-        <MobileStackHeader onBack={handleBack} onHome={goHome} title="Product" />
-        <div className="flex min-h-[40vh] items-center justify-center">
-          <p className="text-sm text-gray-500">Loading product...</p>
+      <>
+        <div className="md:hidden">
+          <MobileProductDetailSkeleton />
         </div>
-      </div>
+        <div className={`hidden min-h-[50vh] md:block ${MOBILE_SAFE_TOP} md:pt-24`}>
+          <MobileStackHeader onBack={handleBack} onHome={goHome} title="Product" />
+          <div className="flex min-h-[40vh] items-center justify-center">
+            <p className="text-sm text-gray-500">Loading product...</p>
+          </div>
+        </div>
+      </>
     );
   }
 

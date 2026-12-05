@@ -22,6 +22,8 @@ const SORT_OPTIONS: { id: MobileListingSort; label: string }[] = [
 type FilterSection = "category" | "brand" | "offers" | "price";
 
 export type MobileListingFilters = {
+  /** Department / top-level category (maps to `category` query param). */
+  categoryId?: string;
   brand?: string;
   subcategoryId?: string;
   sale: boolean;
@@ -57,6 +59,52 @@ export function mobileListingFiltersFromParams(params: URLSearchParams): MobileL
     bestseller: params.get("bestseller") === "1",
     maxPrice: params.get("maxPrice") ? Number(params.get("maxPrice")) : undefined,
   };
+}
+
+export type MobileListingFilterCountContext = {
+  /** Department id from the URL when the listing is category-scoped. */
+  routeDepartmentId?: string;
+  /** Deals tab — discount is implicit, ignore `sale` flag. */
+  implicitSale?: boolean;
+};
+
+/**
+ * Toolbar filter badge — one per filter dimension (category section, each offer, price, brand).
+ * Category counts when a department/subcategory is selected and it is not the lone default
+ * route scope (same dept in URL with no other filters).
+ */
+export function countMobileListingFilters(
+  filters: MobileListingFilters,
+  context: MobileListingFilterCountContext = {}
+): number {
+  let count = 0;
+
+  const offerAndPriceCount =
+    (SHOW_SHOP_BRAND_FILTERS && filters.brand ? 1 : 0) +
+    (filters.sale && !context.implicitSale ? 1 : 0) +
+    (filters.isNew ? 1 : 0) +
+    (filters.bestseller ? 1 : 0) +
+    (filters.maxPrice != null && Number.isFinite(filters.maxPrice) ? 1 : 0);
+
+  const categorySectionActive = Boolean(filters.subcategoryId || filters.categoryId);
+  if (categorySectionActive) {
+    const onlyRouteDepartmentWithNoExtras =
+      !filters.subcategoryId &&
+      Boolean(context.routeDepartmentId) &&
+      filters.categoryId === context.routeDepartmentId &&
+      offerAndPriceCount === 0;
+
+    if (!onlyRouteDepartmentWithNoExtras) {
+      count += 1;
+    }
+  }
+
+  return count + offerAndPriceCount;
+}
+
+function formatFilterBadgeCount(count: number): string {
+  if (count > 9) return "9+";
+  return String(count);
 }
 
 export function mobileSortToQuery(sort: MobileListingSort) {
@@ -118,12 +166,22 @@ export function MobileShopViewToggle({
 export function MobileShopListingToolbar({
   onSortOpen,
   onFilterOpen,
+  activeFilterCount = 0,
   viewToggle,
 }: {
   onSortOpen: () => void;
   onFilterOpen: () => void;
+  /** Applied filters (badge on icon when &gt; 0). */
+  activeFilterCount?: number;
   viewToggle?: ReactNode;
 }) {
+  const filterBadge =
+    activeFilterCount > 0 ? (
+      <span className="mobile-filter-count-badge" aria-hidden>
+        {formatFilterBadgeCount(activeFilterCount)}
+      </span>
+    ) : null;
+
   return (
     <div className="mobile-chrome-toolbar sticky top-0 z-[2] flex items-stretch border-y text-sm font-semibold shadow-sm">
       <button
@@ -137,9 +195,15 @@ export function MobileShopListingToolbar({
       <button
         type="button"
         onClick={onFilterOpen}
+        aria-label={
+          activeFilterCount > 0 ? `Filter, ${activeFilterCount} active` : "Filter products"
+        }
         className="mobile-chrome-toolbar-btn flex flex-1 items-center justify-center gap-2 border-0 py-3"
       >
-        <SlidersHorizontal className="h-4 w-4" strokeWidth={2} />
+        <span className="relative inline-flex items-center justify-center">
+          <SlidersHorizontal className="h-4 w-4" strokeWidth={2} />
+          {filterBadge}
+        </span>
         Filter
       </button>
       {viewToggle ? (
@@ -241,7 +305,8 @@ export function MobileShopFilterSheet({
   open,
   resultCount,
   brands,
-  categories = [],
+  departments = [],
+  subcategories = [],
   draft,
   onDraft,
   onClose,
@@ -251,35 +316,39 @@ export function MobileShopFilterSheet({
   open: boolean;
   resultCount: number;
   brands: string[];
-  categories?: MobileFilterCategoryOption[];
+  departments?: MobileFilterCategoryOption[];
+  subcategories?: MobileFilterCategoryOption[];
   draft: MobileListingFilters;
   onDraft: (next: MobileListingFilters) => void;
   onClose: () => void;
   onApply: () => void;
   onClear: () => void;
 }) {
+  const showCategorySection = departments.length > 0;
+
   const [section, setSection] = useState<FilterSection>(() => {
-    if (categories.length) return "category";
+    if (showCategorySection) return "category";
     if (SHOW_SHOP_BRAND_FILTERS) return "brand";
     return "offers";
   });
 
   useEffect(() => {
     if (!open) return;
+    if (showCategorySection) setSection("category");
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     return () => {
       document.body.style.overflow = prev;
     };
-  }, [open]);
+  }, [open, showCategorySection]);
 
   const sectionLabels: { id: FilterSection; label: string }[] = useMemo(() => {
     const rows: { id: FilterSection; label: string }[] = [];
-    if (categories.length) rows.push({ id: "category", label: "Category" });
+    if (showCategorySection) rows.push({ id: "category", label: "Category" });
     if (SHOW_SHOP_BRAND_FILTERS) rows.push({ id: "brand", label: "Brand" });
     rows.push({ id: "offers", label: "Offers" }, { id: "price", label: "Price" });
     return rows;
-  }, [categories.length]);
+  }, [showCategorySection]);
 
   if (!open) return null;
 
@@ -321,28 +390,51 @@ export function MobileShopFilterSheet({
                 <label className="flex items-center gap-3 py-2">
                   <input
                     type="radio"
-                    name="filter-subcategory"
-                    checked={!draft.subcategoryId}
-                    onChange={() => onDraft({ ...draft, subcategoryId: undefined })}
+                    name="filter-department"
+                    checked={!draft.categoryId}
+                    onChange={() => onDraft({ ...draft, categoryId: undefined, subcategoryId: undefined })}
                     className="h-4 w-4 accent-[#0a255d]"
                   />
-                  <span className="text-sm font-semibold text-gray-900">All in this department</span>
+                  <span className="text-sm font-semibold text-gray-900">All categories</span>
                 </label>
               </li>
-              {categories.map((c) => (
+              {departments.map((c) => (
                 <li key={c.id}>
                   <label className="flex items-center gap-3 py-2">
                     <input
                       type="radio"
-                      name="filter-subcategory"
-                      checked={draft.subcategoryId === c.id}
-                      onChange={() => onDraft({ ...draft, subcategoryId: c.id })}
+                      name="filter-department"
+                      checked={draft.categoryId === c.id && !draft.subcategoryId}
+                      onChange={() => onDraft({ ...draft, categoryId: c.id, subcategoryId: undefined })}
                       className="h-4 w-4 accent-[#0a255d]"
                     />
-                    <span className="text-sm text-gray-900">{c.name}</span>
+                    <span className="text-sm font-semibold text-gray-900">{c.name}</span>
                   </label>
                 </li>
               ))}
+              {subcategories.length > 0 ? (
+                <li className="border-t border-gray-100 pt-2 mt-2">
+                  <p className="px-1 pb-1 text-[11px] font-bold uppercase tracking-wide text-gray-500">
+                    Subcategories
+                  </p>
+                  <ul className="space-y-1">
+                    {subcategories.map((c) => (
+                      <li key={c.id}>
+                        <label className="flex items-center gap-3 py-2">
+                          <input
+                            type="radio"
+                            name="filter-subcategory"
+                            checked={draft.subcategoryId === c.id}
+                            onChange={() => onDraft({ ...draft, subcategoryId: c.id })}
+                            className="h-4 w-4 accent-[#0a255d]"
+                          />
+                          <span className="text-sm text-gray-900">{c.name}</span>
+                        </label>
+                      </li>
+                    ))}
+                  </ul>
+                </li>
+              ) : null}
             </ul>
           ) : null}
           {SHOW_SHOP_BRAND_FILTERS && section === "brand" ? (

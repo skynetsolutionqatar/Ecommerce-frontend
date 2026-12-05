@@ -56,7 +56,7 @@ export default function StoreShell({ children }: { children: ReactNode }) {
   const cartCount = cart.reduce((sum, item) => sum + item.qty, 0);
 
   return (
-    <div className="store-shell store-shell--mobile-web flex min-h-0 w-full flex-1 flex-col">
+    <div className="store-shell store-shell--mobile-web flex min-h-0 w-full min-w-0 max-w-full flex-1 flex-col self-stretch">
       <MobileAppearanceSync />
       <Header
         cart={cart}

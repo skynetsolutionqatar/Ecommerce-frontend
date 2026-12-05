@@ -22,6 +22,7 @@ import {
 import { formatPrice } from "@/lib/utils";
 import type { Product } from "@/lib/types";
 import type { ApiProduct } from "@/types/product.types";
+import { MobileSearchSuggestionRowSkeleton } from "@/components/store/mobile/MobileSkeletons";
 
 const DEBOUNCE_MS = 280;
 const MIN_SUBMIT = 2;
@@ -52,19 +53,7 @@ function HighlightedLabel({ label, query }: { label: string; query: string }) {
 }
 
 function SuggestionSkeleton() {
-  return (
-    <div className="space-y-3 px-4 pt-3">
-      {[0, 1, 2, 3].map((i) => (
-        <div key={i} className="flex items-center gap-3">
-          <div className="h-12 w-12 animate-pulse rounded-md bg-gray-200" />
-          <div className="flex-1 space-y-2">
-            <div className="h-3 w-4/5 animate-pulse rounded bg-gray-200" />
-            <div className="h-2.5 w-2/5 animate-pulse rounded bg-gray-200" />
-          </div>
-        </div>
-      ))}
-    </div>
-  );
+  return <MobileSearchSuggestionRowSkeleton count={4} />;
 }
 
 export default function MobileSearchScreen({

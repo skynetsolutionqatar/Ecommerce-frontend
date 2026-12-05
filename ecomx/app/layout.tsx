@@ -23,8 +23,8 @@ export const viewport: Viewport = {
   /** Pinch-zoom in stays allowed (a11y); this stops phones shrinking the page below 1x when something overflows. */
   minimumScale: 1,
   viewportFit: "cover",
-  /** Keeps `position: fixed` bottom tab bar aligned when the browser UI shows/hides. */
-  interactiveWidget: "resizes-content",
+  /** `overlays-content` avoids iOS Safari shrinking the layout viewport (strip-on-left bug). */
+  interactiveWidget: "overlays-content",
   themeColor: "#0a255d",
   colorScheme: "light",
 };
@@ -72,6 +72,7 @@ export default async function RootLayout({
       }}
     >
       <body
+        suppressHydrationWarning
         className={`${urbanist.className} app-body flex min-h-full min-h-[100dvh] flex-col overflow-x-hidden bg-[#f1f3f6] font-sans antialiased`}
       >
         <QueryProvider>

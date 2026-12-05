@@ -16,6 +16,7 @@ import { showInfo, showSuccess } from "@/lib/toast";
 import { formatPrice } from "@/lib/utils";
 import type { CartItem, WishlistItem } from "@/lib/types";
 import type { ApiProduct } from "@/types/product.types";
+import { MobileProductRailCardSkeleton } from "@/components/store/mobile/MobileSkeletons";
 
 function itemCountLabel(count: number) {
   return `${count} ${count === 1 ? "item" : "items"}`;
@@ -308,7 +309,7 @@ export default function MobileCartScreen({
               </div>
               <div className="flex gap-2.5 overflow-x-auto pb-2">
                 {bestBuys.isLoading || topPicks.isLoading ? (
-                  <p className="mobile-chrome-muted text-sm">Loading suggestions</p>
+                  <MobileProductRailCardSkeleton count={4} />
                 ) : (
                   suggestions.map((product) => {
                     const image = apiProductImage(product);
