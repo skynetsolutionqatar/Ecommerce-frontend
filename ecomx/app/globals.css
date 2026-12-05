@@ -377,6 +377,8 @@ html:not(:has(.admin-shell)) {
     --mobile-tab-label-idle: #64748b;
     --mobile-tab-label-active: #0a255d;
     --mobile-tab-deals-ring: #f8fafc;
+    --mobile-tab-highlight: rgba(10, 37, 93, 0.16);
+    --mobile-cta: #0a255d;
     --mobile-chrome-header-bg: rgba(255, 255, 255, 0.94);
     --mobile-chrome-header-border: rgba(15, 23, 42, 0.1);
     --mobile-chrome-fg: #0f172a;
@@ -388,7 +390,7 @@ html:not(:has(.admin-shell)) {
     --mobile-chrome-accent: #0a255d;
     --mobile-chrome-btn-bg: rgba(10, 37, 93, 0.08);
     --mobile-chrome-toolbar-bg: rgba(255, 255, 255, 0.96);
-    --mobile-tab-bar-body: clamp(58px, 17vmin, 82px);
+    --mobile-tab-bar-body: 68px;
     --mobile-tab-bar-space: calc(var(--mobile-tab-bar-body) + max(8px, env(safe-area-inset-bottom, 0px)));
     /* Deals FAB sits above the tab shell — keep list footers (e.g. Sign out) above it */
     --mobile-tab-deals-clearance: clamp(22px, 6vmin, 34px);
@@ -467,7 +469,7 @@ html:not(:has(.admin-shell)) {
 
   .store-shell--mobile-web .mobile-store-tab-bar {
     --tab-deals-size: clamp(36px, 10.5vmin, 50px);
-    --tab-icon-wrap: clamp(30px, 8.5vmin, 38px);
+    --tab-icon-wrap: 34px;
     --tab-icon-size: clamp(17px, 4.8vmin, 21px);
     --tab-label-size: clamp(9px, 2.4vmin, 11px);
     --tab-shell-pad-top: clamp(14px, 4vmin, 22px);
@@ -480,7 +482,15 @@ html:not(:has(.admin-shell)) {
   }
 
   .store-shell--mobile-web .mobile-tab-bar__shell {
-    padding-top: var(--tab-shell-pad-top);
+    height: 68px; /* a little taller than the Expo 58px so icons and labels stay legible */
+    padding-top: 0;
+  }
+
+  .store-shell--mobile-web .mobile-tab-bar__row {
+    height: 100%;
+    align-items: center;
+    padding-top: 0;
+    padding-bottom: 0;
   }
 
   .store-shell--mobile-web .mobile-tab-bar__deals-link {
@@ -500,7 +510,7 @@ html:not(:has(.admin-shell)) {
   }
 
   .store-shell--mobile-web .mobile-tab-bar__deals-slot {
-    top: var(--tab-deals-notch-top);
+    top: calc(var(--tab-deals-size) * -0.35);
   }
 
   .store-shell--mobile-web .mobile-tab-bar__icon-wrap {
@@ -518,7 +528,8 @@ html:not(:has(.admin-shell)) {
   }
 
   .store-shell--mobile-web .mobile-tab-bar__item {
-    min-height: clamp(40px, 11vmin, 48px);
+    min-height: 0;
+    justify-content: center;
   }
 
   .store-shell--mobile-web .mobile-tab-bar__outer {
@@ -541,6 +552,33 @@ html:not(:has(.admin-shell)) {
     -webkit-backdrop-filter: blur(18px) saturate(1.35);
     box-shadow: var(--mobile-tab-shadow);
     border-top: 2px solid var(--mobile-tab-accent-line);
+  }
+
+  /* Full oval bar: radius = half height; shadow lives on the same element so it follows the curve. */
+  .store-shell--mobile-web .mobile-tab-bar__shell {
+    border-radius: 9999px;
+  }
+
+  .store-shell--mobile-web .mobile-tab-bar__highlight {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 56px;
+    height: 38px;
+    border-radius: 19px;
+    background: var(--mobile-tab-highlight);
+    pointer-events: none;
+    will-change: transform, opacity;
+  }
+
+  .store-shell--mobile-web .mobile-tab-bar__highlight[data-animate="true"] {
+    transition:
+      transform 300ms cubic-bezier(0.34, 1.3, 0.64, 1),
+      opacity 200ms ease-out;
+  }
+
+  .store-shell--mobile-web .mobile-tab-bar__icon-wrap--active {
+    color: var(--mobile-tab-label-active);
   }
 
   .store-shell--mobile-web .mobile-tab-bar__icon-wrap--idle {
@@ -657,9 +695,38 @@ html:not(:has(.admin-shell)) {
   }
 
   .store-shell--mobile-web .mobile-appearance-segmented__btn--active {
-    background: #0a255d;
     color: #ffffff;
     font-weight: 800;
+  }
+
+  /* One indicator slides and resizes under the selected option (translate + width). */
+  .store-shell--mobile-web .mobile-appearance-segmented__indicator {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 32px;
+    border-radius: 999px;
+    background: var(--mobile-cta);
+    pointer-events: none;
+    will-change: transform, width;
+  }
+
+  .store-shell--mobile-web .mobile-appearance-segmented__indicator[data-animate="true"] {
+    transition:
+      transform 300ms cubic-bezier(0.34, 1.3, 0.64, 1),
+      width 300ms cubic-bezier(0.34, 1.3, 0.64, 1),
+      opacity 150ms ease-out;
+  }
+
+  .store-shell--mobile-web .mobile-appearance-segmented {
+    border-radius: 999px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .store-shell--mobile-web .mobile-appearance-segmented__indicator,
+    .store-shell--mobile-web .mobile-tab-bar__highlight {
+      transition: none !important;
+    }
   }
 
   .store-shell--mobile-web[data-appearance="dark"] {
@@ -683,6 +750,7 @@ html:not(:has(.admin-shell)) {
     --mobile-tab-label-idle: #94a3b8;
     --mobile-tab-label-active: #7dd3fc;
     --mobile-tab-deals-ring: #1e293b;
+    --mobile-tab-highlight: rgba(125, 211, 252, 0.16);
     --mobile-chrome-header-bg: rgba(12, 20, 40, 0.94);
     --mobile-chrome-header-border: rgba(148, 163, 184, 0.22);
     --mobile-chrome-fg: #f1f5f9;

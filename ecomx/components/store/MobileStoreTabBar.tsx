@@ -1,12 +1,12 @@
 "use client";
 
-import { useEffect, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useSlidingRect } from "@/hooks/useSlidingRect";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { motion, useReducedMotion } from "framer-motion";
 import { useMobileTabBarReveal } from "@/hooks/useMobileTabBarReveal";
 import { Home, ShoppingCart, Store, Tag, User } from "lucide-react";
-import { Colors } from "@/lib/theme";
 import { ROUTES, shopUrl } from "@/lib/routes";
 import { shopDealsUrl } from "@/lib/store/mobile-chrome";
 import type { StoreUser } from "@/lib/types";
@@ -63,6 +63,8 @@ function TabItem({
   onClick,
   icon,
   badge,
+  tabKey,
+  registerIcon,
 }: {
   label: string;
   active: boolean;
@@ -70,14 +72,16 @@ function TabItem({
   onClick?: () => void;
   icon: ReactNode;
   badge?: number;
+  tabKey: TabKey;
+  registerIcon: (key: TabKey, el: HTMLSpanElement | null) => void;
 }) {
   const inner = (
     <>
       <span
+        ref={(el) => registerIcon(tabKey, el)}
         className={`mobile-tab-bar__icon-wrap relative flex items-center justify-center rounded-full transition-colors ${
-          active ? "mobile-tab-bar__icon-wrap--active text-white" : "mobile-tab-bar__icon-wrap--idle"
+          active ? "mobile-tab-bar__icon-wrap--active" : "mobile-tab-bar__icon-wrap--idle"
         }`}
-        style={active ? { background: Colors.base_color } : undefined}
       >
         {icon}
         {badge != null && badge > 0 ? (
@@ -144,6 +148,15 @@ export default function MobileStoreTabBar({
   };
 
   const active = activeTab();
+  const iconRefs = useRef<Partial<Record<TabKey, HTMLSpanElement | null>>>({});
+  // Deals has its own raised button: keep the last tab target so the oval fades in place.
+  const [slideTab, setSlideTab] = useState<TabKey>(active === "deals" ? "home" : active);
+  if (active !== "deals" && active !== slideTab) setSlideTab(active);
+  const getTarget = useCallback(() => iconRefs.current[slideTab] ?? null, [slideTab]);
+  const { rect, animate } = useSlidingRect(getTarget, slideTab);
+  const registerIcon = useCallback((key: TabKey, el: HTMLSpanElement | null) => {
+    iconRefs.current[key] = el;
+  }, []);
   const showBar = reduceMotion || barVisible;
 
   useEffect(() => {
@@ -171,15 +184,30 @@ export default function MobileStoreTabBar({
           showBar ? "pointer-events-auto" : "pointer-events-none"
         }`}
       >
-        <div className="mobile-tab-bar__shell relative overflow-visible rounded-2xl">
+        <div className="mobile-tab-bar__shell relative overflow-visible rounded-full">
           <div className="mobile-tab-bar__deals-slot absolute left-1/2 z-10 -translate-x-1/2">
             <DealsFab active={active === "deals"} href={shopDealsUrl()} />
           </div>
 
-          <div className="mobile-tab-bar__row flex items-end px-1.5 pt-1 [padding-bottom:var(--tab-row-pad-b)]">
+          <div className="mobile-tab-bar__row relative flex items-end px-1.5 pt-1 [padding-bottom:var(--tab-row-pad-b)]">
+            <span
+              aria-hidden
+              className="mobile-tab-bar__highlight"
+              data-animate={animate ? "true" : "false"}
+              style={
+                rect
+                  ? {
+                      transform: `translate3d(${rect.x + rect.w / 2 - 28}px, ${rect.y + rect.h / 2 - 19}px, 0)`,
+                      opacity: active === "deals" ? 0 : 1,
+                    }
+                  : { opacity: 0 }
+              }
+            />
             <TabItem
               label="Home"
               active={active === "home"}
+              tabKey="home"
+              registerIcon={registerIcon}
               href={ROUTES.home}
               icon={
                 <Home
@@ -191,6 +219,8 @@ export default function MobileStoreTabBar({
             <TabItem
               label="Shop"
               active={active === "shop"}
+              tabKey="shop"
+              registerIcon={registerIcon}
               href={shopUrl()}
               icon={
                 <Store
@@ -207,6 +237,8 @@ export default function MobileStoreTabBar({
             <TabItem
               label="Account"
               active={active === "account"}
+              tabKey="account"
+              registerIcon={registerIcon}
               href={ROUTES.account}
               icon={
                 <User
@@ -218,6 +250,8 @@ export default function MobileStoreTabBar({
             <TabItem
               label="Cart"
               active={active === "cart"}
+              tabKey="cart"
+              registerIcon={registerIcon}
               onClick={onCartOpen}
               badge={cartCount}
               icon={
