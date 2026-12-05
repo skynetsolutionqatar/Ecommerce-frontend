@@ -5,11 +5,16 @@ Track incremental mobile storefront (`store-shell--mobile-web`) changes.
 
 ---
 
-## 2026-12-06 — Filter sheet tabs + iOS web push (no PWA)
+## 2026-12-07 — No PWA; web push only (Android + iOS Safari)
+
+- **Removed:** `app/manifest.ts`, `appleWebApp` / install metadata — site is a normal website, not installable.
+- **Push unchanged for Android:** FCM registration + `firebase-messaging-sw.js` (service worker ≠ PWA install).
+- **iOS:** In-browser Safari hints (`push-platform-hints.ts`); relies on FCM `isSupported()` + user permission; APNs configured in Firebase for Safari web tokens.
+
+## 2026-12-06 — Filter sheet tabs + appearance
 
 - **Filter sheet:** Theme-aware `mobile-filter-sheet__*` nav — active section uses accent left bar + background (`light`/`dark`).
 - **Appearance control:** Selected System/Light/Dark pill keeps navy background on the active option so label stays readable before the slider measures.
-- **Web push:** Reverted `push-capability` pre-check layer (Android unchanged, FCM `isSupported()` only). iOS/Mac hints via `push-platform-hints.ts`; `manifest.ts` kept for Apple web push when opened from Home Screen; Safari uses dedicated `firebase-messaging-sw.js` registration.
 
 ---
 

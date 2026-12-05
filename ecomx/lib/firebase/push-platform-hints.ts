@@ -16,10 +16,10 @@ export function isMacSafariBrowser(): boolean {
 
 export function webPushUnsupportedHint(): string | undefined {
   if (isIosWebDevice()) {
-    return "On iPhone or iPad, use Safari → Share → Add to Home Screen, open the store from that icon, then turn notifications on. (Required by Apple for web alerts.)";
+    return "On iPhone or iPad, use Safari 16.4 or later, allow notifications when asked, then turn on Order notifications under Account. If needed: Settings → Safari → Notifications → allow this site.";
   }
   if (isMacSafariBrowser()) {
-    return "In Safari on Mac: use Safari 16 or later and allow notifications for this site under Safari → Settings → Websites → Notifications.";
+    return "In Safari on Mac: use Safari 16 or later and allow this site under Safari → Settings → Websites → Notifications.";
   }
   return undefined;
 }

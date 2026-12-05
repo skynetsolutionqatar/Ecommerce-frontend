@@ -90,7 +90,7 @@ Active segmented pill uses **home navy** `#0a255d` (not emerald CTA from native)
 
 **Deploy:** Frontend rebuild for SW + `public/icon.png`; backend deploy for template copy; **new native build** for notification icon.
 
-**Web push:** FCM + `firebase-messaging-sw.js` (main flow; no `push-capability` gate). **Android/Chrome:** browser tab. **Mac Safari 16+:** same + site allowed under Websites → Notifications. **iPhone/iPad:** `isSupported()` only after Add to Home Screen + open from icon; `manifest.ts` + `icons.apple` for Apple web push. UI hints: `push-platform-hints.ts`.
+**Web push (not a PWA):** No `manifest.webmanifest`, no install prompts — only FCM + `firebase-messaging-sw.js` for background delivery. **Android/Chrome:** browser tab. **Mac Safari 16+:** allow site under Websites → Notifications. **iPhone/iPad Safari:** same browser flow when `isSupported()` + permission; Firebase Console must have **APNs** for web push. Copy: `push-platform-hints.ts` (no Add to Home Screen / install steps).
 
 ---
 
