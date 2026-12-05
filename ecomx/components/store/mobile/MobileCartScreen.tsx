@@ -21,6 +21,27 @@ function itemCountLabel(count: number) {
   return `${count} ${count === 1 ? "item" : "items"}`;
 }
 
+function CartDeliverToRow({ areaLabel, onPress }: { areaLabel: string; onPress: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onPress}
+      className="mobile-glass-panel flex w-full items-center gap-3 rounded-xl px-3.5 py-3 text-left"
+    >
+      <span className="mobile-glass-icon flex h-10 w-10 shrink-0 items-center justify-center rounded-xl">
+        <MapPin className="h-5 w-5" strokeWidth={1.85} />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="mobile-chrome-muted block text-[11px] font-bold uppercase tracking-wide">
+          Deliver to
+        </span>
+        <span className="mobile-chrome-title block truncate text-[15px] font-extrabold">{areaLabel}</span>
+      </span>
+      <ChevronDown className="mobile-chrome-muted h-4 w-4 shrink-0" />
+    </button>
+  );
+}
+
 function deliveryChargeLabel(): string {
   const status = loadCheckoutProgress()?.deliveryStatus;
   if (!status?.deliverable || typeof status.deliveryCharge !== "number") return "At checkout";
@@ -92,6 +113,14 @@ export default function MobileCartScreen({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
+
   const placeOrder = () => {
     if (blocked) {
       showInfo("Remove or update unavailable items before checkout.");
@@ -116,42 +145,30 @@ export default function MobileCartScreen({
   };
 
   return (
-    <div className="mobile-cart-screen mobile-canvas-bg fixed inset-0 z-[300] flex flex-col">
-      {hasItems ? (
-        <header className="mobile-chrome-header flex items-center gap-2 border-b px-2 pb-3 pt-[max(10px,env(safe-area-inset-top))]">
-          <button
-            type="button"
-            onClick={onClose}
-            className="mobile-chrome-icon-btn flex h-11 w-11 items-center justify-center rounded-full border-0 bg-transparent"
-            aria-label="Back"
-          >
-            <ChevronLeft className="h-6 w-6" strokeWidth={2.2} />
-          </button>
-          <div>
-            <h1 className="mobile-glass-label text-[18px] font-extrabold leading-tight">My cart</h1>
-            <p className="mobile-glass-muted text-xs">{itemCountLabel(count)} · Skynet Store</p>
-          </div>
-        </header>
-      ) : (
-        <div className="pt-[max(8px,env(safe-area-inset-top))]" />
-      )}
+    <div className="mobile-cart-screen mobile-canvas-bg fixed inset-x-0 top-0 z-[120] flex flex-col">
+      <header className="mobile-chrome-header flex shrink-0 items-center gap-2 border-b px-2 pb-3 pt-[max(10px,env(safe-area-inset-top))]">
+        <button
+          type="button"
+          onClick={onClose}
+          className="mobile-chrome-icon-btn flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-0 bg-transparent"
+          aria-label="Back"
+        >
+          <ChevronLeft className="h-6 w-6" strokeWidth={2.2} />
+        </button>
+        <div className="min-w-0 flex-1">
+          <h1 className="mobile-chrome-title text-lg font-extrabold leading-tight">My cart</h1>
+          <p className="mobile-chrome-muted text-xs">{itemCountLabel(count)} · Skynet Store</p>
+        </div>
+      </header>
 
       <div
-        className={`mobile-scroll-pane min-h-0 flex-1 overflow-y-auto px-4 pt-3.5 ${hasItems ? "pb-28" : "pb-8"}`}
+        className={`mobile-scroll-pane min-h-0 flex-1 overflow-y-auto px-4 pt-3.5 ${
+          hasItems ? "pb-32" : "pb-[max(1rem,var(--mobile-tab-bar-space))]"
+        }`}
       >
         {hasItems ? (
           <div className="flex flex-col gap-3">
-            <button
-              type="button"
-              onClick={() => setAreaOpen(true)}
-              className="mobile-glass-panel flex w-full items-center justify-between rounded-xl px-3.5 py-3 text-left"
-            >
-              <span>
-                <span className="block text-[11px] font-bold uppercase tracking-wide text-gray-500">Deliver to</span>
-                <span className="block text-[15px] font-extrabold text-gray-900">{areaLabel}</span>
-              </span>
-              <ChevronDown className="h-4 w-4 text-gray-500" />
-            </button>
+            <CartDeliverToRow areaLabel={areaLabel} onPress={() => setAreaOpen(true)} />
 
             {cart.map((item) => {
               const out = item.stock != null && item.stock <= 0;
@@ -163,12 +180,18 @@ export default function MobileCartScreen({
                     onClick={() => item.slug && router.push(ROUTES.product(item.slug))}
                     className="flex gap-3 border-0 bg-transparent p-0 text-left"
                   >
-                    <span className={`h-[84px] w-[84px] shrink-0 overflow-hidden rounded-lg border border-gray-200 ${productImageSurfaceClass} ${out ? "opacity-50" : ""}`}>
+                    <span
+                      className={`mobile-search-field h-[84px] w-[84px] shrink-0 overflow-hidden rounded-lg ${productImageSurfaceClass} ${out ? "opacity-50" : ""}`}
+                    >
                       <StoreImage src={item.img} alt="" className="h-full w-full object-contain p-1.5" />
                     </span>
                     <span className="min-w-0 flex-1">
-                      <span className="line-clamp-2 text-sm font-semibold leading-[19px] text-gray-800">{item.name}</span>
-                      <span className={`mt-1.5 block text-base font-extrabold ${out ? "text-gray-400" : "text-gray-900"}`}>
+                      <span className="mobile-chrome-title line-clamp-2 text-sm font-semibold leading-[19px]">
+                        {item.name}
+                      </span>
+                      <span
+                        className={`mobile-chrome-title mt-1.5 block text-base font-extrabold ${out ? "opacity-45" : ""}`}
+                      >
                         {formatPrice(item.price)}
                       </span>
                       {out ? (
@@ -183,14 +206,19 @@ export default function MobileCartScreen({
                     </span>
                   </button>
                   <div className="flex items-center gap-2.5">
-                    <div className="flex h-[42px] items-center overflow-hidden rounded-lg border border-gray-200">
-                      <button type="button" className="flex h-[42px] w-9 items-center justify-center border-0 bg-white" aria-label="Decrease quantity" onClick={() => onUpdate(item.id, item.qty - 1)}>
-                        <Minus className="h-4 w-4" />
-                      </button>
-                      <span className="w-6 text-center text-sm font-bold">{item.qty}</span>
+                    <div className="mobile-chrome-segment flex h-[42px] items-center overflow-hidden rounded-lg border">
                       <button
                         type="button"
-                        className="flex h-[42px] w-9 items-center justify-center border-0 bg-white disabled:opacity-40"
+                        className="mobile-chrome-toolbar-btn flex h-[42px] w-9 items-center justify-center border-0"
+                        aria-label="Decrease quantity"
+                        onClick={() => onUpdate(item.id, item.qty - 1)}
+                      >
+                        <Minus className="h-4 w-4" />
+                      </button>
+                      <span className="mobile-chrome-title w-6 text-center text-sm font-bold">{item.qty}</span>
+                      <button
+                        type="button"
+                        className="mobile-chrome-toolbar-btn flex h-[42px] w-9 items-center justify-center border-0 disabled:opacity-40"
                         aria-label="Increase quantity"
                         disabled={out || (item.stock != null && item.qty >= item.stock)}
                         onClick={() => onUpdate(item.id, item.qty + 1)}
@@ -198,7 +226,11 @@ export default function MobileCartScreen({
                         <Plus className="h-4 w-4" />
                       </button>
                     </div>
-                    <button type="button" onClick={() => saveForLater(item)} className="flex h-[42px] flex-1 items-center justify-center gap-1.5 border-0 bg-transparent text-[13px] font-bold text-[#0a255d]">
+                    <button
+                      type="button"
+                      onClick={() => saveForLater(item)}
+                      className="mobile-chrome-accent flex h-[42px] flex-1 items-center justify-center gap-1.5 border-0 bg-transparent text-[13px] font-bold"
+                    >
                       <Bookmark className="h-4 w-4" strokeWidth={1.9} />
                       Save for later
                     </button>
@@ -210,37 +242,42 @@ export default function MobileCartScreen({
               );
             })}
 
-            <section className="rounded-xl border border-gray-200 bg-white p-4">
-              <h2 className="mb-2 text-base font-extrabold text-gray-900">Bill details</h2>
-              <div className="flex justify-between text-sm text-gray-600"><span>Item total</span><span>{formatPrice(subtotal)}</span></div>
-              <div className="mt-2 flex justify-between text-sm text-gray-600"><span>Delivery</span><span>{deliveryChargeLabel()}</span></div>
-              <div className="mt-2 flex justify-between text-sm text-gray-600"><span>VAT</span><span>Included</span></div>
-              <div className="mt-2.5 flex justify-between border-t border-dashed border-gray-300 pt-2.5 text-[17px] font-extrabold text-gray-900">
+            <section className="mobile-glass-panel rounded-xl p-4">
+              <h2 className="mobile-chrome-title mb-2 text-base font-extrabold">Bill details</h2>
+              <div className="mobile-chrome-muted flex justify-between text-sm">
+                <span>Item total</span>
+                <span>{formatPrice(subtotal)}</span>
+              </div>
+              <div className="mobile-chrome-muted mt-2 flex justify-between text-sm">
+                <span>Delivery</span>
+                <span>{deliveryChargeLabel()}</span>
+              </div>
+              <div className="mobile-chrome-muted mt-2 flex justify-between text-sm">
+                <span>VAT</span>
+                <span>Included</span>
+              </div>
+              <div className="mobile-chrome-title mt-2.5 flex justify-between border-t border-dashed border-[color:var(--mobile-chrome-header-border)] pt-2.5 text-[17px] font-extrabold">
                 <span>To pay</span>
                 <span>{formatPrice(payable)}</span>
               </div>
             </section>
           </div>
         ) : (
-          <div className="flex flex-col gap-6 pt-2">
-            <button type="button" onClick={() => setAreaOpen(true)} className="flex items-center gap-1 border-0 bg-transparent p-0 text-lg font-extrabold text-gray-900">
-              <MapPin className="h-4 w-4" strokeWidth={1.9} />
-              {areaLabel}
-              <ChevronDown className="h-3.5 w-3.5" />
-            </button>
-            <div className="flex flex-col items-center gap-4 px-2 pt-4">
-              <div className="relative flex h-[130px] w-[140px] items-center justify-center rounded-[40px] bg-[#e8eef8]">
-                <ShoppingCart className="h-20 w-20 text-[#0a255d]" strokeWidth={1.3} />
+          <div className="flex flex-col gap-5 pt-1">
+            <CartDeliverToRow areaLabel={areaLabel} onPress={() => setAreaOpen(true)} />
+            <div className="flex flex-col items-center gap-4 px-2 pt-2">
+              <div className="mobile-glass-panel relative flex h-[130px] w-[140px] items-center justify-center rounded-[40px]">
+                <ShoppingCart className="mobile-chrome-accent h-20 w-20" strokeWidth={1.3} />
                 <span className="absolute right-6 top-0 flex h-11 w-11 items-center justify-center rounded-full bg-emerald-600 text-[26px] font-bold text-white">0</span>
               </div>
-              <p className="text-center text-[21px] text-gray-900">Your Cart is Empty!</p>
+              <p className="mobile-chrome-title text-center text-[21px]">Your Cart is Empty!</p>
               <button
                 type="button"
                 onClick={() => {
                   onGoToShop?.();
                   onClose();
                 }}
-                className="h-12 w-full rounded-lg border-0 bg-[#0a255d] text-lg font-bold text-white"
+                className="mobile-cart-cta h-12 w-full rounded-lg border-0 text-lg font-bold"
               >
                 Start Shopping
               </button>
@@ -252,7 +289,11 @@ export default function MobileCartScreen({
                     key={tab}
                     type="button"
                     onClick={() => setSuggestTab(tab)}
-                    className={`border-0 bg-transparent pb-1.5 text-[15px] ${suggestTab === tab ? "border-b-2 border-gray-900 font-extrabold text-gray-900" : "font-semibold text-gray-400"}`}
+                    className={`border-0 bg-transparent pb-1.5 text-[15px] ${
+                      suggestTab === tab
+                        ? "mobile-chrome-title border-b-2 border-[color:var(--mobile-chrome-accent)] font-extrabold"
+                        : "mobile-chrome-muted font-semibold"
+                    }`}
                   >
                     {tab === "buys" ? "Best Buys" : "Top Picks"}
                   </button>
@@ -260,14 +301,14 @@ export default function MobileCartScreen({
               </div>
               <div className="flex gap-2.5 overflow-x-auto pb-2">
                 {bestBuys.isLoading || topPicks.isLoading ? (
-                  <p className="text-sm text-gray-500">Loading suggestions</p>
+                  <p className="mobile-chrome-muted text-sm">Loading suggestions</p>
                 ) : (
                   suggestions.map((product) => {
                     const image = apiProductImage(product);
                     return (
                       <div
                         key={product._id}
-                        className="w-[132px] shrink-0 overflow-hidden rounded-lg bg-white text-left shadow-[0_2px_8px_rgba(14,27,51,0.08)]"
+                        className="mobile-glass-panel w-[132px] shrink-0 overflow-hidden rounded-lg text-left"
                       >
                         <button
                           type="button"
@@ -278,15 +319,19 @@ export default function MobileCartScreen({
                             {image ? <StoreImage src={image} alt="" className="h-full w-full object-contain p-2" /> : null}
                           </span>
                           <span className="block px-2 pb-2 pt-1">
-                            <span className="line-clamp-2 min-h-8 text-[12px] leading-4 text-gray-800">{product.name}</span>
-                            <span className="mt-0.5 block text-[13px] font-extrabold text-gray-900">{formatPrice(product.price)}</span>
+                            <span className="mobile-chrome-title line-clamp-2 min-h-8 text-[12px] leading-4">
+                              {product.name}
+                            </span>
+                            <span className="mobile-chrome-title mt-0.5 block text-[13px] font-extrabold">
+                              {formatPrice(product.price)}
+                            </span>
                           </span>
                         </button>
                         {onAddProduct ? (
                           <button
                             type="button"
                             onClick={() => onAddProduct(product)}
-                            className="mx-2 mb-2 rounded-md border-0 bg-[#0a255d] px-2.5 py-1 text-[11px] font-bold text-white"
+                            className="mobile-cart-cta mx-2 mb-2 rounded-md border-0 px-2.5 py-1 text-[11px] font-bold"
                           >
                             Add
                           </button>
@@ -302,12 +347,12 @@ export default function MobileCartScreen({
       </div>
 
       {hasItems ? (
-        <footer className="absolute inset-x-0 bottom-0 flex items-center gap-3.5 rounded-t-2xl border-t border-gray-200 bg-white px-4 pb-[max(14px,env(safe-area-inset-bottom))] pt-3.5">
+        <footer className="mobile-cart-footer absolute inset-x-0 bottom-0 flex items-center gap-3.5 rounded-t-2xl border-t px-4 pb-[max(14px,env(safe-area-inset-bottom))] pt-3.5">
           <div>
-            <p className="text-xs text-gray-500">Total</p>
-            <p className="text-xl font-extrabold leading-6 text-gray-900">{formatPrice(payable)}</p>
+            <p className="mobile-chrome-muted text-xs">Total</p>
+            <p className="mobile-chrome-title text-xl font-extrabold leading-6">{formatPrice(payable)}</p>
           </div>
-          <button type="button" onClick={placeOrder} className="h-12 flex-1 rounded-lg border-0 bg-[#0a255d] text-base font-bold text-white">
+          <button type="button" onClick={placeOrder} className="mobile-cart-cta h-12 flex-1 rounded-lg border-0 text-base font-bold">
             Place order
           </button>
         </footer>
@@ -315,6 +360,7 @@ export default function MobileCartScreen({
 
       <MobileDeliveryAreaSheet
         open={areaOpen}
+        aboveStoreTabBar
         onClose={() => {
           setAreaOpen(false);
           refreshAreaLabel();

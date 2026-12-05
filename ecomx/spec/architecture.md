@@ -410,3 +410,9 @@ The README is the Next.js template text plus notes. Some notes are out of date:
 - The Resend note is a mail-provider hint for the backend, not used by this frontend.
 
 Do not paste the key anywhere. Rotate it in Firebase/Google Cloud, then remove it from `README.md` and from git history.
+
+---
+
+## 15. Agent handoff (FE ↔ BE)
+
+Cross-repo behavior (mobile web shell, orders, push, feature flags) is documented in [`agent-sync-fe-be.md`](./agent-sync-fe-be.md). Mobile UI-only deltas go in [`mobile-web-agent-changelog.md`](./mobile-web-agent-changelog.md). Backend mirror: `Ecommerce-Backend/store/spec/agent-sync-fe-be.md`.

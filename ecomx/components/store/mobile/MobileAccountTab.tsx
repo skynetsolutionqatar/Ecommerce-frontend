@@ -215,6 +215,7 @@ export default function MobileAccountTab({
 
       <MobileDeliveryAreaSheet
         open={areaSheetOpen}
+        aboveStoreTabBar
         onClose={() => {
           setAreaSheetOpen(false);
           refreshArea();

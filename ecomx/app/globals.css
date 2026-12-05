@@ -369,15 +369,18 @@ html:not(:has(.admin-shell)) {
     --mobile-glass-icon-fg: #334155;
     --mobile-tab-bleed-solid: #eef1f7;
     --mobile-tab-bleed-mid: rgba(238, 241, 247, 0.92);
-    --mobile-tab-glass: rgba(241, 244, 250, 0.82);
-    --mobile-tab-border: rgba(10, 37, 93, 0.14);
-    --mobile-tab-accent-line: rgba(10, 37, 93, 0.32);
-    --mobile-tab-shadow: 0 12px 32px rgba(10, 37, 93, 0.14);
-    --mobile-tab-icon-idle: #475569;
-    --mobile-tab-label-idle: #64748b;
-    --mobile-tab-label-active: #0a255d;
-    --mobile-tab-deals-ring: #f8fafc;
-    --mobile-tab-highlight: rgba(10, 37, 93, 0.16);
+    /* Floating pill — matches native `tabBarGlass` on store CTA / header navy */
+    --mobile-tab-glass: rgba(10, 37, 93, 0.92);
+    --mobile-tab-border: rgba(255, 255, 255, 0.24);
+    --mobile-tab-accent-line: rgba(255, 255, 255, 0.22);
+    --mobile-tab-shadow: 0 5px 14px rgba(0, 0, 0, 0.16);
+    --mobile-tab-icon-idle: rgba(255, 255, 255, 0.58);
+    --mobile-tab-label-idle: rgba(255, 255, 255, 0.8);
+    --mobile-tab-label-active: #ffffff;
+    --mobile-tab-deals-ring: #ffffff;
+    --mobile-tab-deals-fab: #ea580c;
+    --mobile-tab-deals-fab-shadow: 0 4px 10px rgba(234, 88, 12, 0.35);
+    --mobile-tab-highlight: rgba(255, 255, 255, 0.16);
     --mobile-cta: #0a255d;
     --mobile-chrome-header-bg: rgba(255, 255, 255, 0.94);
     --mobile-chrome-header-border: rgba(15, 23, 42, 0.1);
@@ -390,10 +393,14 @@ html:not(:has(.admin-shell)) {
     --mobile-chrome-accent: #0a255d;
     --mobile-chrome-btn-bg: rgba(10, 37, 93, 0.08);
     --mobile-chrome-toolbar-bg: rgba(255, 255, 255, 0.96);
-    --mobile-tab-bar-body: 68px;
+    /* Native parity: `ecommerce-mobile-app` TabBar — fixed px on phones (no vmin shrink) */
+    --tab-deals-size: 60px;
+    --tab-deals-jump: 8px;
+    --mobile-tab-deals-overhang: 26px;
+    --mobile-tab-bar-body: 58px;
     --mobile-tab-bar-space: calc(var(--mobile-tab-bar-body) + max(8px, env(safe-area-inset-bottom, 0px)));
-    /* Deals FAB sits above the tab shell — keep list footers (e.g. Sign out) above it */
-    --mobile-tab-deals-clearance: clamp(22px, 6vmin, 34px);
+    /* Raised FAB zone above the glass pill */
+    --mobile-tab-deals-clearance: var(--mobile-tab-deals-overhang);
     --mobile-tab-bar-footprint: calc(
       var(--mobile-tab-bar-space) + var(--mobile-tab-deals-clearance)
     );
@@ -468,10 +475,11 @@ html:not(:has(.admin-shell)) {
   }
 
   .store-shell--mobile-web .mobile-store-tab-bar {
-    --tab-deals-size: clamp(36px, 10.5vmin, 50px);
-    --tab-icon-wrap: 34px;
-    --tab-icon-size: clamp(17px, 4.8vmin, 21px);
-    --tab-label-size: clamp(9px, 2.4vmin, 11px);
+    --tab-deals-size: 60px;
+    --tab-deals-jump: 8px;
+    --tab-icon-wrap: 38px;
+    --tab-icon-size: 23px;
+    --tab-label-size: 11px;
     --tab-shell-pad-top: clamp(14px, 4vmin, 22px);
     --tab-shell-pad-x: clamp(0.25rem, 1.2vmin, 0.375rem);
     --tab-row-pad-b: clamp(0.35rem, 1.4vmin, 0.625rem);
@@ -482,7 +490,7 @@ html:not(:has(.admin-shell)) {
   }
 
   .store-shell--mobile-web .mobile-tab-bar__shell {
-    height: 68px; /* a little taller than the Expo 58px so icons and labels stay legible */
+    height: var(--mobile-tab-bar-body);
     padding-top: 0;
   }
 
@@ -496,21 +504,31 @@ html:not(:has(.admin-shell)) {
   .store-shell--mobile-web .mobile-tab-bar__deals-link {
     width: var(--tab-deals-size);
     height: var(--tab-deals-size);
+    min-width: var(--tab-deals-size);
+    min-height: var(--tab-deals-size);
+    flex: none;
   }
 
   .store-shell--mobile-web .mobile-tab-bar__deals-fab {
     width: var(--tab-deals-size);
     height: var(--tab-deals-size);
-    border-width: clamp(2px, 0.6vmin, 3px);
+    min-width: var(--tab-deals-size);
+    min-height: var(--tab-deals-size);
+    flex: none;
+    border-width: 3px;
+    box-sizing: border-box;
   }
 
   .store-shell--mobile-web .mobile-tab-bar__deals-icon {
-    width: clamp(20px, 5.8vmin, 26px);
-    height: clamp(20px, 5.8vmin, 26px);
+    width: 26px;
+    height: 26px;
+    min-width: 26px;
+    min-height: 26px;
   }
 
   .store-shell--mobile-web .mobile-tab-bar__deals-slot {
-    top: calc(var(--tab-deals-size) * -0.35);
+    top: var(--tab-deals-jump);
+    z-index: 30;
   }
 
   .store-shell--mobile-web .mobile-tab-bar__icon-wrap {
@@ -533,10 +551,12 @@ html:not(:has(.admin-shell)) {
   }
 
   .store-shell--mobile-web .mobile-tab-bar__outer {
+    position: relative;
     margin-left: 0;
     margin-right: 0;
-    padding-left: max(0.5rem, env(safe-area-inset-left, 0px));
-    padding-right: max(0.5rem, env(safe-area-inset-right, 0px));
+    padding-top: var(--mobile-tab-deals-overhang);
+    padding-left: max(14px, env(safe-area-inset-left, 0px));
+    padding-right: max(14px, env(safe-area-inset-right, 0px));
     background: linear-gradient(
       180deg,
       transparent 0%,
@@ -594,11 +614,53 @@ html:not(:has(.admin-shell)) {
   }
 
   .store-shell--mobile-web .mobile-tab-bar__deals-label {
-    color: #ef4444;
+    color: var(--mobile-tab-label-idle);
+    font-size: var(--tab-label-size);
+    line-height: 14px;
   }
 
   .store-shell--mobile-web .mobile-tab-bar__deals-fab {
+    border-style: solid;
     border-color: var(--mobile-tab-deals-ring);
+    background-color: var(--mobile-tab-deals-fab);
+    color: #ffffff;
+    box-shadow: var(--mobile-tab-deals-fab-shadow);
+  }
+
+  .store-shell--mobile-web .mobile-tab-bar__deals-ripple {
+    background-color: rgba(234, 88, 12, 0.25);
+  }
+
+  .store-shell--mobile-web .mobile-tab-bar__item .mobile-tab-bar__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .store-shell--mobile-web .mobile-cart-screen {
+    bottom: var(--mobile-tab-bar-footprint);
+  }
+
+  .store-shell--mobile-web .mobile-delivery-sheet--above-tabs {
+    bottom: var(--mobile-tab-bar-footprint);
+  }
+
+  .store-shell--mobile-web .mobile-cart-footer {
+    background: var(--mobile-chrome-header-bg);
+    border-color: var(--mobile-chrome-header-border);
+    backdrop-filter: blur(16px) saturate(1.25);
+    -webkit-backdrop-filter: blur(16px) saturate(1.25);
+  }
+
+  .store-shell--mobile-web .mobile-cart-cta {
+    background: var(--mobile-cta);
+    color: #ffffff;
   }
 
   .store-shell--mobile-web .mobile-glass-panel {
@@ -742,15 +804,16 @@ html:not(:has(.admin-shell)) {
     --mobile-glass-icon-fg: #e2e8f0;
     --mobile-tab-bleed-solid: #0b1224;
     --mobile-tab-bleed-mid: rgba(11, 18, 36, 0.94);
-    --mobile-tab-glass: rgba(12, 20, 40, 0.88);
-    --mobile-tab-border: rgba(125, 211, 252, 0.16);
-    --mobile-tab-accent-line: rgba(125, 211, 252, 0.35);
-    --mobile-tab-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
-    --mobile-tab-icon-idle: #cbd5e1;
-    --mobile-tab-label-idle: #94a3b8;
-    --mobile-tab-label-active: #7dd3fc;
-    --mobile-tab-deals-ring: #1e293b;
-    --mobile-tab-highlight: rgba(125, 211, 252, 0.16);
+    --mobile-tab-glass: rgba(8, 28, 68, 0.94);
+    --mobile-tab-border: rgba(255, 255, 255, 0.18);
+    --mobile-tab-accent-line: rgba(255, 255, 255, 0.2);
+    --mobile-tab-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    --mobile-tab-icon-idle: rgba(255, 255, 255, 0.55);
+    --mobile-tab-label-idle: rgba(255, 255, 255, 0.8);
+    --mobile-tab-label-active: #ffffff;
+    --mobile-tab-deals-ring: #ffffff;
+    --mobile-tab-deals-fab: #fb923c;
+    --mobile-tab-highlight: rgba(255, 255, 255, 0.14);
     --mobile-chrome-header-bg: rgba(12, 20, 40, 0.94);
     --mobile-chrome-header-border: rgba(148, 163, 184, 0.22);
     --mobile-chrome-fg: #f1f5f9;

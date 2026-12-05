@@ -13,18 +13,27 @@ import type { StoreUser } from "@/lib/types";
 
 type TabKey = "home" | "shop" | "deals" | "account" | "cart";
 
-function DealsFab({ active, href }: { active: boolean; href: string }) {
+function DealsFab({
+  active,
+  href,
+  onNavigate,
+}: {
+  active: boolean;
+  href: string;
+  onNavigate?: () => void;
+}) {
   const reduceMotion = useReducedMotion();
   return (
     <Link
       href={href}
       aria-current={active ? "page" : undefined}
-      className="mobile-tab-bar__deals-link relative flex items-center justify-center"
+      className="mobile-tab-bar__deals-link relative block shrink-0"
       aria-label="Deals"
+      onClick={() => onNavigate?.()}
     >
       <motion.span
         aria-hidden
-        className="absolute inset-0 rounded-full bg-red-500/25"
+        className="mobile-tab-bar__deals-ripple absolute inset-0 rounded-full"
         initial={false}
         animate={
           reduceMotion
@@ -38,7 +47,7 @@ function DealsFab({ active, href }: { active: boolean; href: string }) {
         }
       />
       <motion.span
-        className="mobile-tab-bar__deals-fab relative flex items-center justify-center rounded-full bg-red-500 text-white shadow-[0_6px_18px_rgba(239,68,68,0.45)]"
+        className="mobile-tab-bar__deals-fab relative flex shrink-0 items-center justify-center rounded-full box-border"
         animate={
           reduceMotion
             ? { y: 0, scaleY: 1, scaleX: 1 }
@@ -50,7 +59,7 @@ function DealsFab({ active, href }: { active: boolean; href: string }) {
             : { duration: 1.7, repeat: Infinity, ease: "easeInOut", times: [0, 0.16, 0.3, 0.36, 1] }
         }
       >
-        <Tag className="mobile-tab-bar__deals-icon" strokeWidth={2.1} aria-hidden />
+        <Tag className="mobile-tab-bar__deals-icon shrink-0" strokeWidth={2.1} aria-hidden />
       </motion.span>
     </Link>
   );
@@ -61,6 +70,7 @@ function TabItem({
   active,
   href,
   onClick,
+  onNavigate,
   icon,
   badge,
   tabKey,
@@ -70,6 +80,7 @@ function TabItem({
   active: boolean;
   href?: string;
   onClick?: () => void;
+  onNavigate?: () => void;
   icon: ReactNode;
   badge?: number;
   tabKey: TabKey;
@@ -101,11 +112,16 @@ function TabItem({
   );
 
   const className =
-    "mobile-tab-bar__item flex min-w-0 flex-1 flex-col items-center justify-end gap-0.5 pt-1";
+    "mobile-tab-bar__item flex min-w-0 flex-1 flex-col items-center justify-center";
 
   if (href) {
     return (
-      <Link href={href} className={className} aria-current={active ? "page" : undefined}>
+      <Link
+        href={href}
+        className={className}
+        aria-current={active ? "page" : undefined}
+        onClick={() => onNavigate?.()}
+      >
         {inner}
       </Link>
     );
@@ -122,17 +138,20 @@ export default function MobileStoreTabBar({
   cartCount,
   cartOpen,
   onCartOpen,
+  onCartClose,
   user: _user,
   onLoginOpen: _onLoginOpen,
 }: {
   cartCount: number;
   cartOpen: boolean;
   onCartOpen: () => void;
+  onCartClose: () => void;
   user?: StoreUser | null;
   onLoginOpen: () => void;
 }) {
   const pathname = usePathname() ?? "/";
   const searchParams = useSearchParams();
+  const searchKey = searchParams.toString();
   const reduceMotion = useReducedMotion();
   /** Keep tab bar fixed — auto hide on scroll caused layout jitter on account/shop. */
   const { visible: barVisible } = useMobileTabBarReveal(true);
@@ -159,6 +178,28 @@ export default function MobileStoreTabBar({
   }, []);
   const showBar = reduceMotion || barVisible;
 
+  const dismissCartOverlay = useCallback(() => {
+    if (cartOpen) onCartClose();
+  }, [cartOpen, onCartClose]);
+
+  const handleCartTab = useCallback(() => {
+    if (cartOpen) onCartClose();
+    else onCartOpen();
+  }, [cartOpen, onCartClose, onCartOpen]);
+
+  const routeKeyRef = useRef<string | null>(null);
+  useEffect(() => {
+    const key = `${pathname}?${searchKey}`;
+    if (routeKeyRef.current === null) {
+      routeKeyRef.current = key;
+      return;
+    }
+    if (routeKeyRef.current !== key) {
+      routeKeyRef.current = key;
+      onCartClose();
+    }
+  }, [pathname, searchKey, onCartClose]);
+
   useEffect(() => {
     const shell = document.querySelector(".store-shell--mobile-web");
     if (!shell) return;
@@ -184,12 +225,13 @@ export default function MobileStoreTabBar({
           showBar ? "pointer-events-auto" : "pointer-events-none"
         }`}
       >
-        <div className="mobile-tab-bar__shell relative overflow-visible rounded-full">
-          <div className="mobile-tab-bar__deals-slot absolute left-1/2 z-10 -translate-x-1/2">
-            <DealsFab active={active === "deals"} href={shopDealsUrl()} />
+        <div className="mobile-tab-bar__deals-slot pointer-events-none absolute inset-x-0 z-30 flex justify-center">
+          <div className="pointer-events-auto">
+            <DealsFab active={active === "deals"} href={shopDealsUrl()} onNavigate={dismissCartOverlay} />
           </div>
-
-          <div className="mobile-tab-bar__row relative flex items-end px-1.5 pt-1 [padding-bottom:var(--tab-row-pad-b)]">
+        </div>
+        <div className="mobile-tab-bar__shell relative overflow-visible rounded-full">
+          <div className="mobile-tab-bar__row relative flex items-center px-1.5">
             <span
               aria-hidden
               className="mobile-tab-bar__highlight"
@@ -208,6 +250,7 @@ export default function MobileStoreTabBar({
               active={active === "home"}
               tabKey="home"
               registerIcon={registerIcon}
+              onNavigate={dismissCartOverlay}
               href={ROUTES.home}
               icon={
                 <Home
@@ -221,6 +264,7 @@ export default function MobileStoreTabBar({
               active={active === "shop"}
               tabKey="shop"
               registerIcon={registerIcon}
+              onNavigate={dismissCartOverlay}
               href={shopUrl()}
               icon={
                 <Store
@@ -230,7 +274,7 @@ export default function MobileStoreTabBar({
               }
             />
             <p
-              className="mobile-tab-bar__label mobile-tab-bar__deals-label flex min-w-[3.25rem] flex-1 items-end justify-center pb-0.5 text-center font-extrabold leading-tight max-[380px]:min-w-[2.75rem]"
+              className="mobile-tab-bar__deals-label flex min-w-[3.25rem] flex-1 items-center justify-center text-center font-extrabold max-[380px]:min-w-[2.75rem]"
             >
               Deals
             </p>
@@ -239,6 +283,7 @@ export default function MobileStoreTabBar({
               active={active === "account"}
               tabKey="account"
               registerIcon={registerIcon}
+              onNavigate={dismissCartOverlay}
               href={ROUTES.account}
               icon={
                 <User
@@ -252,7 +297,7 @@ export default function MobileStoreTabBar({
               active={active === "cart"}
               tabKey="cart"
               registerIcon={registerIcon}
-              onClick={onCartOpen}
+              onClick={handleCartTab}
               badge={cartCount}
               icon={
                 <ShoppingCart

@@ -7,9 +7,12 @@ import DeliveryCheckPanel from "@/components/store/DeliveryCheckPanel";
 export default function MobileDeliveryAreaSheet({
   open,
   onClose,
+  aboveStoreTabBar = false,
 }: {
   open: boolean;
   onClose: () => void;
+  /** Keep bottom tab bar visible (cart / account on mobile web). */
+  aboveStoreTabBar?: boolean;
 }) {
   useEffect(() => {
     if (!open) return;
@@ -22,33 +25,33 @@ export default function MobileDeliveryAreaSheet({
 
   if (!open) return null;
 
+  const insetClass = aboveStoreTabBar
+    ? "mobile-delivery-sheet--above-tabs fixed inset-x-0 top-0 z-[160] flex items-end justify-center bg-black/45 md:inset-0 md:items-center md:p-4"
+    : "fixed inset-0 z-[400] flex items-end justify-center bg-black/45 md:items-center md:p-4";
+
   return (
-    <div
-      className="fixed inset-0 z-[400] flex items-end justify-center bg-black/45 md:items-center md:p-4"
-      onClick={onClose}
-      role="presentation"
-    >
+    <div className={insetClass} onClick={onClose} role="presentation">
       <div
-        className="flex max-h-[min(92dvh,640px)] w-full flex-col overflow-hidden rounded-t-2xl bg-white shadow-xl md:max-w-lg md:rounded-2xl"
+        className="mobile-glass-sheet flex max-h-[min(85dvh,560px)] w-full flex-col overflow-hidden rounded-t-2xl md:max-h-[min(92dvh,640px)] md:max-w-lg md:rounded-2xl"
         onClick={(e) => e.stopPropagation()}
         role="dialog"
         aria-modal="true"
         aria-labelledby="mobile-delivery-area-title"
       >
-        <div className="flex shrink-0 items-center justify-between gap-2 border-b border-gray-100 px-4 py-3">
-          <h2 id="mobile-delivery-area-title" className="text-base font-extrabold text-gray-900">
+        <div className="mobile-glass-sheet__header flex shrink-0 items-center justify-between gap-2 px-4 py-3">
+          <h2 id="mobile-delivery-area-title" className="mobile-glass-sheet__title text-base font-extrabold">
             Delivery area
           </h2>
           <button
             type="button"
             onClick={onClose}
-            className="flex h-9 w-9 items-center justify-center rounded-full border-0 bg-gray-100 text-gray-700"
+            className="mobile-glass-sheet__close flex h-9 w-9 items-center justify-center rounded-full border-0"
             aria-label="Close"
           >
             <X className="h-5 w-5" />
           </button>
         </div>
-        <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4">
+        <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4 pb-[max(12px,env(safe-area-inset-bottom))]">
           <DeliveryCheckPanel />
         </div>
       </div>

@@ -6,6 +6,8 @@ Guidance for Claude Code working in this repo. Read this first, then the specs:
 
 - `spec/spec.md` — what the product does: features, roles, business rules, flows.
 - `spec/architecture.md` — how it is built: folders, data flow, auth, API layer, config.
+- `spec/agent-sync-fe-be.md` — **FE ↔ BE contracts** (orders, push, mobile web shell, feature flags). Update with paired backend spec when APIs or mobile rules change.
+- `spec/mobile-web-agent-changelog.md` — dated mobile UI increments only.
 
 ## What this is
 

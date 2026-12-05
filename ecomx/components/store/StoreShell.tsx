@@ -81,6 +81,7 @@ export default function StoreShell({ children }: { children: ReactNode }) {
             cartCount={cartCount}
             cartOpen={cartOpen}
             onCartOpen={() => setCartOpen(true)}
+            onCartClose={() => setCartOpen(false)}
             user={user}
             onLoginOpen={() => setLoginOpen(true)}
           />

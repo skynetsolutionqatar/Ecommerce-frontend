@@ -1,0 +1,113 @@
+# Frontend ↔ Backend — agent sync (Skynet commerce)
+
+**Purpose:** Single reference for agents working in **either** repo so behavior, contracts, and recent UI rules stay aligned. Update this file when you change cross-cutting behavior.
+
+| Repo | Path | Role |
+|------|------|------|
+| Storefront + admin UI | `Ecommerce-frontend/ecomx` | Next.js client; no DB |
+| API | `Ecommerce-Backend/store` | Express + Mongoose; source of truth |
+| Native UI reference | `ecommerce-mobile-app` | Parity for mobile web tabs/theme (not shared runtime) |
+
+Backend mirror of this doc: `Ecommerce-Backend/store/spec/agent-sync-fe-be.md` (keep in sync).
+
+---
+
+## 1. Mobile web shell (`store-shell--mobile-web`)
+
+- **Breakpoint:** Phone layout is `max-width: 767px` (`md:hidden` / `isPhoneViewport()`). Tablet/desktop use existing `ShopPage`, `Header`, drawers.
+- **Tab bar:** `MobileStoreTabBar` — Home, Shop, center **Deals** FAB, Account, Cart (opens overlay). Hidden on `/checkout`, `/reset-password` (`shouldShowMobileTabBar`).
+- **Tab bar (phone):** Navy glass pill **58px**, white icons only + center **Deals** label; FAB **60px** orange `#ea580c` above pill (`mobile-chrome.ts` constants). Tokens in `globals.css` under `.store-shell--mobile-web` (`@media max-width 767px`).
+- **Cart overlay:** `MobileCartScreen` — `bottom: var(--mobile-tab-bar-footprint)`, `z-index: 120`; tab bar `z-index: 140`. **Exit paths:** header back, Cart tab again (toggle), any other tab (closes then navigates), route change, Escape. `onCartClose` from `StoreShell`.
+- **Chrome classes:** Prefer `mobile-chrome-*`, `mobile-glass-*`, `mobile-canvas-bg` on phone screens so **light/dark** follow `data-store-appearance` on `<html>` and `data-appearance` on the shell.
+
+### Appearance (FE only; native uses `skynet_theme` in AsyncStorage)
+
+| Item | Value |
+|------|--------|
+| Preference | `light` \| `dark` \| `system` |
+| Storage | `localStorage` key `skynet_theme` (+ legacy `skynet_mobile_appearance`) |
+| Cookie | `skynet_theme` (SSR on `<html data-store-appearance>`) |
+| UI | Account → inline segmented **System / Light / Dark** (`MobileAppearanceSegmented`) |
+| Sync | `MobileAppearanceSync`, `useMobileAppearance`, bootstrap in `app/(store)/layout.tsx` |
+| Hydration | `suppressHydrationWarning` on `<html>`; bootstrap only patches when effective theme differs |
+
+Active segmented pill uses **home navy** `#0a255d` (not emerald CTA from native).
+
+### Shop (mobile)
+
+| Rule | Implementation |
+|------|----------------|
+| No category tab screen | `ShopPageClient` → `MobileShopListingTab` for `/shop` (except `?deals=1`) |
+| No brand filter UI | `SHOW_SHOP_BRAND_FILTERS = false` in `lib/store/shop-filters.ts` (sidebar + mobile sheets + chips) |
+| Search | `MobileSearchTrigger` on home + shop; full UI `MobileSearchScreen` |
+| Deals page | `/shop?deals=1` → `MobileDealsTab` |
+
+`shopUrl()` in `lib/routes.ts` — `category`, `search`, `deals`, `listing`, filters as query params.
+
+---
+
+## 2. Orders — FE + BE contract
+
+**Backend** (`store/src/modules/order/`):
+
+- New customer orders: `status: "pending"`, `paymentStatus: "pending"` (COD and online until confirmed).
+- Customer **cancel:** only when `status === "pending"` (`cancelOrder` in `order.service.js`).
+- Admin status transitions: validation in `order.validation.js` — do not reintroduce customer-cancel after confirmed or auto-confirm on COD without product approval.
+
+**Frontend** (`ecomx`):
+
+- Status labels / transitions: `lib/Constant.ts`, `components/Orders.tsx`, `components/store/OrderDetailClient.tsx`, admin `app/(admin)/admin/orders/[id]/page.tsx`.
+- Must match API responses; never assume paid = confirmed.
+
+**When changing order status rules:** update BE validation + service, then FE constants and both customer + admin UIs in the same PR or paired PRs.
+
+---
+
+## 3. Push notifications — FE + BE contract
+
+**Backend** (`store/src/modules/push/`):
+
+- FCM send path; templates in `push-templates.js`.
+- Register/revoke customer device tokens; avoid duplicate active tokens per customer where implemented.
+
+**Frontend** (`ecomx`):
+
+- `lib/firebase/register-push.ts`, `public/firebase-messaging-sw.js` (generated via `scripts/write-firebase-sw.cjs`).
+- Foreground: read `data.title` / `data.body` in `onMessage`.
+- Re-enable flow: unsubscribe + retry `getToken` after user turns notifications back on.
+
+**Deploy:** Frontend rebuild for SW; backend deploy for CORS/token routes and payload shape.
+
+---
+
+## 4. Auth / OTP (FE + BE)
+
+- WhatsApp / MSG91 / email OTP: see `ecomx/spec/whatsapp-otp-spec.md` and `store/spec/whatsapp-otp-spec.md`.
+- Phone OTP must not break email/password or Google paths.
+
+---
+
+## 5. Agent checklists
+
+### Mobile web UI (FE)
+
+1. Test **light and dark** (Account → Appearance).
+2. Tab bar visible on **cart**, deals FAB size, shop listing + deals.
+3. `npx tsc --noEmit` or `npm run build` in `ecomx/`.
+
+### Order / push (FE + BE)
+
+1. BE: hit cancel + admin transition endpoints on a **pending** test order.
+2. FE: customer orders list + detail; admin order detail.
+3. Push: one registration per browser; foreground toast on data payload.
+
+### Documentation
+
+1. Append dated notes to `ecomx/spec/mobile-web-agent-changelog.md` for UI-only deltas.
+2. Update **this file** and `store/spec/agent-sync-fe-be.md` when contracts or flags change.
+
+---
+
+## 6. Changelog pointer
+
+Incremental mobile UI history: [`mobile-web-agent-changelog.md`](./mobile-web-agent-changelog.md).
