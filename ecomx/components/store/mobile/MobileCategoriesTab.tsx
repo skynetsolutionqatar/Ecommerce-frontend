@@ -64,7 +64,7 @@ export default function MobileCategoriesTab({
 
   const [sortOpen, setSortOpen] = useState(false);
   const [filterOpen, setFilterOpen] = useState(false);
-  const [sort, setSort] = useState<MobileListingSort>(() => parseMobileListingSort(searchParams));
+  const sort = useMemo<MobileListingSort>(() => parseMobileListingSort(searchParams), [searchParams]);
   const [filterDraft, setFilterDraft] = useState<MobileListingFilters>(() =>
     mobileListingFiltersFromParams(searchParams)
   );
@@ -215,13 +215,10 @@ export default function MobileCategoriesTab({
   }, [requested, categories, roots, router]);
 
   useEffect(() => {
-    setSort(parseMobileListingSort(searchParams));
-    setFilterDraft(mobileListingFiltersFromParams(searchParams));
     if (paneRef.current) paneRef.current.scrollTop = 0;
   }, [searchParams, selectedDepartmentId]);
 
   const onSortChange = (next: MobileListingSort) => {
-    setSort(next);
     router.replace(buildCategoryUrl(next, appliedFilters), { scroll: false });
   };
 

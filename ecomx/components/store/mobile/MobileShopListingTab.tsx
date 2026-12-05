@@ -58,7 +58,7 @@ export default function MobileShopListingTab({
 
   const [sortOpen, setSortOpen] = useState(false);
   const [filterOpen, setFilterOpen] = useState(false);
-  const [sort, setSort] = useState<MobileListingSort>(() => parseMobileListingSort(searchParams));
+  const sort = useMemo<MobileListingSort>(() => parseMobileListingSort(searchParams), [searchParams]);
   const [filterDraft, setFilterDraft] = useState<MobileListingFilters>(() =>
     mobileListingFiltersFromParams(searchParams)
   );
@@ -149,13 +149,7 @@ export default function MobileShopListingTab({
     [categoryId, search]
   );
 
-  useEffect(() => {
-    setSort(parseMobileListingSort(searchParams));
-    setFilterDraft(mobileListingFiltersFromParams(searchParams));
-  }, [searchParams]);
-
   const onSortChange = (next: MobileListingSort) => {
-    setSort(next);
     router.replace(buildListingUrl(next, appliedFilters), { scroll: false });
   };
 

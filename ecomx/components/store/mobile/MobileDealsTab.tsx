@@ -68,7 +68,7 @@ export default function MobileDealsTab({
   const searchParams = useSearchParams();
   const [sortOpen, setSortOpen] = useState(false);
   const [filterOpen, setFilterOpen] = useState(false);
-  const [sort, setSort] = useState<MobileListingSort | "discount">(() => parseDealsSort(searchParams));
+  const sort = useMemo<MobileListingSort | "discount">(() => parseDealsSort(searchParams), [searchParams]);
   const [filterDraft, setFilterDraft] = useState<MobileListingFilters>(() =>
     mobileListingFiltersFromParams(searchParams)
   );
@@ -122,13 +122,7 @@ export default function MobileDealsTab({
     []
   );
 
-  useEffect(() => {
-    setSort(parseDealsSort(searchParams));
-    setFilterDraft(mobileListingFiltersFromParams(searchParams));
-  }, [searchParams]);
-
   const onSortChange = (next: MobileListingSort) => {
-    setSort(next);
     router.replace(buildDealsUrl(next, appliedFilters), { scroll: false });
   };
 
