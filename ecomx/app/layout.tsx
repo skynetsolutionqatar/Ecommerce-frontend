@@ -20,6 +20,8 @@ const client = getClientConfig();
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
+  /** Pinch-zoom in stays allowed (a11y); this stops phones shrinking the page below 1x when something overflows. */
+  minimumScale: 1,
   viewportFit: "cover",
   /** Keeps `position: fixed` bottom tab bar aligned when the browser UI shows/hides. */
   interactiveWidget: "resizes-content",

@@ -343,6 +343,7 @@ html:not(:has(.admin-shell)) {
     max-width: 100%;
     min-height: 100dvh;
     overflow-x: hidden;
+    overflow-x: clip; /* clip cannot be scrolled or widen the layout viewport; hidden is the fallback */
     -webkit-text-size-adjust: 100%;
     --store-max-width: 100%;
   }
@@ -352,6 +353,7 @@ html:not(:has(.admin-shell)) {
     max-width: 100%;
     min-height: 100dvh;
     overflow-x: hidden;
+    overflow-x: clip;
     -webkit-overflow-scrolling: touch;
   }
 
