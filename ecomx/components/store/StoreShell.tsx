@@ -1,7 +1,8 @@
 "use client";
 
-import { Suspense, type ReactNode } from "react";
+import { Suspense, useEffect, type ReactNode } from "react";
 import dynamic from "next/dynamic";
+import { ROUTES } from "@/lib/routes";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import MobileConfirmDialog from "@/components/store/mobile/MobileConfirmDialog";
@@ -54,6 +55,12 @@ export default function StoreShell({ children }: { children: ReactNode }) {
   const pathname = usePathname() ?? "/";
   const showMobileTabBar = shouldShowMobileTabBar(pathname);
   const cartCount = cart.reduce((sum, item) => sum + item.qty, 0);
+  const onCheckoutRoute =
+    pathname === ROUTES.checkout || pathname.startsWith(`${ROUTES.checkout}/`);
+
+  useEffect(() => {
+    if (onCheckoutRoute) setCartOpen(false);
+  }, [onCheckoutRoute, setCartOpen]);
 
   return (
     <div className="store-shell store-shell--mobile-web flex min-h-0 w-full min-w-0 max-w-full flex-1 flex-col self-stretch">
@@ -117,7 +124,7 @@ export default function StoreShell({ children }: { children: ReactNode }) {
         </Suspense>
       ) : null}
 
-      {cartOpen ? (
+      {cartOpen && !onCheckoutRoute ? (
         <Suspense fallback={null}>
           <CartDrawer
             cart={cart}

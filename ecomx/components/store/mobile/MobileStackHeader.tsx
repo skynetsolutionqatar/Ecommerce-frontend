@@ -8,10 +8,12 @@ export default function MobileStackHeader({
   onBack,
   onHome,
   title,
+  subtitle,
 }: {
   onBack: () => void;
   onHome: () => void;
   title?: string;
+  subtitle?: string;
 }) {
   return (
     <header
@@ -19,7 +21,10 @@ export default function MobileStackHeader({
     >
       <MobileBackHomeButtons onBack={onBack} onHome={onHome} variant="bar" />
       {title ? (
-        <h1 className="mobile-chrome-title min-w-0 flex-1 truncate text-base font-bold">{title}</h1>
+        <div className="min-w-0 flex-1">
+          <h1 className="mobile-chrome-title truncate text-base font-bold">{title}</h1>
+          {subtitle ? <p className="mobile-chrome-muted truncate text-xs">{subtitle}</p> : null}
+        </div>
       ) : (
         <span className="flex-1" aria-hidden />
       )}

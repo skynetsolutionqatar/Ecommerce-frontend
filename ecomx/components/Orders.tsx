@@ -14,6 +14,7 @@ import { formatDate, formatPrice } from "@/lib/utils";
 import { productImageSurfaceClass } from "@/lib/store/product-image-utils";
 import { orderTotal, type ApiOrder } from "@/types/order.types";
 import CancelOrderDialog from "@/components/store/CancelOrderDialog";
+import MobileOrdersScreen from "@/components/store/mobile/MobileOrdersScreen";
 import StoreAccountLayout from "@/components/store/StoreAccountNav";
 import { useAuthStore } from "@/store/auth.store";
 
@@ -339,7 +340,9 @@ export default function OrdersPage({
   );
 
   return (
-    <div className={`${tw.pageTopOffset} mobile-canvas-bg min-h-screen pb-24`}>
+    <>
+      <MobileOrdersScreen onLoginOpen={onLoginOpen} />
+      <div className={`${tw.pageTopOffset} mobile-canvas-bg hidden min-h-screen pb-24 md:block`}>
       <div className="mx-auto max-w-[1200px] px-4 pt-2 sm:px-6">
         <button type="button" onClick={onBack} className={`${tw.storeBackLink} mb-4`}>
           <Icons.ChevronLeft /> Back
@@ -368,6 +371,7 @@ export default function OrdersPage({
         onConfirm={handleConfirmCancel}
         loading={cancel.isPending}
       />
-    </div>
+      </div>
+    </>
   );
 }

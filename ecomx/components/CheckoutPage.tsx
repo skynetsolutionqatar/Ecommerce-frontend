@@ -941,7 +941,7 @@ export default function CheckoutPage({
   if (cart.length === 0) {
     return (
       <>
-        <div className="mobile-checkout flex min-h-[100dvh] flex-col bg-[#f1f3f6] px-4 md:hidden">
+        <div className="mobile-checkout fixed inset-0 z-[152] flex min-h-[100dvh] flex-col bg-[#f1f3f6] px-4 md:hidden">
           <h1 className="pt-[max(16px,env(safe-area-inset-top))] text-[18px] font-extrabold text-gray-900">Checkout</h1>
           <div className="flex flex-1 flex-col items-center justify-center pb-16 text-center">
             <p className="text-lg font-extrabold text-gray-900">Nothing to check out</p>

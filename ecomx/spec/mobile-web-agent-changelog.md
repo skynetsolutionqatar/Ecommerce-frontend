@@ -5,6 +5,33 @@ Track incremental mobile storefront (`store-shell--mobile-web`) changes.
 
 ---
 
+## 2026-12-07 — PDP footer: standalone buttons (dark mode)
+
+- **`MobileProductPurchaseFooter`:** Removed full-width chrome bar (`mobile-chrome-header-bg`, border, blur). Transparent shell — only **Add to Cart** / **Buy Now** pills above tab bar (no black strip in dark appearance).
+
+---
+
+## 2026-12-07 — Mobile accent: navy except Deals FAB
+
+- Removed orange `#fb641b` from filter sheet (category checkboxes, **Apply** CTA) and filter toolbar count badge → `--mobile-cta` / `Colors.base_color`. **Deals** tab FAB `#ea580c` unchanged.
+
+---
+
+## 2026-12-07 — Filter category checkboxes + Flipkart PDP footer
+
+- **Filter sheet → Category:** Checkboxes use **store base/navy** accent (`#0a255d` / `--mobile-cta`), not orange; **Apply** + filter count badge match base color. Orange reserved for **Deals** tab FAB only (`#ea580c`).
+- **PDP (phone):** Sticky `MobileProductPurchaseFooter` above tab bar; button **style/colors match** prior in-panel CTAs (navy **Add to Cart** + cart icon, charcoal **⚡ Buy Now**). In-page CTAs hidden on `max-md`; desktop panel unchanged.
+
+---
+
+## 2026-12-07 — Mobile PDP cart, checkout navigation, orders list
+
+- **Add to cart (PDP / shop):** No longer auto-opens cart overlay; toast **Added to cart** (`StoreProvider.handleAddToCart`). **Buy now** still goes to checkout.
+- **Cart → checkout:** `router.replace(ROUTES.checkout)` from phone cart (avoids stacking product + checkout in history). Cart overlay hidden on `/checkout`; checkout uses `fixed inset-0 z-[152]`. Checkout back on phone reopens cart + `backOrHome`.
+- **My orders (phone):** `MobileOrdersScreen` + `MobileOrderListCard` / `MobileOrderStatusPill` — parity with `ecommerce-mobile-app` (horizontal status filters, card layout, delivered invoice download). Desktop `Orders.tsx` unchanged (`md:` block).
+
+---
+
 ## 2026-12-06 — Mobile bootstrap scripts + Account admin entry
 
 - **React 19 / Next 16:** `MOBILE_APPEARANCE_BOOTSTRAP_SCRIPT` + `MOBILE_VIEWPORT_BOOTSTRAP_SCRIPT` moved from `(store)/layout` (`next/script` `beforeInteractive` in nested layout) to **root** `app/layout.tsx` as inline `<script dangerouslySetInnerHTML>` at start of `<body>` — fixes dev console error; keeps pre-hydration appearance/viewport behavior.
@@ -35,7 +62,7 @@ Track incremental mobile storefront (`store-shell--mobile-web`) changes.
 
 ## 2026-12-06 — Filter count badge (Flipkart-style)
 
-- **`MobileShopListingToolbar`:** Red count pill on the filter (`SlidersHorizontal`) icon when applied filters &gt; 0 (`#e23744`, capped `9+`).
+- **`MobileShopListingToolbar`:** Count pill on the filter icon when applied filters &gt; 0 (`--mobile-cta` navy, capped `9+`).
 - **`countMobileListingFilters`:** Category section (+1 when dept/subcategory active) plus each offer/price/brand; category still counts alongside offers on a category URL (e.g. Consumables + New arrivals = **2**). Lone category browse (URL dept only, no other filters) stays **0**.
 
 ---

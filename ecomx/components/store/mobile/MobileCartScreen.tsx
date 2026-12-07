@@ -132,8 +132,7 @@ export default function MobileCartScreen({
       showInfo("Remove or update unavailable items before checkout.");
       return;
     }
-    onClose();
-    router.push(ROUTES.checkout);
+    router.replace(ROUTES.checkout);
   };
 
   const saveForLater = (item: CartItem) => {

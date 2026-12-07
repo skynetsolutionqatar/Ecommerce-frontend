@@ -50,6 +50,7 @@ export function shouldHideStoreHeaderOnMobile(pathname: string): boolean {
     pathname === "/" ||
     pathname === "/shop" ||
     pathname === "/checkout" ||
+    pathname === "/orders" ||
     pathname === "/account" ||
     pathname.startsWith("/account/") ||
     isMobileStackRoute(pathname)

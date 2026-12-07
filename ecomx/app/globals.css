@@ -1074,7 +1074,7 @@ html:not(:has(.admin-shell)) {
     justify-content: center;
     border-radius: 9999px;
     border: 1.5px solid var(--mobile-chrome-toolbar-bg, #fff);
-    background: #e23744;
+    background: var(--mobile-cta);
     padding: 0 4px;
     font-size: 10px;
     font-weight: 800;

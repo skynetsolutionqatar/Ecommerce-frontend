@@ -394,11 +394,14 @@ export function MobileShopFilterSheet({
               <li>
                 <label className="flex items-center gap-3 py-2">
                   <input
-                    type="radio"
-                    name="filter-department"
-                    checked={!draft.categoryId}
-                    onChange={() => onDraft({ ...draft, categoryId: undefined, subcategoryId: undefined })}
-                    className="h-4 w-4 accent-[#0a255d]"
+                    type="checkbox"
+                    checked={!draft.categoryId && !draft.subcategoryId}
+                    onChange={(e) => {
+                      if (e.target.checked) {
+                        onDraft({ ...draft, categoryId: undefined, subcategoryId: undefined });
+                      }
+                    }}
+                    className="h-4 w-4 rounded accent-[#0a255d]"
                   />
                   <span className="mobile-filter-sheet__option text-sm font-semibold">All categories</span>
                 </label>
@@ -407,11 +410,16 @@ export function MobileShopFilterSheet({
                 <li key={c.id}>
                   <label className="flex items-center gap-3 py-2">
                     <input
-                      type="radio"
-                      name="filter-department"
+                      type="checkbox"
                       checked={draft.categoryId === c.id && !draft.subcategoryId}
-                      onChange={() => onDraft({ ...draft, categoryId: c.id, subcategoryId: undefined })}
-                      className="h-4 w-4 accent-[#0a255d]"
+                      onChange={(e) => {
+                        if (e.target.checked) {
+                          onDraft({ ...draft, categoryId: c.id, subcategoryId: undefined });
+                        } else {
+                          onDraft({ ...draft, categoryId: undefined, subcategoryId: undefined });
+                        }
+                      }}
+                      className="h-4 w-4 rounded accent-[#0a255d]"
                     />
                     <span className="mobile-filter-sheet__option text-sm font-semibold">{c.name}</span>
                   </label>
@@ -427,11 +435,15 @@ export function MobileShopFilterSheet({
                       <li key={c.id}>
                         <label className="flex items-center gap-3 py-2">
                           <input
-                            type="radio"
-                            name="filter-subcategory"
+                            type="checkbox"
                             checked={draft.subcategoryId === c.id}
-                            onChange={() => onDraft({ ...draft, subcategoryId: c.id })}
-                            className="h-4 w-4 accent-[#0a255d]"
+                            onChange={(e) =>
+                              onDraft({
+                                ...draft,
+                                subcategoryId: e.target.checked ? c.id : undefined,
+                              })
+                            }
+                            className="h-4 w-4 rounded accent-[#0a255d]"
                           />
                           <span className="mobile-filter-sheet__option text-sm">{c.name}</span>
                         </label>
@@ -518,7 +530,8 @@ export function MobileShopFilterSheet({
         <button
           type="button"
           onClick={onApply}
-          className="min-w-[120px] rounded-sm border-0 bg-[#fb641b] px-6 py-2.5 text-sm font-bold text-white shadow-sm"
+          className="min-w-[120px] rounded-sm border-0 px-6 py-2.5 text-sm font-bold text-white shadow-sm"
+          style={{ background: Colors.base_color }}
         >
           Apply
         </button>

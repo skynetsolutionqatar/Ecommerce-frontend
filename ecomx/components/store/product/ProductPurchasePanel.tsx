@@ -235,7 +235,7 @@ export default function ProductPurchasePanel({
           />
         </>
       ) : (
-      <div className="flex flex-col gap-2.5 sm:flex-row">
+      <div className="hidden flex-col gap-2.5 sm:flex-row md:flex">
         <button
           type="button"
           onClick={addToCart}
@@ -246,7 +246,6 @@ export default function ProductPurchasePanel({
           <svg
             className="h-[18px] w-[18px] md:h-4 md:w-4"
             viewBox="0 0 24 24"
-            //viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
             strokeWidth="2"
@@ -266,7 +265,7 @@ export default function ProductPurchasePanel({
           className="flex min-h-[44px] w-full flex-1 items-center justify-center gap-2 rounded-lg border-0 px-4 py-3.5 text-[15px] font-bold text-white cursor-pointer transition-colors hover:bg-gray-800 disabled:cursor-not-allowed disabled:opacity-50 sm:min-h-0 sm:py-3 sm:text-[14px]"
           style={{ background: "#111827" }}
         >
-          {buying ? "Processing..." : "⚡ Buy Now"}
+          {buying ? "Processing..." : "Buy Now"}
         </button>
       </div>
       )}

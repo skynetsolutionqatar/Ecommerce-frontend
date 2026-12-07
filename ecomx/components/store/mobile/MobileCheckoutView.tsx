@@ -115,7 +115,7 @@ export default function MobileCheckoutView({
   onPaymentMethod: (id: CheckoutPaymentMethodId) => void;
 }) {
   return (
-    <div className="mobile-checkout mobile-canvas-bg flex min-h-[100dvh] flex-col">
+    <div className="mobile-checkout mobile-canvas-bg fixed inset-0 z-[152] flex min-h-[100dvh] flex-col overflow-hidden">
       <header className="mobile-chrome-header flex items-center gap-2 border-b px-2 pb-3 pt-[max(10px,env(safe-area-inset-top))]">
         <button type="button" onClick={onBack} className="mobile-chrome-icon-btn flex h-11 w-11 items-center justify-center rounded-full border-0 bg-transparent" aria-label="Back">
           <ChevronLeft className="h-6 w-6" strokeWidth={2.2} />
@@ -128,6 +128,7 @@ export default function MobileCheckoutView({
         </div>
       </header>
 
+      <div className="mobile-scroll-pane min-h-0 flex-1 overflow-y-auto overscroll-contain">
       <div className="flex flex-col gap-3 px-4 pb-28 pt-3.5">
         {!isLoggedIn ? (
           <div className="flex items-center gap-3 rounded-xl border border-gray-200 bg-white p-4">
@@ -273,8 +274,9 @@ export default function MobileCheckoutView({
           {submitError ? <p className="mt-2 text-xs font-medium text-red-600">{submitError}</p> : null}
         </section>
       </div>
+      </div>
 
-      <footer className="fixed inset-x-0 bottom-0 z-[120] flex items-center gap-3.5 rounded-t-2xl border-t border-gray-200 bg-white px-4 pb-[max(14px,env(safe-area-inset-bottom))] pt-3.5 md:hidden">
+      <footer className="relative z-10 flex shrink-0 items-center gap-3.5 rounded-t-2xl border-t border-gray-200 bg-white px-4 pb-[max(14px,env(safe-area-inset-bottom))] pt-3.5 md:hidden">
         <div>
           <p className="text-xs text-gray-500">Total</p>
           <p className="text-xl font-extrabold leading-6">{formatPrice(toPay)}</p>

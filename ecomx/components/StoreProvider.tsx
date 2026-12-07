@@ -12,7 +12,7 @@ import {
 import { trackGuestActivityIfAnonymous } from "@/lib/store/guest-activity-helpers";
 import { useRouter } from "next/navigation";
 import { fetchProduct } from "@/lib/api/product.api";
-import { showError } from "@/lib/toast";
+import { showError, showSuccess } from "@/lib/toast";
 import { confirmRemoval } from "@/lib/store/confirm-dialog";
 import { clearCheckoutAddress } from "@/lib/store/checkout-address-cache";
 import { isPhoneViewport } from "@/lib/store/mobile-chrome";
@@ -160,7 +160,7 @@ export default function StoreProvider({ children }: { children: ReactNode }) {
       }
       void (async () => {
         const ok = await addToCart(product, color, size, qty);
-        if (ok) setCartOpen(true);
+        if (ok) showSuccess("Added to cart");
       })();
     },
     [addToCart, router]
@@ -176,7 +176,7 @@ export default function StoreProvider({ children }: { children: ReactNode }) {
       if (!ok) return false;
 
       setCartOpen(false);
-      router.push(ROUTES.checkout);
+      router.replace(ROUTES.checkout);
       return true;
     },
     [buyNow, router]

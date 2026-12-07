@@ -11,6 +11,7 @@ import ProductGallery from "@/components/store/product/ProductGallery";
 import ProductPurchasePanel from "@/components/store/product/ProductPurchasePanel";
 import ProductReviewsSection from "@/components/store/product/ProductReviewsSection";
 import RelatedProductsSection from "@/components/store/product/RelatedProductsSection";
+import MobileProductPurchaseFooter from "@/components/store/mobile/MobileProductPurchaseFooter";
 import { useStore } from "@/components/StoreProvider";
 import { useProductGallery } from "@/hooks/useProductGallery";
 import { useProductPurchase } from "@/hooks/useProductPurchase";
@@ -94,7 +95,7 @@ export default function ProductPage({
 
   return (
     <div
-      className="min-h-screen pb-24 max-md:pt-0 md:pb-10 md:pt-[var(--page-top)]"
+      className="min-h-screen max-md:pb-[calc(var(--mobile-tab-bar-footprint,88px)+76px)] max-md:pt-0 md:pb-10 md:pt-[var(--page-top)]"
       style={{ background: "#f1f3f6" }}
     >
       <div className={`${tw.storeContainer} flex flex-col gap-3 max-md:max-w-none max-md:px-0 max-md:pt-0 md:pt-4`}>
@@ -167,6 +168,16 @@ export default function ProductPage({
           />
         </LazyMount>
       </div>
+
+      {!product.quoteOnly ? (
+        <MobileProductPurchaseFooter
+          outOfStock={purchase.outOfStock}
+          buying={purchase.buying}
+          added={purchase.added}
+          onAddToCart={purchase.addToCart}
+          onBuyNow={() => void purchase.buyNow()}
+        />
+      ) : null}
 
       {reviewEligibility.reviewableOrder ? (
         <WriteReviewModal

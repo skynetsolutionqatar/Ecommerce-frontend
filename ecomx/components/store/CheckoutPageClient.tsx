@@ -4,7 +4,8 @@ import { useCallback } from "react";
 import CheckoutPage from "@/components/CheckoutPage";
 import { useStore } from "@/components/StoreProvider";
 import { useRouter } from "next/navigation";
-import { ROUTES } from "@/lib/routes";
+import { backOrHome } from "@/lib/store/store-navigation";
+import { isPhoneViewport } from "@/lib/store/mobile-chrome";
 import { getApiErrorMessage } from "@/lib/api/errors";
 import { useMyOrderMutations } from "@/hooks/useOrders";
 import { selectIsAuthenticated, useAuthStore } from "@/store/auth.store";
@@ -12,7 +13,7 @@ import type { PlaceOrderPayload } from "@/types/order.types";
 
 export default function CheckoutPageClient() {
   const router = useRouter();
-  const { cart, setLoginOpen, refreshCart, updateCart, removeFromCart } = useStore();
+  const { cart, setLoginOpen, setCartOpen, refreshCart, updateCart, removeFromCart } = useStore();
   const { place } = useMyOrderMutations();
   const isLoggedIn = useAuthStore(selectIsAuthenticated);
   const user = useAuthStore((s) => s.user);
@@ -37,7 +38,14 @@ export default function CheckoutPageClient() {
   return (
     <CheckoutPage
       cart={cart}
-      onBack={() => router.back()}
+      onBack={() => {
+        if (isPhoneViewport()) {
+          setCartOpen(true);
+          backOrHome(router);
+          return;
+        }
+        router.back();
+      }}
       isLoggedIn={isLoggedIn}
       onLoginOpen={() => setLoginOpen(true)}
       onPlaceOrder={handlePlaceOrder}
