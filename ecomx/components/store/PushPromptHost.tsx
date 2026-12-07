@@ -16,7 +16,6 @@ function loginPromptStorageKey(userId: string) {
  */
 export default function PushPromptHost() {
   const isAuthenticated = useAuthStore(selectIsAuthenticated);
-  const isHydrated = useAuthStore((s) => s.isHydrated);
   const userId = useAuthStore((s) => s.user?.id);
   const [open, setOpen] = useState(false);
   const { status } = useWebPushStatus();
@@ -41,30 +40,6 @@ export default function PushPromptHost() {
     window.addEventListener(PUSH_PROMPT_OPEN_EVENT, onOpen);
     return () => window.removeEventListener(PUSH_PROMPT_OPEN_EVENT, onOpen);
   }, [isAuthenticated, status, userId]);
-
-  useEffect(() => {
-    if (!isWebPushEnabled() || !isHydrated || !isAuthenticated || !userId) return;
-    if (status === "on" || status === "unconfigured") return;
-
-    let prompted = false;
-    try {
-      prompted = sessionStorage.getItem(loginPromptStorageKey(userId)) === "1";
-    } catch {
-      return;
-    }
-    if (prompted) return;
-
-    const timer = window.setTimeout(() => {
-      setOpen(true);
-      try {
-        sessionStorage.setItem(loginPromptStorageKey(userId), "1");
-      } catch {
-        /* ignore */
-      }
-    }, 800);
-
-    return () => window.clearTimeout(timer);
-  }, [userId, isHydrated, isAuthenticated, status]);
 
   useEffect(() => {
     if (status === "on") setOpen(false);

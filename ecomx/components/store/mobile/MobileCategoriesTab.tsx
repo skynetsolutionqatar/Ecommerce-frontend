@@ -20,6 +20,7 @@ import {
 } from "@/components/store/mobile/MobileShopListingChrome";
 import StoreProductCard from "@/components/store/StoreProductCard";
 import { MobileProductGridCardSkeleton } from "@/components/store/mobile/MobileSkeletons";
+import { useMobileListingFacets } from "@/hooks/useMobileListingFacets";
 import { useMobileShopViewMode } from "@/hooks/useMobileShopViewMode";
 import { useCategories, STORE_CATEGORY_QUERY } from "@/hooks/useCategories";
 import { useCategoryScopeProducts } from "@/hooks/useCategoryScopeProducts";
@@ -157,6 +158,35 @@ export default function MobileCategoriesTab({
     if (fromProducts.length) return fromProducts;
     return catalogBrands.slice(0, 16);
   }, [catalogBrands, products]);
+
+  const facetScopeIds = useMemo(
+    () =>
+      resolveMobileListingScopeIds(categories, {
+        routeCategoryId: selectedDepartmentId,
+        routeIsDepartment: Boolean(selectedDepartmentId),
+        categoryFilterIds: undefined,
+      }),
+    [categories, selectedDepartmentId]
+  );
+
+  const facetQuery = useMemo(
+    () => ({
+      status: PRODUCT_STATUS.ACTIVE,
+      limit: 200,
+      ...(searchQ ? { search: searchQ } : {}),
+    }),
+    [searchQ]
+  );
+
+  const facets = useMobileListingFacets({
+    enabled: filterOpen,
+    categories,
+    departmentIds: roots.map((c) => c._id),
+    subcategoryIds: filterSubcategories.map((c) => c.id),
+    scopeIds: facetScopeIds,
+    facetQuery,
+    fallbackProducts: products,
+  });
 
   const activeFilterCount = useMemo(
     () =>
@@ -363,6 +393,7 @@ export default function MobileCategoriesTab({
         brands={brands}
         departments={filterDepartments}
         subcategories={filterSubcategories}
+        facets={facets}
         draft={filterOpen ? filterDraft : { ...appliedFilters, categoryId: selectedDepartmentId }}
         onDraft={setFilterDraft}
         onClose={() => setFilterOpen(false)}

@@ -5,6 +5,23 @@ Track incremental mobile storefront (`store-shell--mobile-web`) changes.
 
 ---
 
+## 2026-12-07 — Push enable errors: no global toast
+
+- **`OrderPushSettingsPanel`:** Removed `showError` / `showSuccess` toasts for push toggle (they covered shop/checkout). Success/failure copy is **inline** in the notifications panel/sheet only.
+- **Silent re-sync** when status is **Turn on** (`granted` but no saved token) — auto `registerWebPushNotifications({ silent: true })` once per open; no permission prompt.
+- **`PushPromptHost`:** Dropped automatic post-login sheet (~800 ms); sheet still opens from **Account → Notifications**, checkout order prompt, and `requestOpenPushPrompt`.
+
+---
+
+## 2026-12-07 — Shop filter facet counts (Flipkart-style)
+
+- **`lib/store/mobile-listing-filter-facets.ts`** — client facet counts from a scoped product slice (`buildDepartmentScopeMap`, `buildMobileListingFacetCounts`, `formatFacetCount`, `flipkartSeeProductsLabel`).
+- **`useMobileListingFacetProducts`** + **`useMobileListingFacets`** — fetch up to 200 products for facet math when the filter sheet opens (`enabled: filterOpen`); scope excludes active `catfilter` so option counts reflect route/search context.
+- **`MobileShopFilterSheet`:** Per-row counts for departments, subcategories, brands, offers, under-QAR-300; footer **See N products** from `resultCount`.
+- Wired on **`MobileShopListingTab`**, **`MobileDealsTab`** (`hasDiscount: true` facet query), **`MobileCategoriesTab`** (brand list + counts from `facets.brands`).
+
+---
+
 ## 2026-12-07 — Account saved addresses (mobile, app parity)
 
 - **`MobileAccountAddressesScreen`** + **`SavedAddressCard`** — same compact list as `ecommerce-mobile-app` (`account/addresses.tsx`): header subtitle “N saved”, **Add new address**, glass cards (label, default badge, name, phone, one-line address, Set default / Edit / Remove).

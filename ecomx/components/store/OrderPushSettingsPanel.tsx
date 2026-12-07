@@ -1,46 +1,73 @@
 "use client";
 
 import { Bell, Loader2 } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { useWebPushStatus } from "@/hooks/useWebPushStatus";
 import { webPushUnsupportedHint } from "@/lib/firebase/push-platform-hints";
-import { showError, showSuccess } from "@/lib/toast";
+import type { PushRegisterResult } from "@/lib/firebase/register-push";
+
+function pushFailureCopy(result: PushRegisterResult): string | null {
+  switch (result) {
+    case "denied":
+      return "Allow notifications in your browser site settings, then try again.";
+    case "unsupported":
+      return webPushUnsupportedHint() ?? "This browser does not support web push.";
+    case "disabled":
+      return "Push is not configured on this store yet.";
+    case "dismissed":
+      return "Notification permission was not granted. Try again.";
+    case "error":
+      return "Could not register this device. Check your connection, stay signed in, then try again.";
+    default:
+      return null;
+  }
+}
 
 export default function OrderPushSettingsPanel({ dense = false }: { dense?: boolean }) {
   const { status, label, busy, enablePush, disablePush } = useWebPushStatus();
   const enabled = status === "on";
+  const [inlineNote, setInlineNote] = useState<{ tone: "ok" | "warn"; text: string } | null>(null);
+  const silentSyncAttempted = useRef(false);
+
+  /** Permission granted but token not saved — retry quietly (no shop-wide toast). */
+  useEffect(() => {
+    if (status !== "sync" || busy) return;
+    if (silentSyncAttempted.current) return;
+    silentSyncAttempted.current = true;
+    void (async () => {
+      const result = await enablePush({ silent: true, requestPermission: false });
+      if (result === "registered") {
+        setInlineNote({ tone: "ok", text: "Order notifications are on for this device." });
+      }
+    })();
+  }, [status, busy, enablePush]);
+
+  useEffect(() => {
+    if (status === "on") silentSyncAttempted.current = false;
+  }, [status]);
 
   const onToggle = async () => {
     if (busy) return;
+    setInlineNote(null);
     if (enabled) {
       await disablePush();
-      showSuccess("Order notifications turned off on this device.");
+      setInlineNote({ tone: "ok", text: "Order notifications turned off on this device." });
       return;
     }
     const result = await enablePush();
     if (result === "registered") {
-      showSuccess("Order notifications are on for this device.");
+      setInlineNote({ tone: "ok", text: "Order notifications are on for this device." });
       return;
     }
-    if (result === "denied") {
-      showError("Allow notifications in your browser site settings, then try again.");
-    } else if (result === "unsupported") {
-      showError(webPushUnsupportedHint() ?? "This browser does not support web push.");
-    } else if (result === "disabled") {
-      showError("Push is not configured on this store yet.");
-    } else if (result === "dismissed") {
-      showError("Notification permission was not granted. Try again.");
-    } else if (result === "error") {
-      showError(
-        "Could not enable notifications. Check your connection, stay signed in, then try again."
-      );
-    }
+    const copy = pushFailureCopy(result);
+    if (copy) setInlineNote({ tone: "warn", text: copy });
   };
 
   const statusNote =
     status === "blocked"
       ? "Blocked in browser settings — allow notifications for this site, then turn on below."
       : status === "sync"
-        ? "Browser allows alerts — turn on to register this device again."
+        ? "Browser allows alerts — registering this device…"
         : status === "unsupported"
           ? webPushUnsupportedHint() ?? "Use Chrome or Edge on desktop/Android for alerts."
           : status === "unconfigured"
@@ -57,6 +84,16 @@ export default function OrderPushSettingsPanel({ dense = false }: { dense?: bool
           <div className="min-w-0">
             <p className="text-sm font-bold text-gray-900">Push on this device</p>
             <p className="mt-0.5 text-xs leading-relaxed text-gray-500">{statusNote}</p>
+            {inlineNote ? (
+              <p
+                className={`mt-2 text-xs leading-relaxed ${
+                  inlineNote.tone === "ok" ? "text-emerald-700" : "text-amber-800"
+                }`}
+                role="status"
+              >
+                {inlineNote.text}
+              </p>
+            ) : null}
           </div>
         </div>
         <button

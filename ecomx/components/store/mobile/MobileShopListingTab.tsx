@@ -19,6 +19,7 @@ import {
   parseMobileListingSort,
   type MobileListingSort,
 } from "@/components/store/mobile/MobileShopListingChrome";
+import { useMobileListingFacets } from "@/hooks/useMobileListingFacets";
 import { useMobileShopViewMode } from "@/hooks/useMobileShopViewMode";
 import { useCategories, STORE_CATEGORY_QUERY } from "@/hooks/useCategories";
 import { useCategoryScopeProducts } from "@/hooks/useCategoryScopeProducts";
@@ -123,6 +124,25 @@ export default function MobileShopListingTab({
     [appliedFilters, search, sortQuery]
   );
 
+  const facetScopeIds = useMemo(
+    () =>
+      resolveMobileListingScopeIds(categories, {
+        routeCategoryId: categoryId,
+        routeIsDepartment: isDepartment,
+        categoryFilterIds: undefined,
+      }),
+    [categories, categoryId, isDepartment]
+  );
+
+  const facetQuery = useMemo(
+    () => ({
+      status: PRODUCT_STATUS.ACTIVE,
+      limit: 200,
+      ...(search ? { search } : {}),
+    }),
+    [search]
+  );
+
   const useScopedListing = Boolean(scopeIds?.length);
   const scopedProducts = useCategoryScopeProducts(scopeIds, query, useScopedListing);
   const flatProducts = useProducts(query, !useScopedListing);
@@ -131,6 +151,16 @@ export default function MobileShopListingTab({
   const { isLoading, isError, refetch } = activeQuery;
   const products = activeQuery.data?.products ?? [];
   const resultCount = activeQuery.data?.pagination?.total ?? products.length;
+
+  const facets = useMobileListingFacets({
+    enabled: filterOpen,
+    categories,
+    departmentIds: departmentRoots.map((c) => c._id),
+    subcategoryIds: filterSubcategories.map((c) => c.id),
+    scopeIds: facetScopeIds,
+    facetQuery,
+    fallbackProducts: products,
+  });
 
   const activeFilterCount = useMemo(
     () =>
@@ -296,6 +326,7 @@ export default function MobileShopListingTab({
         brands={[]}
         departments={filterDepartments}
         subcategories={filterSubcategories}
+        facets={facets}
         draft={filterOpen ? filterDraft : { ...appliedFilters, categoryId: appliedDepartmentId }}
         onDraft={setFilterDraft}
         onClose={() => setFilterOpen(false)}

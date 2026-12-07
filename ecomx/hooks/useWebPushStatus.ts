@@ -90,17 +90,23 @@ export function useWebPushStatus() {
   const label = webPushStatusLabel(status);
   const hint = webPushStatusHint(status);
 
-  const enablePush = useCallback(async (): Promise<PushRegisterResult> => {
-    if (busy) return "error";
-    setBusy(true);
-    try {
-      const result = await registerWebPushNotifications();
-      refresh();
-      return result;
-    } finally {
-      setBusy(false);
-    }
-  }, [busy, refresh]);
+  const enablePush = useCallback(
+    async (options?: { silent?: boolean; requestPermission?: boolean }): Promise<PushRegisterResult> => {
+      if (busy) return "error";
+      setBusy(true);
+      try {
+        const result = await registerWebPushNotifications({
+          silent: options?.silent === true,
+          requestPermission: options?.requestPermission !== false,
+        });
+        refresh();
+        return result;
+      } finally {
+        setBusy(false);
+      }
+    },
+    [busy, refresh]
+  );
 
   const disablePush = useCallback(async (): Promise<boolean> => {
     if (busy) return false;

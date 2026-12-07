@@ -4,6 +4,11 @@ import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { ArrowDownUp, LayoutGrid, List, SlidersHorizontal, X } from "lucide-react";
 import { SHOW_SHOP_BRAND_FILTERS } from "@/lib/store/shop-filters";
 import { parseCategoryFilterIds, toggleCategoryFilterId } from "@/lib/store/mobile-listing-filters";
+import {
+  flipkartSeeProductsLabel,
+  formatFacetCount,
+  type MobileListingFacetCounts,
+} from "@/lib/store/mobile-listing-filter-facets";
 import { Colors } from "@/lib/theme";
 import type { ShopViewMode } from "@/components/store/StoreProductCard";
 export type MobileListingSort =
@@ -35,6 +40,39 @@ export type MobileListingFilters = {
 };
 
 export type MobileFilterCategoryOption = { id: string; name: string };
+
+function FilterCheckboxRow({
+  label,
+  count,
+  checked,
+  onChange,
+  bold,
+}: {
+  label: string;
+  count?: string;
+  checked: boolean;
+  onChange: (checked: boolean) => void;
+  bold?: boolean;
+}) {
+  return (
+    <label className="flex items-center gap-3 py-2">
+      <input
+        type="checkbox"
+        checked={checked}
+        onChange={(e) => onChange(e.target.checked)}
+        className="h-4 w-4 shrink-0 rounded accent-[#0a255d]"
+      />
+      <span
+        className={`mobile-filter-sheet__option min-w-0 flex-1 ${bold ? "text-sm font-semibold" : "text-sm"}`}
+      >
+        {label}
+      </span>
+      {count ? (
+        <span className="mobile-chrome-muted shrink-0 text-xs tabular-nums">{count}</span>
+      ) : null}
+    </label>
+  );
+}
 
 export function parseMobileListingSort(params: URLSearchParams): MobileListingSort {
   const raw = params.get("sort");
@@ -312,6 +350,7 @@ export function MobileShopFilterSheet({
   brands,
   departments = [],
   subcategories = [],
+  facets,
   draft,
   onDraft,
   onClose,
@@ -323,6 +362,7 @@ export function MobileShopFilterSheet({
   brands: string[];
   departments?: MobileFilterCategoryOption[];
   subcategories?: MobileFilterCategoryOption[];
+  facets?: MobileListingFacetCounts;
   draft: MobileListingFilters;
   onDraft: (next: MobileListingFilters) => void;
   onClose: () => void;
@@ -373,7 +413,7 @@ export function MobileShopFilterSheet({
           onClick={onClear}
           className="mobile-chrome-accent ml-auto border-0 bg-transparent text-sm font-semibold"
         >
-          Clear
+          Clear all
         </button>
       </header>
 
@@ -397,37 +437,33 @@ export function MobileShopFilterSheet({
           {section === "category" ? (
             <ul className="space-y-1">
               <li>
-                <label className="flex items-center gap-3 py-2">
-                  <input
-                    type="checkbox"
-                    checked={!draft.categoryFilterIds?.length}
-                    onChange={(e) => {
-                      if (e.target.checked) {
-                        onDraft({ ...draft, categoryId: undefined, categoryFilterIds: undefined });
-                      }
-                    }}
-                    className="h-4 w-4 rounded accent-[#0a255d]"
-                  />
-                  <span className="mobile-filter-sheet__option text-sm font-semibold">All categories</span>
-                </label>
+                <FilterCheckboxRow
+                  label="All categories"
+                  bold
+                  count={formatFacetCount(facets?.categoryAll)}
+                  checked={!draft.categoryFilterIds?.length}
+                  onChange={(checked) => {
+                    if (checked) {
+                      onDraft({ ...draft, categoryId: undefined, categoryFilterIds: undefined });
+                    }
+                  }}
+                />
               </li>
               {departments.map((c) => (
                 <li key={c.id}>
-                  <label className="flex items-center gap-3 py-2">
-                    <input
-                      type="checkbox"
-                      checked={draft.categoryFilterIds?.includes(c.id) ?? false}
-                      onChange={(e) =>
-                        onDraft(
-                          toggleCategoryFilterId(draft, c.id, e.target.checked, {
-                            setFilterDepartmentId: true,
-                          })
-                        )
-                      }
-                      className="h-4 w-4 rounded accent-[#0a255d]"
-                    />
-                    <span className="mobile-filter-sheet__option text-sm font-semibold">{c.name}</span>
-                  </label>
+                  <FilterCheckboxRow
+                    label={c.name}
+                    bold
+                    count={formatFacetCount(facets?.departments[c.id])}
+                    checked={draft.categoryFilterIds?.includes(c.id) ?? false}
+                    onChange={(checked) =>
+                      onDraft(
+                        toggleCategoryFilterId(draft, c.id, checked, {
+                          setFilterDepartmentId: true,
+                        })
+                      )
+                    }
+                  />
                 </li>
               ))}
               {subcategories.length > 0 ? (
@@ -438,15 +474,14 @@ export function MobileShopFilterSheet({
                   <ul className="space-y-1">
                     {subcategories.map((c) => (
                       <li key={c.id}>
-                        <label className="flex items-center gap-3 py-2">
-                          <input
-                            type="checkbox"
-                            checked={draft.categoryFilterIds?.includes(c.id) ?? false}
-                            onChange={(e) => onDraft(toggleCategoryFilterId(draft, c.id, e.target.checked))}
-                            className="h-4 w-4 rounded accent-[#0a255d]"
-                          />
-                          <span className="mobile-filter-sheet__option text-sm">{c.name}</span>
-                        </label>
+                        <FilterCheckboxRow
+                          label={c.name}
+                          count={formatFacetCount(facets?.subcategories[c.id])}
+                          checked={draft.categoryFilterIds?.includes(c.id) ?? false}
+                          onChange={(checked) =>
+                            onDraft(toggleCategoryFilterId(draft, c.id, checked))
+                          }
+                        />
                       </li>
                     ))}
                   </ul>
@@ -464,9 +499,14 @@ export function MobileShopFilterSheet({
                       name="filter-brand"
                       checked={draft.brand === b}
                       onChange={() => onDraft({ ...draft, brand: b })}
-                      className="h-4 w-4 accent-[#0a255d]"
+                      className="h-4 w-4 shrink-0 accent-[#0a255d]"
                     />
-                    <span className="mobile-filter-sheet__option text-sm">{b}</span>
+                    <span className="mobile-filter-sheet__option min-w-0 flex-1 text-sm">{b}</span>
+                    {formatFacetCount(facets?.brands[b]) ? (
+                      <span className="mobile-chrome-muted shrink-0 text-xs tabular-nums">
+                        {formatFacetCount(facets?.brands[b])}
+                      </span>
+                    ) : null}
                   </label>
                 </li>
               ))}
@@ -475,21 +515,20 @@ export function MobileShopFilterSheet({
           ) : null}
           {section === "offers" ? (
             <ul className="space-y-2">
-              {[
-                { key: "sale" as const, label: "On sale" },
-                { key: "isNew" as const, label: "New arrivals" },
-                { key: "bestseller" as const, label: "Best sellers" },
-              ].map((item) => (
+              {(
+                [
+                  { key: "sale" as const, label: "On sale", count: facets?.offers.sale },
+                  { key: "isNew" as const, label: "New arrivals", count: facets?.offers.isNew },
+                  { key: "bestseller" as const, label: "Best sellers", count: facets?.offers.bestseller },
+                ] as const
+              ).map((item) => (
                 <li key={item.key}>
-                  <label className="flex items-center gap-3 py-2">
-                    <input
-                      type="checkbox"
-                      checked={draft[item.key]}
-                      onChange={(e) => onDraft({ ...draft, [item.key]: e.target.checked })}
-                      className="h-4 w-4 rounded accent-[#0a255d]"
-                    />
-                    <span className="mobile-filter-sheet__option text-sm">{item.label}</span>
-                  </label>
+                  <FilterCheckboxRow
+                    label={item.label}
+                    count={formatFacetCount(item.count)}
+                    checked={draft[item.key]}
+                    onChange={(checked) => onDraft({ ...draft, [item.key]: checked })}
+                  />
                 </li>
               ))}
             </ul>
@@ -503,9 +542,14 @@ export function MobileShopFilterSheet({
                     name="filter-price"
                     checked={draft.maxPrice === 300}
                     onChange={() => onDraft({ ...draft, maxPrice: 300 })}
-                    className="h-4 w-4 accent-[#0a255d]"
+                    className="h-4 w-4 shrink-0 accent-[#0a255d]"
                   />
-                  <span className="mobile-filter-sheet__option text-sm">Under QAR 300</span>
+                  <span className="mobile-filter-sheet__option min-w-0 flex-1 text-sm">Under QAR 300</span>
+                  {formatFacetCount(facets?.priceUnder300) ? (
+                    <span className="mobile-chrome-muted shrink-0 text-xs tabular-nums">
+                      {formatFacetCount(facets?.priceUnder300)}
+                    </span>
+                  ) : null}
                 </label>
               </li>
               <li>
@@ -515,9 +559,14 @@ export function MobileShopFilterSheet({
                     name="filter-price"
                     checked={draft.maxPrice == null}
                     onChange={() => onDraft({ ...draft, maxPrice: undefined })}
-                    className="h-4 w-4 accent-[#0a255d]"
+                    className="h-4 w-4 shrink-0 accent-[#0a255d]"
                   />
-                  <span className="mobile-filter-sheet__option text-sm">Any price</span>
+                  <span className="mobile-filter-sheet__option min-w-0 flex-1 text-sm">Any price</span>
+                  {formatFacetCount(facets?.categoryAll) ? (
+                    <span className="mobile-chrome-muted shrink-0 text-xs tabular-nums">
+                      {formatFacetCount(facets?.categoryAll)}
+                    </span>
+                  ) : null}
                 </label>
               </li>
             </ul>
@@ -525,15 +574,13 @@ export function MobileShopFilterSheet({
         </div>
       </div>
 
-      <footer className="mobile-filter-sheet__footer flex items-center justify-between gap-3 border-t px-4 py-3 pb-[max(12px,env(safe-area-inset-bottom))]">
-        <span className="mobile-chrome-muted text-sm font-semibold">{resultCount} products found</span>
+      <footer className="mobile-filter-sheet__footer flex items-center gap-3 border-t px-4 py-3 pb-[max(12px,env(safe-area-inset-bottom))]">
         <button
           type="button"
           onClick={onApply}
-          className="min-w-[120px] rounded-sm border-0 px-6 py-2.5 text-sm font-bold text-white shadow-sm"
-          style={{ background: Colors.base_color }}
+          className="mobile-cart-cta w-full rounded-sm border-0 px-4 py-3 text-sm font-bold shadow-sm"
         >
-          Apply
+          {flipkartSeeProductsLabel(resultCount)}
         </button>
       </footer>
     </div>

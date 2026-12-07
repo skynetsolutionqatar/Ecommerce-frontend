@@ -29,6 +29,7 @@ import {
 import { resolveMobileListingScopeIds } from "@/lib/store/mobile-listing-filters";
 import { useCategoryScopeProducts } from "@/hooks/useCategoryScopeProducts";
 import { useProducts } from "@/hooks/useProducts";
+import { useMobileListingFacets } from "@/hooks/useMobileListingFacets";
 import { useMobileShopViewMode } from "@/hooks/useMobileShopViewMode";
 import { apiProductDiscountPercent } from "@/lib/store/api-product-display";
 import { ROUTES, shopUrl } from "@/lib/routes";
@@ -150,6 +151,36 @@ export default function MobileDealsTab({
     [activeQuery.data?.products, sort]
   );
   const resultCount = activeQuery.data?.pagination?.total ?? products.length;
+
+  const facetScopeIds = useMemo(
+    () =>
+      resolveMobileListingScopeIds(categories, {
+        routeCategoryId: categoryId,
+        routeIsDepartment: isDepartment,
+        categoryFilterIds: undefined,
+      }),
+    [categories, categoryId, isDepartment]
+  );
+
+  const facetQuery = useMemo(
+    () => ({
+      status: PRODUCT_STATUS.ACTIVE,
+      hasDiscount: true,
+      limit: 200,
+      ...(search ? { search } : {}),
+    }),
+    [search]
+  );
+
+  const facets = useMobileListingFacets({
+    enabled: filterOpen,
+    categories,
+    departmentIds: departmentRoots.map((c) => c._id),
+    subcategoryIds: filterSubcategories.map((c) => c.id),
+    scopeIds: facetScopeIds,
+    facetQuery,
+    fallbackProducts: products,
+  });
 
   const activeFilterCount = useMemo(
     () =>
@@ -337,6 +368,7 @@ export default function MobileDealsTab({
         brands={[]}
         departments={filterDepartments}
         subcategories={filterSubcategories}
+        facets={facets}
         draft={filterOpen ? filterDraft : { ...appliedFilters, categoryId: appliedDepartmentId }}
         onDraft={setFilterDraft}
         onClose={() => setFilterOpen(false)}

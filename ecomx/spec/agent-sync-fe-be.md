@@ -5,7 +5,7 @@
 | Repo | Path | Role |
 |------|------|------|
 | Storefront + admin UI | `Ecommerce-frontend/ecomx` | Next.js client; no DB |
-| API | `Ecommerce-Backend/store` | Express + Mongoose; source of truth |
+| API | `Ecommerce-Backend/store` | Express + Mongoose; source of truth; in-memory GET cache + rate limits (see backend `spec/caching-rate-limit-scaling.md`) |
 | Native UI reference | `ecommerce-mobile-app` | Parity for mobile web tabs/theme (not shared runtime) |
 
 Backend mirror of this doc: `Ecommerce-Backend/store/spec/agent-sync-fe-be.md` (keep in sync).
@@ -20,7 +20,8 @@ Backend mirror of this doc: `Ecommerce-Backend/store/spec/agent-sync-fe-be.md` (
 - **Shop filter badge:** `countMobileListingFilters` + `MobileShopListingToolbar` `activeFilterCount` — sums category section + each offer/price filter; combined with route category when any extra filter is applied (`routeDepartmentId` suppresses badge only for category-only URLs).
 - **Saved addresses (mobile web):** `MobileAccountAddressesScreen` / `SavedAddressCard` — parity with Expo account addresses; `formatCustomerAddressLines` hides delivery meta tokens in display.
 - **Delivery area (mobile):** Cached in `STORAGE_KEYS.CHECKOUT_ADDRESS` — `hasSavedDeliveryArea()`, `persistDeliveryCheckResult()` from delivery sheet; autocomplete dropdown stays closed until user edits (`openDropdownOnlyAfterUserInput`).
-- **Filter sheet:** Category/offers checkboxes + **Apply** + filter icon badge use **base/navy** (`--mobile-cta`); only **Deals** FAB stays orange (`#ea580c`). Multi category: `catfilter` comma-separated ids; combined with `search` query on listings. Scope: `pruneAncestorCategoryFilterIds` + `resolveMobileListingScopeIds` (ancestor ids in `catfilter` ignored when a descendant is also selected).
+- **Filter sheet:** Category/offers checkboxes + **See N products** footer + filter icon badge use **base/navy** (`--mobile-cta`); only **Deals** FAB stays orange (`#ea580c`). Multi category: `catfilter` comma-separated ids; combined with `search` query on listings. Scope: `pruneAncestorCategoryFilterIds` + `resolveMobileListingScopeIds` (ancestor ids in `catfilter` ignored when a descendant is also selected). **Facet counts:** `useMobileListingFacets` loads a scoped facet slice (route + search, not current `catfilter`) and shows per-option counts in the sheet (parity with Expo listing filters; no new API).
+- **Web push (customer):** FCM register failures must **not** use global error toasts — inline copy in `OrderPushSettingsPanel` / sheet only. No auto push sheet ~800 ms after login; prompts from account, post-order, or `skynet-open-push-prompt`.
 - **PDP footer (phone):** `MobileProductPurchaseFooter` — transparent shell (no header bar); navy add / charcoal buy pills above tab bar; quantity in `ProductPurchasePanel`.
 - **Tab bar:** `MobileStoreTabBar` — Home, Shop, center **Deals** FAB, Account, Cart (opens overlay). Hidden on `/checkout`, `/reset-password` (`shouldShowMobileTabBar`).
 - **Account tab (admin):** `MobileAccountTab` shows **Admin panel** → `ADMIN_ROUTES.dashboard` when `canAccessAdminPanel(role)` (parity with `StoreAccountMenu` on desktop).
