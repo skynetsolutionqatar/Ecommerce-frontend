@@ -164,7 +164,11 @@ export function categoryScopeIds(categories: ApiCategory[], rootId: string): str
   return [rootId, ...descendantCategoryIds(categories, rootId)];
 }
 
-function isDescendantOf(categories: ApiCategory[], categoryId: string, ancestorId: string): boolean {
+export function isDescendantOf(
+  categories: ApiCategory[],
+  categoryId: string,
+  ancestorId: string
+): boolean {
   let current: string | undefined = categoryId;
   const seen = new Set<string>();
   while (current && !seen.has(current)) {
@@ -198,6 +202,22 @@ export function resolveDepartmentId(
     current = cat ? categoryParentId(cat) : undefined;
   }
   return undefined;
+}
+
+/**
+ * When both a department and its subcategories are checked in the filter sheet,
+ * scope only the narrower selections (drop ancestors also present in `catfilter`).
+ */
+export function pruneAncestorCategoryFilterIds(
+  categories: ApiCategory[],
+  filterIds: string[]
+): string[] {
+  const ids = [...new Set(filterIds.filter(Boolean))];
+  if (!categories.length || ids.length <= 1) return ids;
+
+  return ids.filter((id) => {
+    return !ids.some((other) => other !== id && isDescendantOf(categories, other, id));
+  });
 }
 
 /** Store listing scope: department (with children), leaf + descendants, or related siblings. */

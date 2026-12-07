@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { ArrowDownUp, LayoutGrid, List, SlidersHorizontal, X } from "lucide-react";
 import { SHOW_SHOP_BRAND_FILTERS } from "@/lib/store/shop-filters";
+import { parseCategoryFilterIds, toggleCategoryFilterId } from "@/lib/store/mobile-listing-filters";
 import { Colors } from "@/lib/theme";
 import type { ShopViewMode } from "@/components/store/StoreProductCard";
 export type MobileListingSort =
@@ -22,10 +23,11 @@ const SORT_OPTIONS: { id: MobileListingSort; label: string }[] = [
 type FilterSection = "category" | "brand" | "offers" | "price";
 
 export type MobileListingFilters = {
-  /** Department / top-level category (maps to `category` query param). */
+  /** Department context in the filter sheet (subcategory list); not always the route `category` param. */
   categoryId?: string;
   brand?: string;
-  subcategoryId?: string;
+  /** Checked departments / subcategories in the filter sheet (`catfilter` query). */
+  categoryFilterIds?: string[];
   sale: boolean;
   isNew: boolean;
   bestseller: boolean;
@@ -51,9 +53,10 @@ export function parseMobileListingSort(params: URLSearchParams): MobileListingSo
 }
 
 export function mobileListingFiltersFromParams(params: URLSearchParams): MobileListingFilters {
+  const categoryFilterIds = parseCategoryFilterIds(params);
   return {
     brand: params.get("brand")?.trim() || undefined,
-    subcategoryId: params.get("subcategory")?.trim() || undefined,
+    categoryFilterIds: categoryFilterIds.length ? categoryFilterIds : undefined,
     sale: params.get("sale") === "1",
     isNew: params.get("new") === "1",
     bestseller: params.get("bestseller") === "1",
@@ -86,17 +89,19 @@ export function countMobileListingFilters(
     (filters.bestseller ? 1 : 0) +
     (filters.maxPrice != null && Number.isFinite(filters.maxPrice) ? 1 : 0);
 
-  const categorySectionActive = Boolean(filters.subcategoryId || filters.categoryId);
-  if (categorySectionActive) {
+  const filterIds = filters.categoryFilterIds ?? [];
+  if (filterIds.length > 0) {
     const onlyRouteDepartmentWithNoExtras =
-      !filters.subcategoryId &&
+      filterIds.length === 1 &&
       Boolean(context.routeDepartmentId) &&
-      filters.categoryId === context.routeDepartmentId &&
+      filterIds[0] === context.routeDepartmentId &&
       offerAndPriceCount === 0;
 
     if (!onlyRouteDepartmentWithNoExtras) {
-      count += 1;
+      count += filterIds.length;
     }
+  } else if (filters.categoryId && filters.categoryId !== context.routeDepartmentId) {
+    count += 1;
   }
 
   return count + offerAndPriceCount;
@@ -395,10 +400,10 @@ export function MobileShopFilterSheet({
                 <label className="flex items-center gap-3 py-2">
                   <input
                     type="checkbox"
-                    checked={!draft.categoryId && !draft.subcategoryId}
+                    checked={!draft.categoryFilterIds?.length}
                     onChange={(e) => {
                       if (e.target.checked) {
-                        onDraft({ ...draft, categoryId: undefined, subcategoryId: undefined });
+                        onDraft({ ...draft, categoryId: undefined, categoryFilterIds: undefined });
                       }
                     }}
                     className="h-4 w-4 rounded accent-[#0a255d]"
@@ -411,14 +416,14 @@ export function MobileShopFilterSheet({
                   <label className="flex items-center gap-3 py-2">
                     <input
                       type="checkbox"
-                      checked={draft.categoryId === c.id && !draft.subcategoryId}
-                      onChange={(e) => {
-                        if (e.target.checked) {
-                          onDraft({ ...draft, categoryId: c.id, subcategoryId: undefined });
-                        } else {
-                          onDraft({ ...draft, categoryId: undefined, subcategoryId: undefined });
-                        }
-                      }}
+                      checked={draft.categoryFilterIds?.includes(c.id) ?? false}
+                      onChange={(e) =>
+                        onDraft(
+                          toggleCategoryFilterId(draft, c.id, e.target.checked, {
+                            setFilterDepartmentId: true,
+                          })
+                        )
+                      }
                       className="h-4 w-4 rounded accent-[#0a255d]"
                     />
                     <span className="mobile-filter-sheet__option text-sm font-semibold">{c.name}</span>
@@ -436,13 +441,8 @@ export function MobileShopFilterSheet({
                         <label className="flex items-center gap-3 py-2">
                           <input
                             type="checkbox"
-                            checked={draft.subcategoryId === c.id}
-                            onChange={(e) =>
-                              onDraft({
-                                ...draft,
-                                subcategoryId: e.target.checked ? c.id : undefined,
-                              })
-                            }
+                            checked={draft.categoryFilterIds?.includes(c.id) ?? false}
+                            onChange={(e) => onDraft(toggleCategoryFilterId(draft, c.id, e.target.checked))}
                             className="h-4 w-4 rounded accent-[#0a255d]"
                           />
                           <span className="mobile-filter-sheet__option text-sm">{c.name}</span>

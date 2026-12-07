@@ -5,6 +5,19 @@ Track incremental mobile storefront (`store-shell--mobile-web`) changes.
 
 ---
 
+## 2026-12-07 — Mobile listing filter scope fix
+
+- **`catfilter` scope:** `pruneAncestorCategoryFilterIds` drops a checked department when a checked subcategory (or other descendant) is also in `catfilter`, so subcategory filters narrow the list instead of expanding to the whole department.
+- **Before categories load:** `resolveMobileListingScopeIds` still scopes by raw `catfilter` ids (no flat “all products” flash while the category tree is loading).
+
+---
+
+## 2026-12-07 — Multi-select category filters + search
+
+- **Filter sheet:** Multiple departments/subcategories via `categoryFilterIds`; URL `catfilter=id1,id2` (legacy single `subcategory` still parsed). Scope merges with `fetchProductsForCategoryScope` — works with **search** on shop/deals/categories listings (`resolveMobileListingScopeIds` in `lib/store/mobile-listing-filters.ts`).
+
+---
+
 ## 2026-12-07 — PDP footer: standalone buttons (dark mode)
 
 - **`MobileProductPurchaseFooter`:** Removed full-width chrome bar (`mobile-chrome-header-bg`, border, blur). Transparent shell — only **Add to Cart** / **Buy Now** pills above tab bar (no black strip in dark appearance).

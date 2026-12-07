@@ -26,11 +26,10 @@ import { useProducts } from "@/hooks/useProducts";
 import {
   childCategories,
   departmentCategories,
-  departmentProductScopeIds,
-  listingCategoryScopeIds,
   resolveCategoryParam,
   resolveDepartmentId,
 } from "@/lib/store/category-utils";
+import { resolveMobileListingScopeIds } from "@/lib/store/mobile-listing-filters";
 import { ROUTES, shopUrl } from "@/lib/routes";
 import { PRODUCT_STATUS } from "@/lib/Constant";
 import type { ApiProduct } from "@/types/product.types";
@@ -97,15 +96,15 @@ export default function MobileShopListingTab({
 
   const appliedDepartmentId = departmentId ?? (isDepartment ? categoryId : undefined);
 
-  const scopeIds = useMemo(() => {
-    if (!categoryId) return undefined;
-    if (!categories.length) return [categoryId];
-    if (appliedFilters.subcategoryId) {
-      return listingCategoryScopeIds(categories, appliedFilters.subcategoryId);
-    }
-    if (isDepartment) return departmentProductScopeIds(categories, categoryId);
-    return listingCategoryScopeIds(categories, categoryId);
-  }, [categories, categoryId, isDepartment, appliedFilters.subcategoryId]);
+  const scopeIds = useMemo(
+    () =>
+      resolveMobileListingScopeIds(categories, {
+        routeCategoryId: categoryId,
+        routeIsDepartment: isDepartment,
+        categoryFilterIds: appliedFilters.categoryFilterIds,
+      }),
+    [categories, categoryId, isDepartment, appliedFilters.categoryFilterIds]
+  );
 
   const sortQuery = mobileSortToQuery(sort);
 
@@ -124,10 +123,11 @@ export default function MobileShopListingTab({
     [appliedFilters, search, sortQuery]
   );
 
-  const scopedProducts = useCategoryScopeProducts(scopeIds, query, Boolean(categoryId));
-  const flatProducts = useProducts(query, !categoryId);
+  const useScopedListing = Boolean(scopeIds?.length);
+  const scopedProducts = useCategoryScopeProducts(scopeIds, query, useScopedListing);
+  const flatProducts = useProducts(query, !useScopedListing);
 
-  const activeQuery = categoryId ? scopedProducts : flatProducts;
+  const activeQuery = useScopedListing ? scopedProducts : flatProducts;
   const { isLoading, isError, refetch } = activeQuery;
   const products = activeQuery.data?.products ?? [];
   const resultCount = activeQuery.data?.pagination?.total ?? products.length;
@@ -145,38 +145,28 @@ export default function MobileShopListingTab({
     const chips: { key: string; label: string }[] = [];
     if (appliedFilters.sale) chips.push({ key: "sale", label: "On sale" });
     if (appliedFilters.maxPrice === 300) chips.push({ key: "max300", label: "Under QAR 300" });
-    if (appliedFilters.subcategoryId) {
-      const name = filterSubcategories.find((c) => c.id === appliedFilters.subcategoryId)?.name;
-      if (name) chips.push({ key: `subcat:${appliedFilters.subcategoryId}`, label: name });
-    } else if (appliedDepartmentId) {
-      const name = filterDepartments.find((c) => c.id === appliedDepartmentId)?.name;
-      if (name) chips.push({ key: `dept:${appliedDepartmentId}`, label: name });
+    for (const id of appliedFilters.categoryFilterIds ?? []) {
+      const name = categories.find((c) => c._id === id)?.name;
+      if (name) chips.push({ key: `cat:${id}`, label: name });
     }
     return chips;
-  }, [
-    appliedFilters.maxPrice,
-    appliedFilters.sale,
-    appliedFilters.subcategoryId,
-    appliedDepartmentId,
-    filterDepartments,
-    filterSubcategories,
-  ]);
+  }, [appliedFilters.maxPrice, appliedFilters.sale, appliedFilters.categoryFilterIds, categories]);
 
   const buildListingUrl = useCallback(
     (s: MobileListingSort, f: MobileListingFilters) =>
       shopUrl({
-        categoryId: f.categoryId,
+        categoryId: f.categoryId ?? appliedDepartmentId,
         listing: true,
         search,
         sort: s,
         brand: f.brand,
-        subcategoryId: f.subcategoryId,
+        categoryFilterIds: f.categoryFilterIds,
         hasDiscount: f.sale || undefined,
         isNew: f.isNew || undefined,
         isBestSeller: f.bestseller || undefined,
         maxPrice: f.maxPrice,
       }),
-    [search]
+    [appliedDepartmentId, search]
   );
 
   const onSortChange = (next: MobileListingSort) => {
@@ -202,7 +192,7 @@ export default function MobileShopListingTab({
       isNew: false,
       bestseller: false,
       categoryId: undefined,
-      subcategoryId: undefined,
+      categoryFilterIds: undefined,
     };
     setFilterDraft(cleared);
     router.replace(buildListingUrl(sort, cleared), { scroll: false });
@@ -214,12 +204,10 @@ export default function MobileShopListingTab({
     const next = { ...appliedFilters };
     if (key === "sale") next.sale = !appliedFilters.sale;
     else if (key === "max300") next.maxPrice = appliedFilters.maxPrice === 300 ? undefined : 300;
-    else if (key.startsWith("subcat:")) next.subcategoryId = undefined;
-    else if (key.startsWith("dept:")) {
-      router.replace(buildListingUrl(sort, { ...next, categoryId: undefined, subcategoryId: undefined }), {
-        scroll: false,
-      });
-      return;
+    else if (key.startsWith("cat:")) {
+      const id = key.slice(4);
+      const rest = (next.categoryFilterIds ?? []).filter((entry) => entry !== id);
+      next.categoryFilterIds = rest.length ? rest : undefined;
     }
     router.replace(buildListingUrl(sort, next), { scroll: false });
   };

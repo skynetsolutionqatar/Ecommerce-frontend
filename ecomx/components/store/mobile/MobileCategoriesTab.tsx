@@ -30,11 +30,10 @@ import {
   childCategories,
   categoryParentId,
   departmentCategories,
-  departmentProductScopeIds,
-  listingCategoryScopeIds,
   resolveCategoryId,
   resolveDepartmentId,
 } from "@/lib/store/category-utils";
+import { resolveMobileListingScopeIds } from "@/lib/store/mobile-listing-filters";
 import { ROUTES, shopUrl } from "@/lib/routes";
 import { PRODUCT_STATUS } from "@/lib/Constant";
 import type { ApiProduct } from "@/types/product.types";
@@ -107,16 +106,15 @@ export default function MobileCategoriesTab({
     return childCategories(categories, parentId).map((c) => ({ id: c._id, name: c.name }));
   }, [categories, filterDraftDepartmentId]);
 
-  const scopeIds = useMemo(() => {
-    if (!categories.length) return selectedDepartmentId ? [selectedDepartmentId] : undefined;
-    if (appliedFilters.subcategoryId) {
-      return listingCategoryScopeIds(categories, appliedFilters.subcategoryId);
-    }
-    if (selectedDepartmentId) {
-      return departmentProductScopeIds(categories, selectedDepartmentId);
-    }
-    return undefined;
-  }, [categories, selectedDepartmentId, appliedFilters.subcategoryId]);
+  const scopeIds = useMemo(
+    () =>
+      resolveMobileListingScopeIds(categories, {
+        routeCategoryId: selectedDepartmentId,
+        routeIsDepartment: Boolean(selectedDepartmentId),
+        categoryFilterIds: appliedFilters.categoryFilterIds,
+      }),
+    [categories, selectedDepartmentId, appliedFilters.categoryFilterIds]
+  );
 
   const sortQuery = mobileSortToQuery(sort);
   const searchQ = searchParams.get("search")?.trim() || undefined;
@@ -173,13 +171,13 @@ export default function MobileCategoriesTab({
     const chips: { key: string; label: string }[] = [];
     if (appliedFilters.sale) chips.push({ key: "sale", label: "On sale" });
     if (appliedFilters.maxPrice === 300) chips.push({ key: "max300", label: "Under QAR 300" });
-    if (appliedFilters.subcategoryId) {
-      const name = filterSubcategories.find((c) => c.id === appliedFilters.subcategoryId)?.name;
-      if (name) chips.push({ key: `subcat:${appliedFilters.subcategoryId}`, label: name });
+    for (const id of appliedFilters.categoryFilterIds ?? []) {
+      const name = categories.find((c) => c._id === id)?.name;
+      if (name) chips.push({ key: `cat:${id}`, label: name });
     }
     brands.slice(0, 4).forEach((b) => chips.push({ key: `brand:${b}`, label: b }));
     return chips;
-  }, [appliedFilters.maxPrice, appliedFilters.sale, appliedFilters.subcategoryId, brands, filterSubcategories]);
+  }, [appliedFilters.maxPrice, appliedFilters.sale, appliedFilters.categoryFilterIds, brands, categories]);
 
   const buildCategoryUrl = useCallback(
     (s: MobileListingSort, f: MobileListingFilters, search?: string) =>
@@ -188,7 +186,7 @@ export default function MobileCategoriesTab({
         search,
         sort: s,
         brand: f.brand,
-        subcategoryId: f.subcategoryId,
+        categoryFilterIds: f.categoryFilterIds,
         hasDiscount: f.sale || undefined,
         isNew: f.isNew || undefined,
         isBestSeller: f.bestseller || undefined,
@@ -243,7 +241,12 @@ export default function MobileCategoriesTab({
   };
 
   const onClearFilters = () => {
-    const cleared: MobileListingFilters = { sale: false, isNew: false, bestseller: false };
+    const cleared: MobileListingFilters = {
+      sale: false,
+      isNew: false,
+      bestseller: false,
+      categoryFilterIds: undefined,
+    };
     setFilterDraft(cleared);
     router.replace(buildCategoryUrl(sort, cleared), { scroll: false });
   };
@@ -255,7 +258,11 @@ export default function MobileCategoriesTab({
     if (key === "sale") next.sale = !appliedFilters.sale;
     else if (key === "max300") next.maxPrice = appliedFilters.maxPrice === 300 ? undefined : 300;
     else if (key.startsWith("brand:")) next.brand = key.slice(6);
-    else if (key.startsWith("subcat:")) next.subcategoryId = undefined;
+    else if (key.startsWith("cat:")) {
+      const id = key.slice(4);
+      const rest = (next.categoryFilterIds ?? []).filter((entry) => entry !== id);
+      next.categoryFilterIds = rest.length ? rest : undefined;
+    }
     router.replace(buildCategoryUrl(sort, next), { scroll: false });
   };
 

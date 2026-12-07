@@ -99,6 +99,8 @@ export interface ProductQueryParams extends PaginationParams {
   sku?: string;
   tags?: string | string[];
   sortBy?: "price" | "name" | "createdAt" | "totalSold" | "averageRating";
+  /** Catalog text search (backend query param). */
+  search?: string;
 }
 
 /** POST /products/add body — keys match backend model + validation. */

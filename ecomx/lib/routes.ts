@@ -28,12 +28,18 @@ export function shopUrl(options?: {
   isBestSeller?: boolean;
   maxPrice?: number;
   sort?: string;
-  /** Narrow within the selected department (subcategory filter). */
+  /** @deprecated use categoryFilterIds */
   subcategoryId?: string;
+  /** Filter sheet — one or more category ids (comma-separated in `catfilter`). */
+  categoryFilterIds?: string[];
 }) {
   const params = new URLSearchParams();
   if (options?.categoryId) params.set("category", options.categoryId);
-  if (options?.subcategoryId) params.set("subcategory", options.subcategoryId);
+  if (options?.categoryFilterIds?.length) {
+    params.set("catfilter", options.categoryFilterIds.filter(Boolean).join(","));
+  } else if (options?.subcategoryId) {
+    params.set("subcategory", options.subcategoryId);
+  }
   if (options?.search?.trim()) params.set("search", options.search.trim());
   if (options?.sort && options.sort !== "relevance") params.set("sort", options.sort);
   if (options?.deals) params.set("deals", "1");
