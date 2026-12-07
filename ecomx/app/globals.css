@@ -708,6 +708,12 @@ html:not(:has(.admin-shell)) {
     color: #ffffff;
   }
 
+  /* Product photos — always a light tile in dark appearance (see product-image-utils). */
+  .store-shell--mobile-web .mobile-product-image-frame {
+    background-color: #f8fafc;
+    border: 1px solid color-mix(in srgb, var(--mobile-chrome-header-border) 40%, #f8fafc);
+  }
+
   .store-shell--mobile-web .mobile-glass-panel {
     border: 1px solid var(--mobile-glass-border);
     background: var(--mobile-glass-bg);

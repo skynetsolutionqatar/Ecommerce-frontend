@@ -1,6 +1,7 @@
 import { STORAGE_KEYS } from "@/lib/Constant";
 import type { CheckoutFormData } from "@/components/CheckoutPage";
 import { DEFAULT_COUNTRY_ID } from "@/types/location.types";
+import type { LocationValidationResult } from "@/types/location.types";
 
 const EMPTY_FORM: CheckoutFormData = {
   fullName: "",
@@ -191,6 +192,90 @@ export function hasVerifiedDeliverySelection(
     (cached.mapLat != null && cached.mapLng != null) ||
     (!!cached.districtId && !!cached.areaId)
   );
+}
+
+/** Saved delivery area from product/cart sheet or checkout — do not re-prompt when true. */
+export function hasSavedDeliveryArea(): boolean {
+  const progress = loadCheckoutProgress();
+  if (!progress) return false;
+  if (progress.deliveryStatus?.deliverable === true) return true;
+  return hasVerifiedDeliverySelection(progress.form);
+}
+
+function formatSavedAreaLabel(form: CheckoutFormData, locationQuery?: string): string {
+  const fromQuery = locationQuery?.trim();
+  if (fromQuery) return fromQuery;
+  const area = form.areaName?.trim();
+  const district = form.districtName?.trim();
+  if (area && district) return `${area}, ${district}`;
+  return area ?? "";
+}
+
+/** Initial state for {@link DeliveryCheckPanel} from checkout cache. */
+export function readDeliveryAreaPanelSnapshot(): {
+  query: string;
+  mapLat: number | null;
+  mapLng: number | null;
+  deliverable: boolean | null;
+  message: string | null;
+} {
+  const progress = loadCheckoutProgress();
+  if (!progress) {
+    return { query: "", mapLat: null, mapLng: null, deliverable: null, message: null };
+  }
+  const { form, deliveryStatus, locationQuery } = progress;
+  const query = formatSavedAreaLabel(form, locationQuery);
+  const verified = hasVerifiedDeliverySelection(form);
+  return {
+    query,
+    mapLat: form.mapLat ?? null,
+    mapLng: form.mapLng ?? null,
+    deliverable: deliveryStatus?.deliverable ?? (verified ? true : null),
+    message: deliveryStatus?.message ?? null,
+  };
+}
+
+/** Persist a successful delivery check from the mobile sheet / product panel. */
+export function persistDeliveryCheckResult(
+  result: LocationValidationResult,
+  coords?: { lat: number | null; lng: number | null }
+): boolean {
+  const area = result.area;
+  const district = result.district;
+  if (!result.deliverable || !area || !district) return false;
+
+  const existing = readPayload() ?? { ...EMPTY_FORM };
+  const lat = coords?.lat ?? result.lat ?? existing.mapLat ?? null;
+  const lng = coords?.lng ?? result.lng ?? existing.mapLng ?? null;
+  const locationQuery = `${area.name}, ${district.name}`;
+  const chargeKnown = typeof result.deliveryCharge === "number";
+
+  const deliveryStatus: PersistedDeliveryStatus = {
+    deliverable: chargeKnown ? true : false,
+    message: result.message,
+    districtId: district._id,
+    areaId: area._id,
+    districtName: district.name,
+    areaName: area.name,
+    distanceKm: result.distanceKm ?? null,
+    deliveryCharge: chargeKnown ? result.deliveryCharge : null,
+  };
+
+  writePayload({
+    ...existing,
+    countryId: existing.countryId || DEFAULT_COUNTRY_ID,
+    districtId: district._id,
+    areaId: area._id,
+    districtName: district.name,
+    areaName: area.name,
+    locationMode: lat != null && lng != null ? "map" : "list",
+    mapLat: lat,
+    mapLng: lng,
+    locationQuery,
+    deliveryStatus,
+  });
+
+  return true;
 }
 
 /** Remove all cached checkout/address data (call on logout). */

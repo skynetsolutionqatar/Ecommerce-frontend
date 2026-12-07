@@ -7,6 +7,12 @@ export const PRODUCT_IMAGE_SURFACE = "#f8fafc";
 /** Tailwind surface class for product image frames. */
 export const productImageSurfaceClass = "bg-[#f8fafc]";
 
+/**
+ * Product thumb frame on mobile chrome (cart, rails). Keeps a light surface in dark appearance —
+ * do not reuse `mobile-search-field`, which applies control chrome backgrounds.
+ */
+export const mobileProductImageFrameClass = `mobile-product-image-frame ${productImageSurfaceClass}`;
+
 export const productImageBlendClass = "mix-blend-multiply";
 
 /** Default classes for a contained product photo. */

@@ -3,6 +3,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import MobileAccountTab from "@/components/store/mobile/MobileAccountTab";
+import MobileAccountAddressesScreen from "@/components/store/mobile/MobileAccountAddressesScreen";
 import MobileStackHeader from "@/components/store/mobile/MobileStackHeader";
 import { MOBILE_SAFE_TOP, shouldHideHeaderOnAccount } from "@/lib/store/mobile-chrome";
 import { ROUTES } from "@/lib/routes";
@@ -172,6 +173,9 @@ export default function AccountPageClient() {
         : activeSection === "notifications"
           ? "Notifications"
           : "Profile";
+  const mobileAddressesScreen = !isAccountHub && activeSection === "addresses";
+  const mobileSectionSubtitle =
+    mobileAddressesScreen && addresses.length > 0 ? `${addresses.length} saved` : undefined;
 
   return (
     <>
@@ -185,17 +189,26 @@ export default function AccountPageClient() {
         />
       ) : null}
       {!isAccountHub ? (
-        <div className="md:hidden">
+        <div
+          className={`md:hidden ${mobileAddressesScreen ? "flex h-full min-h-0 flex-1 flex-col overflow-hidden" : ""}`}
+        >
           <MobileStackHeader
             onBack={() => router.push(ROUTES.account)}
             onHome={() => router.push(ROUTES.home)}
             title={mobileSectionTitle}
+            subtitle={mobileSectionSubtitle}
           />
+          {mobileAddressesScreen ? (
+            <MobileAccountAddressesScreen
+              defaultFullName={customer?.name ?? authUser?.name ?? ""}
+              defaultPhone={customer?.phone ?? authUser?.phone ?? ""}
+            />
+          ) : null}
         </div>
       ) : null}
       <div
         className={`${accountTopPad} mobile-canvas-bg min-h-screen pb-16 ${
-          isAccountHub ? "hidden lg:block" : "max-md:pt-0"
+          isAccountHub ? "hidden lg:block" : mobileAddressesScreen ? "hidden md:block" : "max-md:pt-0"
         }`}
       >
       <div className="mx-auto max-w-[1200px] px-4 pt-2 sm:px-6">
@@ -354,7 +367,7 @@ export default function AccountPageClient() {
                 </div>
                 <AccountChangePasswordSection />
               </div>
-            ) : (
+            ) : activeSection === "addresses" ? (
               <div className="rounded-sm border border-gray-200 bg-white shadow-sm">
                 <div className="flex flex-col gap-3 border-b border-gray-100 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-5 sm:py-4">
                   <h1 className="text-base font-semibold text-gray-900 sm:text-lg">Manage Addresses</h1>
@@ -486,7 +499,7 @@ export default function AccountPageClient() {
                   )}
                 </div>
               </div>
-            )}
+            ) : null}
         </StoreAccountLayout>
       </div>
     </div>

@@ -1,4 +1,6 @@
-import { loadCheckoutProgress } from "@/lib/store/checkout-address-cache";
+import { hasSavedDeliveryArea, loadCheckoutProgress } from "@/lib/store/checkout-address-cache";
+
+export { hasSavedDeliveryArea };
 
 export const DEFAULT_DELIVERY_AREA_LABEL = "Select your area";
 

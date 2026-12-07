@@ -124,15 +124,32 @@ export function buildCustomerAddressPayload(input: {
   };
 }
 
+const OBJECT_ID_RE = /^[a-f0-9]{24}$/i;
+
+function isDeliveryMetaToken(value: string | undefined): boolean {
+  const raw = value?.trim() ?? "";
+  if (!raw) return false;
+  return OBJECT_ID_RE.test(raw) || raw.includes("::");
+}
+
+/** Compact single-line summary — same fields as ecommerce-mobile-app `SavedAddressCard`. */
 export function formatCustomerAddressLines(address: CustomerAddress): string {
   const parts = [
-    address.line1,
-    address.line2,
-    address.city,
-    address.state && !address.state.match(/^[a-f0-9]{24}$/i) ? address.state : null,
-    address.country,
+    address.line1?.trim(),
+    isDeliveryMetaToken(address.line2) ? null : address.line2?.trim(),
+    isDeliveryMetaToken(address.city) ? null : address.city?.trim(),
+    address.state && !OBJECT_ID_RE.test(address.state) ? address.state.trim() : null,
+    address.country?.trim(),
   ].filter(Boolean);
   return parts.join(", ");
+}
+
+export function sortAddressesDefaultFirst(addresses: CustomerAddress[]): CustomerAddress[] {
+  return [...addresses].sort((a, b) => {
+    if (a.isDefault && !b.isDefault) return -1;
+    if (!a.isDefault && b.isDefault) return 1;
+    return 0;
+  });
 }
 
 /** True when a saved address matches the current checkout delivery fields. */

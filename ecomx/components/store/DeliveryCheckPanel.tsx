@@ -5,7 +5,12 @@ import { useState } from "react";
 import { Colors } from "@/lib/theme";
 import { showError } from "@/lib/toast";
 import { getCurrentCoords } from "@/lib/geolocation";
-import { saveDeliverySelection, clearDeliverySelection } from "@/lib/store/checkout-address-cache";
+import {
+  clearDeliverySelection,
+  persistDeliveryCheckResult,
+  readDeliveryAreaPanelSnapshot,
+} from "@/lib/store/checkout-address-cache";
+import { notifyDeliveryAreaLabelChanged } from "@/lib/store/delivery-area-store";
 import {
   useCheckDeliveryMutation,
   useValidateLocationMutation,
@@ -28,37 +33,25 @@ const DeliveryMapPicker = dynamic(
   }
 );
 
-export default function DeliveryCheckPanel() {
-  const [query, setQuery] = useState("");
+export default function DeliveryCheckPanel({
+  onVerified,
+}: {
+  /** Fired after a deliverable area is saved (e.g. close the mobile sheet). */
+  onVerified?: () => void;
+}) {
+  const initial = readDeliveryAreaPanelSnapshot();
+  const [query, setQuery] = useState(initial.query);
   const [showMap, setShowMap] = useState(false);
-  const [mapLat, setMapLat] = useState<number | null>(null);
-  const [mapLng, setMapLng] = useState<number | null>(null);
-  const [message, setMessage] = useState<string | null>(null);
-  const [isDeliverable, setIsDeliverable] = useState<boolean | null>(null);
+  const [mapLat, setMapLat] = useState<number | null>(initial.mapLat);
+  const [mapLng, setMapLng] = useState<number | null>(initial.mapLng);
+  const [message, setMessage] = useState<string | null>(initial.message);
+  const [isDeliverable, setIsDeliverable] = useState<boolean | null>(initial.deliverable);
   const [checking, setChecking] = useState(false);
   const [resolvingMap, setResolvingMap] = useState(false);
   const [locating, setLocating] = useState(false);
 
   const validateLocationMut = useValidateLocationMutation();
   const checkDeliveryMut = useCheckDeliveryMutation();
-
-  const persistDelivery = (
-    result: LocationValidationResult,
-    coords?: { lat: number | null; lng: number | null }
-  ) => {
-    if (!result.deliverable || !result.area || !result.district) return;
-
-    saveDeliverySelection({
-      countryId: DEFAULT_COUNTRY_ID,
-      districtId: result.district._id,
-      areaId: result.area._id,
-      locationMode: "list",
-      mapLat: coords?.lat ?? null,
-      mapLng: coords?.lng ?? null,
-      districtName: result.district.name,
-      areaName: result.area.name,
-    });
-  };
 
   const formatLocationLabel = (result: LocationValidationResult) => {
     if (!result.area || !result.district) return "";
@@ -68,12 +61,46 @@ export default function DeliveryCheckPanel() {
     });
   };
 
+  const applyResult = (
+    result: LocationValidationResult,
+    coords?: { lat: number | null; lng: number | null }
+  ) => {
+    const label = formatLocationLabel(result);
+    if (label) setQuery(label);
+    setIsDeliverable(result.deliverable);
+    setMessage(result.message);
+
+    if (result.deliverable) {
+      persistDeliveryCheckResult(result, coords);
+      notifyDeliveryAreaLabelChanged();
+      onVerified?.();
+    } else {
+      clearDeliverySelection();
+      notifyDeliveryAreaLabelChanged();
+    }
+  };
+
   const handleAreaSelect = (area: ApiAreaSearchResult) => {
     setMapLat(area.lat);
     setMapLng(area.lng);
     setMessage(null);
     setIsDeliverable(null);
-    clearDeliverySelection();
+    setQuery(formatAreaSearchLabel(area));
+    void (async () => {
+      setResolvingMap(true);
+      try {
+        const result = await validateLocationMut.mutateAsync({
+          lat: area.lat,
+          lng: area.lng,
+          countryId: DEFAULT_COUNTRY_ID,
+        });
+        applyResult(result, { lat: area.lat, lng: area.lng });
+      } catch {
+        setMessage("Could not verify delivery. Tap Check to try again.");
+      } finally {
+        setResolvingMap(false);
+      }
+    })();
   };
 
   const resolveMapLocation = async (lat: number, lng: number) => {
@@ -84,12 +111,11 @@ export default function DeliveryCheckPanel() {
         lng,
         countryId: DEFAULT_COUNTRY_ID,
       });
-      // Always sync the check input from the map pin (even if outside delivery radius)
       if (result.area && result.district) {
         setQuery(formatLocationLabel(result));
         setIsDeliverable(result.deliverable);
         setMessage(result.message);
-        if (result.deliverable) persistDelivery(result, { lat, lng });
+        if (result.deliverable) applyResult(result, { lat, lng });
         else clearDeliverySelection();
       }
     } catch {
@@ -104,7 +130,6 @@ export default function DeliveryCheckPanel() {
     setMapLng(lng);
     setMessage(null);
     setIsDeliverable(null);
-    clearDeliverySelection();
     void resolveMapLocation(lat, lng);
   };
 
@@ -122,18 +147,6 @@ export default function DeliveryCheckPanel() {
     } finally {
       setLocating(false);
     }
-  };
-
-  const applyResult = (
-    result: LocationValidationResult,
-    coords?: { lat: number | null; lng: number | null }
-  ) => {
-    const label = formatLocationLabel(result);
-    if (label) setQuery(label);
-    setIsDeliverable(result.deliverable);
-    setMessage(result.message);
-    if (result.deliverable) persistDelivery(result, coords);
-    else clearDeliverySelection();
   };
 
   const handleCheck = async () => {
@@ -188,7 +201,7 @@ export default function DeliveryCheckPanel() {
             setIsDeliverable(null);
             setMapLat(null);
             setMapLng(null);
-            clearDeliverySelection();
+            if (!value.trim()) clearDeliverySelection();
           }}
           onClear={() => {
             setQuery("");
@@ -197,10 +210,12 @@ export default function DeliveryCheckPanel() {
             setMapLat(null);
             setMapLng(null);
             clearDeliverySelection();
+            notifyDeliveryAreaLabelChanged();
           }}
           onSelect={handleAreaSelect}
           showSearchIcon
           clearable
+          openDropdownOnlyAfterUserInput
           wrapperClassName="flex-1"
           className="rounded-lg border border-gray-200 bg-white py-2.5 text-[13px] outline-none focus:border-blue-400 md:py-2 md:text-[12px]"
         />

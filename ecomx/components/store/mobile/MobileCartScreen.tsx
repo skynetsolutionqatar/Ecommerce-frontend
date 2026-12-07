@@ -9,9 +9,13 @@ import { useProducts } from "@/hooks/useProducts";
 import { PRODUCT_STATUS } from "@/lib/Constant";
 import { ROUTES } from "@/lib/routes";
 import { useDeliveryAreaLabel } from "@/hooks/useDeliveryAreaLabel";
-import { loadCheckoutProgress } from "@/lib/store/checkout-address-cache";
+import { hasSavedDeliveryArea, loadCheckoutProgress } from "@/lib/store/checkout-address-cache";
 import { apiProductImage } from "@/lib/store/api-product-display";
-import { productImageSurfaceClass } from "@/lib/store/product-image-utils";
+import {
+  mobileProductImageFrameClass,
+  productImageClass,
+  productImageSurfaceClass,
+} from "@/lib/store/product-image-utils";
 import { showInfo, showSuccess } from "@/lib/toast";
 import { formatPrice } from "@/lib/utils";
 import type { CartItem, WishlistItem } from "@/lib/types";
@@ -132,6 +136,11 @@ export default function MobileCartScreen({
       showInfo("Remove or update unavailable items before checkout.");
       return;
     }
+    if (!hasSavedDeliveryArea()) {
+      showInfo("Choose your delivery area to continue.");
+      setAreaOpen(true);
+      return;
+    }
     router.replace(ROUTES.checkout);
   };
 
@@ -188,9 +197,9 @@ export default function MobileCartScreen({
                     className="flex gap-3 border-0 bg-transparent p-0 text-left"
                   >
                     <span
-                      className={`mobile-search-field h-[84px] w-[84px] shrink-0 overflow-hidden rounded-lg ${productImageSurfaceClass} ${out ? "opacity-50" : ""}`}
+                      className={`${mobileProductImageFrameClass} h-[84px] w-[84px] ${out ? "opacity-50" : ""}`}
                     >
-                      <StoreImage src={item.img} alt="" className="h-full w-full object-contain p-1.5" />
+                      <StoreImage src={item.img} alt="" className={productImageClass("p-1.5")} />
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="mobile-chrome-title line-clamp-2 text-sm font-semibold leading-[19px]">

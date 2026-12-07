@@ -29,6 +29,8 @@ interface LocationAreaSearchInputProps {
   showSearchIcon?: boolean;
   /** Show an X to clear the field when it has a value */
   clearable?: boolean;
+  /** When true, do not show the suggestions list until the user edits the field (saved-area hydrate). */
+  openDropdownOnlyAfterUserInput?: boolean;
 }
 
 export default function LocationAreaSearchInput({
@@ -45,10 +47,12 @@ export default function LocationAreaSearchInput({
   disabled = false,
   showSearchIcon = false,
   clearable = false,
+  openDropdownOnlyAfterUserInput = false,
 }: LocationAreaSearchInputProps) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const skipSearchAfterSelectRef = useRef(false);
   const selectingRef = useRef(false);
+  const userEditedRef = useRef(!openDropdownOnlyAfterUserInput);
   const [results, setResults] = useState<ApiAreaSearchResult[]>([]);
   const [searching, setSearching] = useState(false);
   const [openResults, setOpenResults] = useState(false);
@@ -74,7 +78,7 @@ export default function LocationAreaSearchInput({
         .then((areas) => {
           setResults(areas);
           setActiveIndex(areas.length > 0 ? 0 : -1);
-          if (areas.length > 0) setOpenResults(true);
+          if (areas.length > 0 && userEditedRef.current) setOpenResults(true);
         })
         .catch(() => {
           setResults([]);
@@ -173,10 +177,11 @@ export default function LocationAreaSearchInput({
         value={value}
         disabled={disabled}
         onChange={(e) => {
+          userEditedRef.current = true;
           onChange(e.target.value);
           setOpenResults(true);
         }}
-        onFocus={() => results.length > 0 && setOpenResults(true)}
+        onFocus={() => userEditedRef.current && results.length > 0 && setOpenResults(true)}
         onBlur={handleBlur}
         onKeyDown={handleKeyDown}
         placeholder={placeholder}

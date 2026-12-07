@@ -14,6 +14,9 @@ export default function MobileDeliveryAreaSheet({
   /** Keep bottom tab bar visible (cart / account on mobile web). */
   aboveStoreTabBar?: boolean;
 }) {
+  const handleVerified = () => {
+    onClose();
+  };
   useEffect(() => {
     if (!open) return;
     const prev = document.body.style.overflow;
@@ -52,7 +55,7 @@ export default function MobileDeliveryAreaSheet({
           </button>
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4 pb-[max(12px,env(safe-area-inset-bottom))]">
-          <DeliveryCheckPanel />
+          <DeliveryCheckPanel onVerified={handleVerified} />
         </div>
       </div>
     </div>

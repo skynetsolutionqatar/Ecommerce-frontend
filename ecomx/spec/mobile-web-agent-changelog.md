@@ -5,6 +5,29 @@ Track incremental mobile storefront (`store-shell--mobile-web`) changes.
 
 ---
 
+## 2026-12-07 — Account saved addresses (mobile, app parity)
+
+- **`MobileAccountAddressesScreen`** + **`SavedAddressCard`** — same compact list as `ecommerce-mobile-app` (`account/addresses.tsx`): header subtitle “N saved”, **Add new address**, glass cards (label, default badge, name, phone, one-line address, Set default / Edit / Remove).
+- Phone **`?section=addresses`** uses the mobile screen only (`md:hidden`); desktop **Manage Addresses** unchanged.
+- **`formatCustomerAddressLines`** omits encoded delivery meta (ObjectIds / `::` in `line2`); **`sortAddressesDefaultFirst`** added.
+
+---
+
+## 2026-12-07 — Delivery area: set once, no stray autocomplete
+
+- **`hasSavedDeliveryArea`**, **`persistDeliveryCheckResult`**, **`readDeliveryAreaPanelSnapshot`** (`checkout-address-cache.ts`) — verified area + `deliveryStatus` persist from the mobile delivery sheet; header/cart label stays in sync.
+- **`LocationAreaSearchInput`:** `openDropdownOnlyAfterUserInput` — saved area hydrates without opening the suggestions list until the user types.
+- **`DeliveryCheckPanel`:** hydrates from cache; picking a suggestion auto-verifies; sheet closes on success (`MobileDeliveryAreaSheet` → `onVerified`).
+- **Cart:** **Place order** only opens the delivery sheet when no saved area (does not re-prompt when already set).
+
+---
+
+## 2026-12-07 — Cart product thumb in dark appearance
+
+- **My cart:** Line-item thumbnails no longer use `mobile-search-field` (dark control background). Use `mobileProductImageFrameClass` + `productImageClass` so photos stay on light `#f8fafc` in dark mode (`globals.css` `.mobile-product-image-frame`).
+
+---
+
 ## 2026-12-07 — Mobile listing filter scope fix
 
 - **`catfilter` scope:** `pruneAncestorCategoryFilterIds` drops a checked department when a checked subcategory (or other descendant) is also in `catfilter`, so subcategory filters narrow the list instead of expanding to the whole department.
