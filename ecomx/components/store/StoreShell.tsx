@@ -16,8 +16,6 @@ import { usePathname } from "next/navigation";
 import type { ApiCategory } from "@/types/category.types";
 
 const StoreSearch = dynamic(() => import("@/components/StoreSearch"), { ssr: false });
-// const LoginModal = dynamic(() => import("@/components/LoginModal"), { ssr: false });
-import DesktopLoginPrompt from "@/components/store/DesktopLoginPrompt";
 const CartDrawer = dynamic(() => import("@/components/CartDrawer"), { ssr: false });
 const WishlistDrawer = dynamic(() => import("@/components/WishlistDrawer"), { ssr: false });
 
@@ -111,13 +109,6 @@ export default function StoreShell({ children }: { children: ReactNode }) {
         </Suspense>
       ) : null}
 
-      {/* Legacy header-triggered login modal — sign-in now uses /login page; delayed desktop prompt below. */}
-      {/* {loginOpen ? (
-        <Suspense fallback={null}>
-          <LoginModal ... />
-        </Suspense>
-      ) : null} */}
-      <DesktopLoginPrompt />
 
       {cartOpen && !onCheckoutRoute ? (
         <Suspense fallback={null}>

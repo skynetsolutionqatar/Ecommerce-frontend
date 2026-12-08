@@ -5,6 +5,13 @@ Track incremental mobile storefront (`store-shell--mobile-web`) changes.
 
 ---
 
+## 2026-12-08 — Auth pages: full-page layout (no card radius)
+
+- **`(auth)/layout`:** Removed centered rounded card (`rounded-2xl` / shadow / gray frame) — full-viewport white + navy split on desktop.
+- **`AuthStoreFormShell`:** Removed mobile form card border/radius; flat page form.
+
+---
+
 ## 2026-12-08 — Auth layout proportions (login / register)
 
 - **Form width:** Desktop login/register capped at **340px** (`AuthStoreFormShell`); mobile max **400px**. Input components unchanged.
@@ -31,8 +38,14 @@ Track incremental mobile storefront (`store-shell--mobile-web`) changes.
 
 - **Sign in vs register:** **Sign in** → **`/login`**, **Create account** / **Start Here** → **`/register`** (header/account, orders, checkout, guest account sections). Redirect helper: **`lib/store/auth-navigation.ts`** (`authLoginHref` / `authRegisterHref`). **`LoginModal`** (desktop prompt only): register control navigates to **`/register`**, not in-modal signup. **`GuestAuthButtonPair`** for shared empty-state CTAs.
 - **Sign in / register:** Header and account actions go to **`/login`** and **`/register`** (desktop + mobile). Legacy **`LoginModal`** from `StoreShell` is **commented**, not deleted.
-- **Desktop prompt:** After **5–7s** (guest, md+), **`LoginModal`** once per tab — fixed **`fire_at`** in `sessionStorage` so shop navigations don’t reset the timer; dismiss/show flags in **`desktop-login-prompt.ts`**.
+- **Auth = pages only:** Removed **`DesktopLoginPrompt`** / delayed **`LoginModal`** on storefront. **`/reset-password`** moved to **`(auth)`** layout with **`AuthStoreFormShell`** (same as login/register); store-shell modal removed. **`LoginModal`** kept for legacy reference only (no store mounts).
 - **Auth layout (md+):** Split card — navy aside + form column (`app/(auth)/layout.tsx`).
+
+---
+
+## 2026-12-08 — Mobile filter sheet (reverted)
+
+- Reverted session filter-sheet experiments (facet scope, footer preview count, clear-all URL). Mobile filters behave as on **`origin/main`** (Flipkart-style facet rows + **See N** from applied PLP `resultCount`).
 
 ---
 

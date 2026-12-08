@@ -3,12 +3,10 @@ import Link from "next/link";
 import { ROUTES } from "@/lib/routes";
 import { type } from "@/lib/theme";
 
-/** Store + customer auth — full page on mobile; split card on desktop (md+). */
+/** Store + customer auth — full viewport; navy aside + form on desktop (md+). */
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="auth-mobile-root flex min-h-dvh items-center justify-center bg-[#f3f4f6] px-4 py-4">
-      <div className="flex w-full max-w-[min(100%,820px)] items-center justify-center">
-        <div className="flex max-h-[min(760px,94dvh)] min-h-[min(520px,88dvh)] w-full flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-[0_8px_30px_rgba(0,0,0,0.08)] md:min-h-[min(640px,90dvh)] md:flex-row">
+    <div className="auth-mobile-root flex min-h-dvh w-full flex-col bg-white md:flex-row">
           <aside className="relative hidden shrink-0 overflow-hidden bg-[#0a255d] p-6 text-white md:flex md:w-[min(42%,340px)] md:items-center md:justify-center md:p-7">
             <AuthAsideDecor />
             <div className="relative z-[1] flex w-full flex-col gap-4">
@@ -30,8 +28,6 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
           <main className="flex min-h-0 min-w-0 flex-1 flex-col justify-center overflow-x-hidden overflow-y-auto overscroll-y-contain [-webkit-overflow-scrolling:touch] py-4 md:py-7">
             <div className="relative flex w-full justify-center px-3 md:px-4">{children}</div>
           </main>
-        </div>
-      </div>
       <AppToaster />
     </div>
   );

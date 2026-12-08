@@ -6,8 +6,7 @@ import { ChevronLeft } from "lucide-react";
 import BrandLogo from "@/components/BrandLogo";
 import { backOrHome } from "@/lib/store/store-navigation";
 
-const FORM_CARD =
-  "mt-2 rounded-2xl border border-gray-200 bg-white p-3 shadow-[0_1px_3px_rgba(0,0,0,0.06)] md:mt-4 md:border-0 md:bg-transparent md:p-0 md:shadow-none";
+const FORM_CARD = "mt-2 w-full md:mt-4";
 
 /** Wordmark width — keep short viewports (e.g. 375×~690) scroll-free for OR + Google + footer. */
 const AUTH_LOGO_WIDTH_PX = 152;
