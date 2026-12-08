@@ -109,7 +109,6 @@ export default function StoreShell({ children }: { children: ReactNode }) {
         </Suspense>
       ) : null}
 
-
       {cartOpen && !onCheckoutRoute ? (
         <Suspense fallback={null}>
           <CartDrawer

@@ -109,7 +109,7 @@ interface CheckoutPageProps {
   cart: CartItem[];
   isLoggedIn: boolean;
   onLoginOpen: () => void;
-  onRegisterOpen: () => void;
+  onRegisterOpen?: () => void;
   onPlaceOrder: (payload: PlaceOrderPayload) => Promise<string>;
   onUpdateQty: (id: string, qty: number) => void;
   onRemoveItem: (id: string) => void;
@@ -154,6 +154,7 @@ export default function CheckoutPage({
   onRemoveItem,
   initialContact,
 }: CheckoutPageProps) {
+  const handleRegisterOpen = onRegisterOpen ?? onLoginOpen;
   const router = useRouter();
   const sub = cart.reduce((s, i) => s + i.price * i.qty, 0);
   const subRef = useRef(sub);
@@ -1000,7 +1001,7 @@ export default function CheckoutPage({
             deliveryStatus,
             savedAddressId: selectedSavedAddressId,
           });
-          onRegisterOpen();
+          handleRegisterOpen();
         }}
         onChangeAddress={() => setAddressPickerOpen(true)}
         fullName={form.fullName}
@@ -1412,7 +1413,7 @@ export default function CheckoutPage({
                           deliveryStatus,
                           savedAddressId: selectedSavedAddressId,
                         });
-                        onRegisterOpen();
+                        handleRegisterOpen();
                       }}
                       className="font-bold underline"
                     >

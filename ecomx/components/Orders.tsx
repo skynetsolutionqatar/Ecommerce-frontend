@@ -191,7 +191,7 @@ interface OrdersPageProps {
   isLoggedIn: boolean;
   isHydrated: boolean;
   onLoginOpen: () => void;
-  onRegisterOpen: () => void;
+  onRegisterOpen?: () => void;
 }
 
 export default function OrdersPage({
@@ -201,6 +201,7 @@ export default function OrdersPage({
   onLoginOpen,
   onRegisterOpen,
 }: OrdersPageProps) {
+  const handleRegisterOpen = onRegisterOpen ?? onLoginOpen;
   const router = useRouter();
   const authUser = useAuthStore((s) => s.user);
   const [page, setPage] = useState(1);
@@ -252,7 +253,7 @@ export default function OrdersPage({
       ) : !isLoggedIn ? (
         <div className="rounded-sm border border-gray-200 bg-white p-8 text-center shadow-sm">
           <p className="mb-4 text-sm text-gray-600">Please sign in to see your order history.</p>
-          <GuestAuthButtonPair onSignIn={onLoginOpen} onCreateAccount={onRegisterOpen} />
+          <GuestAuthButtonPair onSignIn={onLoginOpen} onCreateAccount={handleRegisterOpen} />
         </div>
       ) : isLoading ? (
         <p className="py-12 text-center text-sm text-gray-500">Loading orders...</p>
@@ -342,7 +343,7 @@ export default function OrdersPage({
 
   return (
     <>
-      <MobileOrdersScreen onLoginOpen={onLoginOpen} onRegisterOpen={onRegisterOpen} />
+      <MobileOrdersScreen onLoginOpen={onLoginOpen} onRegisterOpen={handleRegisterOpen} />
       <div className={`${tw.pageTopOffset} mobile-canvas-bg hidden min-h-screen pb-24 md:block`}>
       <div className="mx-auto max-w-[1200px] px-4 pt-2 sm:px-6">
         <button type="button" onClick={onBack} className={`${tw.storeBackLink} mb-4`}>

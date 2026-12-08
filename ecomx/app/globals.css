@@ -1256,6 +1256,36 @@ html:not(:has(.admin-shell)) {
   text-size-adjust: 100%;
 }
 
+@media (min-width: 768px) {
+  .auth-split-layout {
+    background-color: #e8ecf2;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+  }
+
+  .auth-split-layout__frame {
+    display: flex;
+    width: 100%;
+    max-width: 56rem;
+    min-height: min(640px, 92dvh);
+  }
+
+  .auth-split-card__main {
+    background-color: #ffffff;
+  }
+
+  .auth-split-card {
+    overflow: hidden;
+  }
+
+  /* Tighter form rhythm so desktop card fits without scrolling */
+  .auth-store-form-shell__fields form,
+  .auth-store-form-shell__fields > .flex.flex-col {
+    gap: 0.5rem !important;
+  }
+}
+
 html:has(.auth-mobile-root) {
   width: 100%;
   max-width: 100%;
@@ -1264,6 +1294,13 @@ html:has(.auth-mobile-root) {
   background-color: #ffffff;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
+}
+
+@media (min-width: 768px) {
+  html:has(.auth-split-layout),
+  body:has(.auth-split-layout).app-body {
+    background-color: #e8ecf2;
+  }
 }
 
 body:has(.auth-mobile-root).app-body {

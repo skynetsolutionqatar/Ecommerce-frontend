@@ -8,7 +8,7 @@ import { API_CONFIG, AUTH_ROUTES, getPostAuthRedirect, sanitizeRedirectPath } fr
 import { useAuthStore } from "@/store/auth.store";
 import AuthFormError from "@/components/auth/AuthFormError";
 import AuthPageAltSignIn from "@/components/auth/AuthPageAltSignIn";
-import AuthSwitchLink from "@/components/auth/AuthSwitchLink";
+import { AuthPageModeSwitch } from "@/components/auth/AuthPageModeSwitch";
 import { AuthStoreFormShell } from "@/components/auth/AuthStoreFormShell";
 import EmailOtpForm from "@/components/auth/EmailOtpForm";
 import OtpChannelPicker, { type OtpChannel } from "@/components/auth/OtpChannelPicker";
@@ -64,6 +64,9 @@ export default function RegisterForm() {
   const loginHref = redirectParam
     ? `${AUTH_ROUTES.login}?redirect=${encodeURIComponent(redirectParam)}`
     : AUTH_ROUTES.login;
+  const registerHref = redirectParam
+    ? `${AUTH_ROUTES.register}?redirect=${encodeURIComponent(redirectParam)}`
+    : AUTH_ROUTES.register;
 
   useEffect(() => {
     if (searchParams.get("method") !== "otp" || !API_CONFIG.otpLoginEnabled) return;
@@ -118,7 +121,7 @@ export default function RegisterForm() {
   const otpPanel = API_CONFIG.otpLoginEnabled && registerMethod === "otp";
 
   const registerFields = (
-    <form onSubmit={(e) => void handleSubmit(e)} className="flex flex-col gap-2.5 md:gap-3">
+    <form onSubmit={(e) => void handleSubmit(e)} className="flex flex-col gap-2.5">
       <AuthFormError />
       <MobileAuthField label="Full name" error={fieldErrors.name}>
         <input
@@ -188,7 +191,7 @@ export default function RegisterForm() {
   );
 
   const otpBody = (
-    <div className="flex flex-col gap-2.5 md:gap-3">
+    <div className="flex flex-col gap-2.5">
       <AuthFormError />
       {otpChannel === "sms" ? (
         <PhoneOtpForm onSignedIn={completeOtpSignIn} />
@@ -273,13 +276,15 @@ export default function RegisterForm() {
 
   return (
     <AuthStoreFormShell
-      title="Create account"
+      title="Create your account"
       subtitle={
         API_CONFIG.registerAllowIndiaPhone
           ? "Use your email and a Qatar or India mobile number (testing)."
           : "Use your email and Qatar mobile number."
       }
-      footer={<AuthSwitchLink prompt="Already have an account?" action="Sign in" href={loginHref} />}
+      footer={
+        <AuthPageModeSwitch loginHref={loginHref} registerHref={registerHref} active="register" />
+      }
     >
       {otpPanel ? otpBody : registerFields}
     </AuthStoreFormShell>

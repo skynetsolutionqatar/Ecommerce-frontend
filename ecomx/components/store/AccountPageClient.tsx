@@ -33,7 +33,6 @@ import { accountContactLabel, isPhoneOnlyAccountEmail } from "@/lib/auth-utils";
 import type { CustomerAddress } from "@/types/customer.types";
 import type { AuthUser } from "@/types/auth.types";
 import OrderPushSettingsPanel from "@/components/store/OrderPushSettingsPanel";
-import GuestAuthButtonPair from "@/components/store/GuestAuthButtonPair";
 
 type AccountSection = "profile" | "addresses" | "password" | "notifications";
 
@@ -90,10 +89,9 @@ export default function AccountPageClient() {
     return (
       <div className={`${accountTopPad} mx-auto max-w-lg px-4 py-16 text-center`}>
         <p className="mb-4 text-sm text-muted">Sign in to view your account.</p>
-        <GuestAuthButtonPair
-          onSignIn={() => setLoginOpen(true)}
-          onCreateAccount={openRegisterPage}
-        />
+        <button type="button" onClick={() => setLoginOpen(true)} className={tw.btnPrimary}>
+          Sign In
+        </button>
       </div>
     );
   }
@@ -112,14 +110,9 @@ export default function AccountPageClient() {
         <div className={`${tw.pageTopOffset} hidden min-h-[50vh] items-center justify-center lg:flex`}>
           <div className="mx-auto max-w-lg px-4 text-center">
             <p className="mb-4 text-sm text-muted">Sign in to view your account.</p>
-            <div className="flex flex-col items-center gap-2 sm:flex-row sm:justify-center">
-              <button type="button" onClick={() => setLoginOpen(true)} className={tw.btnPrimary}>
-                Sign in
-              </button>
-              <button type="button" onClick={openRegisterPage} className={tw.btnOutline}>
-                Create account
-              </button>
-            </div>
+            <button type="button" onClick={() => setLoginOpen(true)} className={tw.btnPrimary}>
+              Sign In
+            </button>
           </div>
         </div>
       </>

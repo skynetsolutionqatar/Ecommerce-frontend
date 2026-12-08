@@ -11,7 +11,7 @@ import { getSessionExpiredMessage, isAuthSessionReason } from "@/lib/api/auth-er
 import { ROUTE_PREFIX } from "@/lib/Constant";
 import AuthFormError from "@/components/auth/AuthFormError";
 import AuthPageAltSignIn from "@/components/auth/AuthPageAltSignIn";
-import AuthSwitchLink from "@/components/auth/AuthSwitchLink";
+import { AuthPageModeSwitch } from "@/components/auth/AuthPageModeSwitch";
 import { AuthStoreFormShell } from "@/components/auth/AuthStoreFormShell";
 import EmailOtpForm from "@/components/auth/EmailOtpForm";
 import OtpChannelPicker, { type OtpChannel } from "@/components/auth/OtpChannelPicker";
@@ -57,6 +57,9 @@ export default function LoginForm() {
   const registerHref = redirectParam
     ? `${AUTH_ROUTES.register}?redirect=${encodeURIComponent(redirectParam)}`
     : AUTH_ROUTES.register;
+  const loginHref = redirectParam
+    ? `${AUTH_ROUTES.login}?redirect=${encodeURIComponent(redirectParam)}`
+    : AUTH_ROUTES.login;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -82,7 +85,7 @@ export default function LoginForm() {
   const otpPanel = API_CONFIG.otpLoginEnabled && loginMethod === "otp";
 
   const otpBody = (
-    <div className="flex flex-col gap-2.5 md:gap-3">
+    <div className="flex flex-col gap-2.5">
       <AuthFormError />
       {otpChannel === "sms" ? (
         <PhoneOtpForm onSignedIn={completeOtpSignIn} />
@@ -149,7 +152,7 @@ export default function LoginForm() {
   );
 
   const emailBody = (
-    <form onSubmit={(e) => void handleSubmit(e)} className="flex flex-col gap-2.5 md:gap-3">
+    <form onSubmit={(e) => void handleSubmit(e)} className="flex flex-col gap-2.5">
       {showDashboardLink && redirectParam?.startsWith(ROUTE_PREFIX.ADMIN) ? (
         <Link
           href={redirectParam ?? ADMIN_ROUTES.dashboard}
@@ -201,9 +204,11 @@ export default function LoginForm() {
 
   return (
     <AuthStoreFormShell
-      title="Sign in"
+      title="Sign in to your account"
       subtitle="Sign in to track orders, keep your wishlist and check out faster."
-      footer={<AuthSwitchLink prompt="New here?" action="Create an account" href={registerHref} />}
+      footer={
+        <AuthPageModeSwitch loginHref={loginHref} registerHref={registerHref} active="login" />
+      }
     >
       {otpPanel ? otpBody : emailBody}
     </AuthStoreFormShell>

@@ -41,8 +41,9 @@ export default function MobileOrdersScreen({
   onRegisterOpen,
 }: {
   onLoginOpen: () => void;
-  onRegisterOpen: () => void;
+  onRegisterOpen?: () => void;
 }) {
+  const handleRegisterOpen = onRegisterOpen ?? onLoginOpen;
   const router = useRouter();
   const isHydrated = useAuthStore((s) => s.isHydrated);
   const isLoggedIn = useAuthStore(selectIsAuthenticated);
@@ -123,7 +124,7 @@ export default function MobileOrdersScreen({
               </button>
               <button
                 type="button"
-                onClick={onRegisterOpen}
+                onClick={handleRegisterOpen}
                 className="h-11 w-full rounded-xl border border-gray-300 bg-white text-[15px] font-bold text-gray-800"
               >
                 Create account

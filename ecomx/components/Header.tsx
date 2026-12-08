@@ -28,7 +28,8 @@ interface HeaderProps {
   onWishlistOpen: () => void;
   onSearchOpen: () => void;
   onLoginOpen: () => void;
-  onRegisterOpen: () => void;
+  /** Optional — defaults to `onLoginOpen` (desktop modal handles register). */
+  onRegisterOpen?: () => void;
   onLogout?: () => void;
   user?: StoreUser | null;
   onCategorySelect?: (category: ApiCategory) => void;
@@ -62,6 +63,7 @@ export default function Header({
   user,
   onCategorySelect,
 }: HeaderProps) {
+  const handleRegisterOpen = onRegisterOpen ?? onLoginOpen;
   const router = useRouter();
   const pathname = usePathname() ?? ROUTES.home;
   const hideOnMobileHome = shouldHideStoreHeaderOnMobile(pathname);
@@ -379,7 +381,7 @@ export default function Header({
                 user={user}
                 wishlistCount={wishlist.length}
                 onLoginOpen={onLoginOpen}
-                onRegisterOpen={onRegisterOpen}
+                onRegisterOpen={handleRegisterOpen}
                 onLogout={onLogout}
                 onWishlistOpen={onWishlistOpen}
               />
@@ -743,7 +745,7 @@ export default function Header({
                     <motion.button
                       type="button"
                       onClick={() => {
-                        onRegisterOpen();
+                        handleRegisterOpen();
                         setMobileOpen(false);
                       }}
                       className="flex w-full items-center justify-center rounded-2xl border border-gray-300 py-3 font-label text-[13px] font-semibold text-gray-800"

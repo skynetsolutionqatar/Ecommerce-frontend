@@ -3,31 +3,34 @@ import Link from "next/link";
 import { ROUTES } from "@/lib/routes";
 import { type } from "@/lib/theme";
 
-/** Store + customer auth — full viewport; navy aside + form on desktop (md+). */
+/** Centered split card on desktop; full-width form on mobile. */
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="auth-mobile-root flex min-h-dvh w-full flex-col bg-white md:flex-row">
-          <aside className="relative hidden shrink-0 overflow-hidden bg-[#0a255d] p-6 text-white md:flex md:w-[min(42%,340px)] md:items-center md:justify-center md:p-7">
+    <div className="auth-mobile-root auth-split-layout flex min-h-dvh w-full flex-col">
+      <div className="auth-split-layout__frame flex min-h-dvh w-full flex-1 flex-col md:min-h-0 md:flex-none md:items-stretch md:justify-center">
+        <div className="auth-split-card flex min-h-dvh w-full flex-1 flex-col overflow-hidden bg-white md:max-h-[min(700px,94dvh)] md:max-w-[56rem] md:grid md:h-auto md:min-h-[36rem] md:grid-cols-[42%_1fr] md:rounded-2xl md:shadow-[0_18px_50px_rgba(15,23,42,0.12)]">
+          <aside className="auth-split-card__brand relative hidden flex-col justify-between overflow-hidden bg-gradient-to-br from-[#0a255d] via-[#0d3278] to-[#1a4a9e] px-6 py-7 text-white md:flex md:px-7 md:py-8">
             <AuthAsideDecor />
-            <div className="relative z-[1] flex w-full flex-col gap-4">
+            <div className="relative z-[1] flex flex-1 flex-col items-center justify-center px-3 text-center">
+              <p className="text-sm font-medium text-white/80">Welcome to</p>
               <AuthAsideBrand />
-              <div>
-                <h2 className="text-lg font-extrabold leading-snug">Your account</h2>
-                <p className="mt-1 text-[13px] leading-relaxed text-white/85">
-                  Sign in to track orders, save your wishlist, and check out faster across web and mobile.
-                </p>
-              </div>
-              <Link
-                href={ROUTES.shop}
-                className="text-sm font-semibold text-white/90 underline-offset-2 hover:underline"
-              >
-                Continue shopping →
-              </Link>
+              <p className="mt-5 max-w-[240px] text-[13px] leading-relaxed text-white/80">
+                Your hub for orders, wishlists, and faster checkout across web and mobile.
+              </p>
             </div>
+            <Link
+              href={ROUTES.shop}
+              className="relative z-[1] text-center text-xs font-semibold text-white/70 hover:text-white hover:underline"
+            >
+              Continue shopping →
+            </Link>
           </aside>
-          <main className="flex min-h-0 min-w-0 flex-1 flex-col justify-center overflow-x-hidden overflow-y-auto overscroll-y-contain [-webkit-overflow-scrolling:touch] py-4 md:py-7">
-            <div className="relative flex w-full justify-center px-3 md:px-4">{children}</div>
+
+          <main className="auth-split-card__main flex min-h-0 flex-col overflow-x-hidden overflow-y-auto overscroll-y-contain [-webkit-overflow-scrolling:touch] md:items-center md:overflow-y-hidden md:justify-center md:px-5 md:py-5 lg:px-6">
+            <div className="auth-split-card__form mx-auto w-full max-w-[400px] md:max-w-[22.5rem]">{children}</div>
           </main>
+        </div>
+      </div>
       <AppToaster />
     </div>
   );
@@ -38,15 +41,11 @@ function AuthAsideDecor() {
     <>
       <span
         aria-hidden
-        className="pointer-events-none absolute -right-14 -top-16 h-52 w-52 rounded-full border border-white/10"
+        className="pointer-events-none absolute -left-10 top-8 h-40 w-40 rounded-full bg-white/[0.06]"
       />
       <span
         aria-hidden
-        className="pointer-events-none absolute -bottom-20 -left-16 h-64 w-64 rounded-full border border-white/[0.07]"
-      />
-      <span
-        aria-hidden
-        className="pointer-events-none absolute right-10 top-[42%] h-1.5 w-1.5 rounded-full bg-cyan-200/50 shadow-[0_0_12px_rgba(165,243,252,0.45)]"
+        className="pointer-events-none absolute -bottom-16 -right-8 h-48 w-48 rounded-full border border-white/10"
       />
     </>
   );
@@ -56,21 +55,17 @@ function AuthAsideBrand() {
   return (
     <Link
       href={ROUTES.home}
-      className="group relative z-[1] inline-block max-w-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white/45"
+      className="group relative z-[1] mt-3 inline-block focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white/45"
       aria-label="SKYNET — back to store home"
     >
-      <p className={`${type.eyebrow} text-[9px] text-white/50`}>Skynet solution</p>
-      <p className={`${type.display} mt-1 text-[2.15rem] font-extrabold leading-[0.95] tracking-tight`}>
+      <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-white/95 shadow-lg ring-4 ring-white/20">
+        <span className={`${type.display} text-2xl font-extrabold tracking-tight text-[#0a255d]`}>S</span>
+      </span>
+      <p className={`${type.display} mt-4 text-[1.75rem] font-extrabold leading-none tracking-tight`}>
         <span className="text-white">SKY</span>
-        <span className="bg-gradient-to-br from-cyan-200 via-sky-100 to-white bg-clip-text text-transparent">
-          NET
-        </span>
+        <span className="bg-gradient-to-br from-cyan-200 to-white bg-clip-text text-transparent">NET</span>
       </p>
-      <span
-        className="mt-2 block h-0.5 w-11 rounded-full bg-gradient-to-r from-cyan-300/90 via-white/50 to-transparent transition-[width] duration-300 group-hover:w-14"
-        aria-hidden
-      />
-      <span className={`${type.label} mt-1 block text-[10px] font-semibold tracking-wide text-white/65`}>
+      <span className={`${type.label} mt-2 block text-[10px] font-semibold tracking-wide text-white/65`}>
         Shop smarter, track faster
       </span>
     </Link>

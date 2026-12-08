@@ -16,7 +16,7 @@ interface StoreAccountMenuProps {
   user?: StoreUser | null;
   wishlistCount: number;
   onLoginOpen: () => void;
-  onRegisterOpen: () => void;
+  onRegisterOpen?: () => void;
   onLogout?: () => void;
   onWishlistOpen: () => void;
   /** Icon-only control for narrow header rows */
@@ -40,6 +40,7 @@ export default function StoreAccountMenu({
   onWishlistOpen,
   compact = false,
 }: StoreAccountMenuProps) {
+  const handleRegisterOpen = onRegisterOpen ?? onLoginOpen;
   const router = useRouter();
   const authRole = useAuthStore((s) => s.user?.role);
   const showAdminPanel = canAccessAdminPanel(authRole);
@@ -268,7 +269,7 @@ export default function StoreAccountMenu({
                     type="button"
                     onClick={() => {
                       close();
-                      onRegisterOpen();
+                      handleRegisterOpen();
                     }}
                     className="font-semibold"
                     style={{ color: Colors.base_color }}
@@ -291,7 +292,7 @@ export default function StoreAccountMenu({
                   type="button"
                   onClick={() => {
                     close();
-                    onRegisterOpen();
+                    handleRegisterOpen();
                   }}
                   className="mt-3 w-full rounded-sm border border-gray-300 py-2 text-[13px] font-semibold text-gray-800 hover:bg-gray-50"
                 >

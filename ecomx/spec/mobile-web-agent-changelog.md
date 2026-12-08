@@ -5,10 +5,12 @@ Track incremental mobile storefront (`store-shell--mobile-web`) changes.
 
 ---
 
-## 2026-12-08 — Auth pages: full-page layout (no card radius)
+## 2026-12-08 — Auth: split card (reference + SKYNET)
 
-- **`(auth)/layout`:** Removed centered rounded card (`rounded-2xl` / shadow / gray frame) — full-viewport white + navy split on desktop.
-- **`AuthStoreFormShell`:** Removed mobile form card border/radius; flat page form.
+- **`LoginModal`** removed; **`/login`** & **`/register`** pages only (`auth-navigation` redirects).
+- **`(auth)/layout`:** Split card **42/58**; right column **centered form** `max-w-[22.5rem]` (~360px); soft inset field card on desktop; larger auth headings.
+- **`AuthPageModeSwitch`:** Pill **Sign up** / **Sign in** toggles (active = navy fill), replaces footer text link.
+- **`AuthStoreFormShell`:** Left-aligned titles on desktop (“Create your account” / “Sign in to your account”).
 
 ---
 

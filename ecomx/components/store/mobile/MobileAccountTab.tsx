@@ -45,10 +45,11 @@ export default function MobileAccountTab({
   user?: AuthUser | null;
   wishlistCount: number;
   onLoginOpen: () => void;
-  onRegisterOpen: () => void;
+  onRegisterOpen?: () => void;
   onLogout?: () => void;
   onWishlistOpen: () => void;
 }) {
+  const handleRegisterOpen = onRegisterOpen ?? onLoginOpen;
   const router = useRouter();
   const isLoggedIn = useAuthStore(selectIsAuthenticated);
   const clearAuth = useAuthStore((s) => s.clearAuth);
@@ -127,7 +128,7 @@ export default function MobileAccountTab({
               </button>
               <button
                 type="button"
-                onClick={onRegisterOpen}
+                onClick={handleRegisterOpen}
                 className="w-full rounded-xl border border-white/35 bg-white/10 py-2.5 text-[14px] font-bold text-white"
               >
                 Create account
