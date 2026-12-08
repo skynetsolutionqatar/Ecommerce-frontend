@@ -2,6 +2,7 @@
 
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { fetchOrders, fetchMyOrders, fetchOrderStats, orderApi } from "@/lib/api/order.api";
+import { STALE_USER_MS } from "@/lib/react-query/policy";
 import type { OrderQueryParams, UpdateOrderStatusPayload } from "@/types/order.types";
 
 export const ORDERS_KEY = "orders";
@@ -14,7 +15,7 @@ export function useOrders(params?: OrderQueryParams) {
   return useQuery({
     queryKey: [ORDERS_KEY, params],
     queryFn: () => fetchOrders(params),
-    staleTime: 30_000,
+    staleTime: STALE_USER_MS,
     placeholderData: (prev) => prev,
   });
 }

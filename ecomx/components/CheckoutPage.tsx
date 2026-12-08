@@ -109,6 +109,7 @@ interface CheckoutPageProps {
   cart: CartItem[];
   isLoggedIn: boolean;
   onLoginOpen: () => void;
+  onRegisterOpen: () => void;
   onPlaceOrder: (payload: PlaceOrderPayload) => Promise<string>;
   onUpdateQty: (id: string, qty: number) => void;
   onRemoveItem: (id: string) => void;
@@ -147,6 +148,7 @@ export default function CheckoutPage({
   cart,
   isLoggedIn,
   onLoginOpen,
+  onRegisterOpen,
   onPlaceOrder,
   onUpdateQty,
   onRemoveItem,
@@ -990,6 +992,16 @@ export default function CheckoutPage({
           });
           onLoginOpen();
         }}
+        onCreateAccount={() => {
+          saveCheckoutProgress({
+            form,
+            step,
+            locationQuery,
+            deliveryStatus,
+            savedAddressId: selectedSavedAddressId,
+          });
+          onRegisterOpen();
+        }}
         onChangeAddress={() => setAddressPickerOpen(true)}
         fullName={form.fullName}
         email={form.email}
@@ -1388,7 +1400,25 @@ export default function CheckoutPage({
                       className="font-bold underline"
                     >
                       Sign in
+                    </button>{" "}
+                    or{" "}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        saveCheckoutProgress({
+                          form,
+                          step,
+                          locationQuery,
+                          deliveryStatus,
+                          savedAddressId: selectedSavedAddressId,
+                        });
+                        onRegisterOpen();
+                      }}
+                      className="font-bold underline"
+                    >
+                      create an account
                     </button>
+                    .
                   </p>
                 ) : null}
                 {submitError ? (

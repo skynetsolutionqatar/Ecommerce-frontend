@@ -28,6 +28,7 @@ import {
   promptGoogleSignIn,
 } from "@/lib/google-oauth";
 import { API_CONFIG } from "@/lib/config";
+import { authRegisterHref } from "@/lib/store/auth-navigation";
 import * as Icons from "./Icons";
 import { useRouter } from "next/navigation";
 import { ArrowRight, X } from "lucide-react";
@@ -119,6 +120,11 @@ export default function LoginModal({
       setOtpChannel(null);
     }
   };
+
+  const goToRegisterPage = useCallback(() => {
+    onClose();
+    router.push(authRegisterHref());
+  }, [onClose, router]);
 
   const handleGoogleCredential = useCallback(
     async (credential: string) => {
@@ -567,25 +573,21 @@ export default function LoginModal({
               </p>
             </div>
 
-            {!user && !success && mode !== "forgot" && mode !== "reset" && (
+            {!user && !success && mode !== "forgot" && mode !== "reset" && mode === "login" && (
               <div className="flex w-full max-w-[248px] rounded-lg border border-white/20 bg-black/15 p-0.5">
-                {(["login", "register"] as const).map((tab) => (
-                  <button
-                    key={tab}
-                    type="button"
-                    onClick={() => {
-                      switchMode(tab);
-                      setError(null);
-                    }}
-                    className={`flex-1 rounded-md py-1.5 text-[10px] font-bold uppercase tracking-wide transition-all ${
-                      mode === tab
-                        ? "bg-white text-[#0a255d] shadow-md"
-                        : "text-white/70 hover:text-white"
-                    }`}
-                  >
-                    {tab === "login" ? "Sign In" : "Register"}
-                  </button>
-                ))}
+                <span className="flex-1 rounded-md bg-white py-1.5 text-center text-[10px] font-bold uppercase tracking-wide text-[#0a255d] shadow-md">
+                  Sign in
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    clearError();
+                    goToRegisterPage();
+                  }}
+                  className="flex-1 rounded-md py-1.5 text-[10px] font-bold uppercase tracking-wide text-white/70 transition-all hover:text-white"
+                >
+                  Register
+                </button>
               </div>
             )}
           </div>

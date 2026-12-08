@@ -2,6 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { fetchStorefrontConfig } from "@/lib/api/storefront.api";
+import { STALE_STOREFRONT_MS } from "@/lib/react-query/policy";
 
 export const STOREFRONT_KEY = "storefront";
 
@@ -9,7 +10,7 @@ export function useStorefront() {
   const query = useQuery({
     queryKey: [STOREFRONT_KEY, "config"],
     queryFn: fetchStorefrontConfig,
-    staleTime: 60_000,
+    staleTime: STALE_STOREFRONT_MS,
   });
 
   const data = query.data;

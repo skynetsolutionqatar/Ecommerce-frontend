@@ -82,7 +82,7 @@ export default function LoginForm() {
   const otpPanel = API_CONFIG.otpLoginEnabled && loginMethod === "otp";
 
   const otpBody = (
-    <div className="flex flex-col gap-2.5">
+    <div className="flex flex-col gap-2.5 md:gap-3">
       <AuthFormError />
       {otpChannel === "sms" ? (
         <PhoneOtpForm onSignedIn={completeOtpSignIn} />
@@ -149,7 +149,7 @@ export default function LoginForm() {
   );
 
   const emailBody = (
-    <form onSubmit={(e) => void handleSubmit(e)} className="flex flex-col gap-2.5">
+    <form onSubmit={(e) => void handleSubmit(e)} className="flex flex-col gap-2.5 md:gap-3">
       {showDashboardLink && redirectParam?.startsWith(ROUTE_PREFIX.ADMIN) ? (
         <Link
           href={redirectParam ?? ADMIN_ROUTES.dashboard}

@@ -16,6 +16,7 @@ interface StoreAccountMenuProps {
   user?: StoreUser | null;
   wishlistCount: number;
   onLoginOpen: () => void;
+  onRegisterOpen: () => void;
   onLogout?: () => void;
   onWishlistOpen: () => void;
   /** Icon-only control for narrow header rows */
@@ -34,6 +35,7 @@ export default function StoreAccountMenu({
   user,
   wishlistCount,
   onLoginOpen,
+  onRegisterOpen,
   onLogout,
   onWishlistOpen,
   compact = false,
@@ -266,7 +268,7 @@ export default function StoreAccountMenu({
                     type="button"
                     onClick={() => {
                       close();
-                      onLoginOpen();
+                      onRegisterOpen();
                     }}
                     className="font-semibold"
                     style={{ color: Colors.base_color }}
@@ -283,17 +285,17 @@ export default function StoreAccountMenu({
                   className="mt-4 w-full rounded-sm py-2.5 text-sm font-bold text-white shadow-sm"
                   style={{ background: Colors.base_color }}
                 >
-                  Login
+                  Sign in
                 </button>
                 <button
                   type="button"
                   onClick={() => {
                     close();
-                    onLoginOpen();
+                    onRegisterOpen();
                   }}
                   className="mt-3 w-full rounded-sm border border-gray-300 py-2 text-[13px] font-semibold text-gray-800 hover:bg-gray-50"
                 >
-                  Sign Up
+                  Create account
                 </button>
               </div>
             )}

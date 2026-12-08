@@ -38,12 +38,14 @@ export default function MobileAccountTab({
   user,
   wishlistCount,
   onLoginOpen,
+  onRegisterOpen,
   onLogout,
   onWishlistOpen,
 }: {
   user?: AuthUser | null;
   wishlistCount: number;
   onLoginOpen: () => void;
+  onRegisterOpen: () => void;
   onLogout?: () => void;
   onWishlistOpen: () => void;
 }) {
@@ -115,13 +117,22 @@ export default function MobileAccountTab({
             <p className="text-sm leading-5 text-white/80">
               Sign in to track orders, save addresses and reorder in one tap.
             </p>
-            <button
-              type="button"
-              onClick={onLoginOpen}
-              className="mt-3 w-full rounded-xl bg-white py-3 text-[15px] font-extrabold text-[#0a255d]"
-            >
-              Sign in or create account
-            </button>
+            <div className="mt-3 flex flex-col gap-2">
+              <button
+                type="button"
+                onClick={onLoginOpen}
+                className="w-full rounded-xl bg-white py-3 text-[15px] font-extrabold text-[#0a255d]"
+              >
+                Sign in
+              </button>
+              <button
+                type="button"
+                onClick={onRegisterOpen}
+                className="w-full rounded-xl border border-white/35 bg-white/10 py-2.5 text-[14px] font-bold text-white"
+              >
+                Create account
+              </button>
+            </div>
           </>
         )}
       </div>

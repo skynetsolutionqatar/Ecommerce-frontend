@@ -3,6 +3,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { fetchProductsForCategoryScope } from "@/lib/api/product.api";
 import { PRODUCTS_KEY } from "@/hooks/useProducts";
+import { STALE_CATALOG_MS } from "@/lib/react-query/policy";
 import type { ProductQueryParams } from "@/types/product.types";
 
 export function useCategoryScopeProducts(
@@ -16,7 +17,7 @@ export function useCategoryScopeProducts(
   return useQuery({
     queryKey: [PRODUCTS_KEY, params, "scope", ...scope],
     queryFn: () => fetchProductsForCategoryScope(scope, params, true),
-    staleTime: 120_000,
+    staleTime: STALE_CATALOG_MS,
     enabled: enabled && params != null && useScope,
     placeholderData: undefined,
   });

@@ -118,7 +118,7 @@ export default function RegisterForm() {
   const otpPanel = API_CONFIG.otpLoginEnabled && registerMethod === "otp";
 
   const registerFields = (
-    <form onSubmit={(e) => void handleSubmit(e)} className="flex flex-col gap-2.5">
+    <form onSubmit={(e) => void handleSubmit(e)} className="flex flex-col gap-2.5 md:gap-3">
       <AuthFormError />
       <MobileAuthField label="Full name" error={fieldErrors.name}>
         <input
@@ -188,7 +188,7 @@ export default function RegisterForm() {
   );
 
   const otpBody = (
-    <div className="flex flex-col gap-2.5">
+    <div className="flex flex-col gap-2.5 md:gap-3">
       <AuthFormError />
       {otpChannel === "sms" ? (
         <PhoneOtpForm onSignedIn={completeOtpSignIn} />

@@ -18,7 +18,8 @@ import {
   filtersToProductQuerySansCategory,
   FALLBACK_PRICE_MAX,
 } from "@/lib/store/shop-filters";
-import { listingCategoryScopeIds, resolveCategoryParam } from "@/lib/store/category-utils";
+import { resolveCategoryParam } from "@/lib/store/category-utils";
+import { resolveMobileListingScopeIds } from "@/lib/store/mobile-listing-filters";
 import { useCategoryScopeProducts } from "@/hooks/useCategoryScopeProducts";
 import { apiProductToStoreProduct } from "@/lib/store/product-mapper";
 import { apiProductToWishlistItem } from "@/lib/store/wishlist-helpers";
@@ -99,14 +100,28 @@ export default function ShopPage({
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const debouncedSearch = useDebounce(search);
+  const debouncedDraftPriceRange = useDebounce(filters.priceRange, 400);
   const debouncedPriceRange = useDebounce(appliedFilters.priceRange, 400);
+
+  useEffect(() => {
+    setAppliedFilters((prev) => {
+      if (
+        prev.priceRange[0] === debouncedDraftPriceRange[0] &&
+        prev.priceRange[1] === debouncedDraftPriceRange[1]
+      ) {
+        return prev;
+      }
+      return { ...prev, priceRange: debouncedDraftPriceRange };
+    });
+  }, [debouncedDraftPriceRange]);
 
   const { data: categoryData } = useCategories(STORE_CATEGORY_QUERY);
   const categories = categoryData?.categories ?? EMPTY_CATEGORIES;
   const syncedCategoryRef = useRef<string | null>(null);
   const sortQuery = sortToQuery(sort);
 
-  const selectedCategoryId = appliedFilters.categories[0];
+  const categoryFilterIds = appliedFilters.categories;
+  const useCategoryScope = categoryFilterIds.length > 0;
   const filterQuery = useMemo(
     () =>
       filtersToProductQuery(
@@ -125,11 +140,13 @@ export default function ShopPage({
     [appliedFilters, debouncedPriceRange, priceMax]
   );
 
-  const scopeIds = useMemo(() => {
-    if (!selectedCategoryId) return undefined;
-    if (!categories.length) return [selectedCategoryId];
-    return listingCategoryScopeIds(categories, selectedCategoryId);
-  }, [categories, selectedCategoryId]);
+  const scopeIds = useMemo(
+    () =>
+      resolveMobileListingScopeIds(categories, {
+        categoryFilterIds: useCategoryScope ? categoryFilterIds : undefined,
+      }),
+    [categories, categoryFilterIds, useCategoryScope]
+  );
 
   const flatCatalogParams = useMemo(
     () => ({
@@ -157,28 +174,30 @@ export default function ShopPage({
       ...flatCatalogParams,
       ...filterQuery,
     },
-    !selectedCategoryId
+    !useCategoryScope
   );
 
   const scopedProductsQuery = useCategoryScopeProducts(
     scopeIds,
     { ...scopedCatalogParams, ...filterQuerySansCategory },
-    Boolean(selectedCategoryId)
+    useCategoryScope
   );
 
-  const activeProductsQuery = selectedCategoryId ? scopedProductsQuery : flatProductsQuery;
+  const activeProductsQuery = useCategoryScope ? scopedProductsQuery : flatProductsQuery;
   const { data, isLoading, isError } = activeProductsQuery;
 
   const rawProducts = data?.products ?? [];
   const products = useMemo(() => {
-    if (!selectedCategoryId) return rawProducts;
+    if (!useCategoryScope) return rawProducts;
     const start = (currentPage - 1) * ITEMS_PER_PAGE;
     return rawProducts.slice(start, start + ITEMS_PER_PAGE);
-  }, [rawProducts, selectedCategoryId, currentPage]);
+  }, [rawProducts, useCategoryScope, currentPage]);
 
   const pagination = data?.pagination;
-  const total = selectedCategoryId ? rawProducts.length : (pagination?.total ?? rawProducts.length);
-  const totalPages = selectedCategoryId
+  const total = useCategoryScope
+    ? rawProducts.length
+    : (pagination?.total ?? rawProducts.length);
+  const totalPages = useCategoryScope
     ? Math.max(1, Math.ceil(rawProducts.length / ITEMS_PER_PAGE))
     : (pagination?.totalPages ?? 1);
 
@@ -334,12 +353,13 @@ export default function ShopPage({
   };
 
   const pageTitle = useMemo(() => {
-    if (selectedCategoryId) {
-      const cat = categories.find((c) => c._id === selectedCategoryId);
+    if (categoryFilterIds.length === 1) {
+      const cat = categories.find((c) => c._id === categoryFilterIds[0]);
       return cat?.name ?? "Products";
     }
+    if (categoryFilterIds.length > 1) return "Filtered products";
     return "All Products";
-  }, [selectedCategoryId, categories]);
+  }, [categoryFilterIds, categories]);
 
   const categoryOptions = useMemo(
     () => categories.map((c) => ({ id: c._id, name: c.name, count: c.productCount })),

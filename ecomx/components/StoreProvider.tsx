@@ -18,7 +18,7 @@ import { clearCheckoutAddress } from "@/lib/store/checkout-address-cache";
 import { isPhoneViewport } from "@/lib/store/mobile-chrome";
 import { authUserToStoreUser } from "@/lib/auth-utils";
 import { apiProductToStoreProduct } from "@/lib/store/product-mapper";
-import { AUTH_ROUTES, sanitizeRedirectPath } from "@/lib/config";
+import { authLoginHref, authRegisterHref } from "@/lib/store/auth-navigation";
 import { ROUTES, shopUrl } from "@/lib/routes";
 import { useAuthStore, selectIsAuthenticated } from "@/store/auth.store";
 import { useCart } from "@/hooks/useCart";
@@ -40,6 +40,7 @@ interface StoreContextValue {
   setSearchOpen: (open: boolean) => void;
   openSearch: (categoryId?: string) => void;
   setLoginOpen: (open: boolean) => void;
+  openRegisterPage: () => void;
   logout: () => void;
   openProduct: (product: Product) => void;
   goToShop: (categoryId?: string) => void;
@@ -86,18 +87,14 @@ export default function StoreProvider({ children }: { children: ReactNode }) {
         setLoginModalOpen(false);
         return;
       }
-      if (isPhoneViewport()) {
-        const returnPath = sanitizeRedirectPath(
-          `${window.location.pathname}${window.location.search}`,
-          ROUTES.account
-        );
-        router.push(`${AUTH_ROUTES.login}?redirect=${encodeURIComponent(returnPath)}`);
-        return;
-      }
-      setLoginModalOpen(true);
+      router.push(authLoginHref());
     },
     [router]
   );
+
+  const openRegisterPage = useCallback(() => {
+    router.push(authRegisterHref());
+  }, [router]);
 
   const { cart, addToCart, buyNow, updateCart, removeFromCart, refreshCart } = useCart();
 
@@ -310,6 +307,7 @@ export default function StoreProvider({ children }: { children: ReactNode }) {
       setSearchOpen,
       openSearch,
       setLoginOpen,
+      openRegisterPage,
       logout,
       openProduct,
       goToShop,
@@ -346,6 +344,7 @@ export default function StoreProvider({ children }: { children: ReactNode }) {
       handleRemoveFromWishlist,
       addWishlistToCart,
       setLoginOpen,
+      openRegisterPage,
     ]
   );
 

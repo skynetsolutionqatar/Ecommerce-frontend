@@ -2,6 +2,7 @@
 
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { fetchCategories, fetchCategory, categoryApi } from "@/lib/api/category.api";
+import { STALE_CATALOG_MS } from "@/lib/react-query/policy";
 import type {
   CategoryQuery,
   CreateCategoryPayload,
@@ -23,7 +24,7 @@ export function useCategories(params?: CategoryQuery, enabled = true) {
   return useQuery({
     queryKey: [CATEGORIES_KEY, params],
     queryFn: () => fetchCategories(params),
-    staleTime: 120_000,
+    staleTime: STALE_CATALOG_MS,
     placeholderData: (prev) => prev,
     enabled,
   });
@@ -34,7 +35,7 @@ export function useCategory(id: string, enabled = true) {
     queryKey: [CATEGORY_KEY, id],
     queryFn: () => fetchCategory(id),
     enabled: !!id && enabled,
-    staleTime: 120_000,
+    staleTime: STALE_CATALOG_MS,
   });
 }
 

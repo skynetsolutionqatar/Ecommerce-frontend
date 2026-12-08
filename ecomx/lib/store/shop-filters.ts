@@ -17,10 +17,17 @@ export function createDefaultFilters(priceMax = FALLBACK_PRICE_MAX): FilterState
   };
 }
 
+export function toggleFilterIdList(list: string[], id: string): string[] {
+  const next = new Set(list);
+  if (next.has(id)) next.delete(id);
+  else next.add(id);
+  return [...next];
+}
+
 export function countActiveFilters(filters: FilterState, priceMax: number): number {
   let count = 0;
-  if (filters.categories.length) count++;
-  if (filters.brands.length) count++;
+  count += filters.categories.length;
+  count += filters.brands.length;
   if (filters.inStock) count++;
   if (filters.hasDiscount) count++;
   if (filters.minRating != null) count++;

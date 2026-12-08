@@ -1,8 +1,10 @@
 "use client";
 
 import { QueryCache, QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { shouldSuppressStoreAuthFeedback } from "@/lib/api/errors";
+import { GC_TIME_MS } from "@/lib/react-query/policy";
+import { registerQueryClient } from "@/lib/react-query/query-client-ref";
 import { showError } from "@/lib/toast";
 
 export default function QueryProvider({ children }: { children: ReactNode }) {
@@ -20,6 +22,7 @@ export default function QueryProvider({ children }: { children: ReactNode }) {
           queries: {
             refetchOnWindowFocus: false,
             retry: 1,
+            gcTime: GC_TIME_MS,
           },
           mutations: {
             onError: (error, _variables, _context, mutation) => {
@@ -31,6 +34,10 @@ export default function QueryProvider({ children }: { children: ReactNode }) {
         },
       })
   );
+
+  useEffect(() => {
+    registerQueryClient(client);
+  }, [client]);
 
   return <QueryClientProvider client={client}>{children}</QueryClientProvider>;
 }

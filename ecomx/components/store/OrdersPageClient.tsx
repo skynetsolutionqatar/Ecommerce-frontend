@@ -9,7 +9,7 @@ import { selectIsAuthenticated, useAuthStore } from "@/store/auth.store";
 
 export default function OrdersPageClient() {
   const router = useRouter();
-  const { setLoginOpen } = useStore();
+  const { setLoginOpen, openRegisterPage } = useStore();
   const isHydrated = useAuthStore((s) => s.isHydrated);
   const isLoggedIn = useAuthStore(selectIsAuthenticated);
 
@@ -23,6 +23,7 @@ export default function OrdersPageClient() {
         isLoggedIn={isLoggedIn}
         isHydrated={isHydrated}
         onLoginOpen={() => setLoginOpen(true)}
+        onRegisterOpen={openRegisterPage}
       />
     </>
   );

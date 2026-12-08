@@ -3,7 +3,11 @@
 import { useState } from "react";
 import { Colors } from "@/lib/theme";
 import { formatPrice } from "@/lib/utils";
-import { countActiveFilters, SHOW_SHOP_BRAND_FILTERS } from "@/lib/store/shop-filters";
+import {
+  countActiveFilters,
+  SHOW_SHOP_BRAND_FILTERS,
+  toggleFilterIdList,
+} from "@/lib/store/shop-filters";
 import type { FilterState } from "@/lib/types";
 import * as Icons from "./Icons";
 
@@ -18,6 +22,8 @@ interface FilterSidebarProps {
   brands?: string[];
   mobile?: boolean;
   onApply?: () => void;
+  /** Desktop sidebar only — filters apply on change; keep button in DOM for a11y/legacy. */
+  hideDesktopApplyButton?: boolean;
 }
 
 const BRAND = Colors.base_color;
@@ -33,6 +39,7 @@ export default function FilterSidebar({
   brands = [],
   mobile,
   onApply,
+  hideDesktopApplyButton = true,
 }: FilterSidebarProps) {
   const [sections, setSections] = useState({
     categories: true,
@@ -103,10 +110,12 @@ export default function FilterSidebar({
               label={cat.name}
               count={cat.count}
               checked={filters.categories.includes(cat.id)}
-              onChange={() => {
-                const next = filters.categories.includes(cat.id) ? [] : [cat.id];
-                onChange({ ...filters, categories: next });
-              }}
+              onChange={() =>
+                onChange({
+                  ...filters,
+                  categories: toggleFilterIdList(filters.categories, cat.id),
+                })
+              }
             />
           ))
         ) : (
@@ -122,10 +131,12 @@ export default function FilterSidebar({
                 key={brand}
                 label={brand}
                 checked={filters.brands.includes(brand)}
-                onChange={() => {
-                  const next = filters.brands.includes(brand) ? [] : [brand];
-                  onChange({ ...filters, brands: next });
-                }}
+                onChange={() =>
+                  onChange({
+                    ...filters,
+                    brands: toggleFilterIdList(filters.brands, brand),
+                  })
+                }
               />
             ))
           ) : (
@@ -202,10 +213,14 @@ export default function FilterSidebar({
       </FilterSection>
 
       {!mobile ? (
-        <div className="border-t border-gray-100 px-4 py-4">
+        <div
+          className={`border-t border-gray-100 px-4 py-4 ${hideDesktopApplyButton ? "hidden" : ""}`}
+          aria-hidden={hideDesktopApplyButton}
+        >
           <button
             type="button"
             onClick={onApply}
+            tabIndex={hideDesktopApplyButton ? -1 : undefined}
             className="w-full cursor-pointer rounded-lg border py-2.5 text-[13px] font-semibold transition-colors hover:bg-[#0a255d]/5"
             style={{ borderColor: BRAND, color: BRAND }}
           >

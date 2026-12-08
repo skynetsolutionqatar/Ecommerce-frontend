@@ -36,7 +36,13 @@ function OrdersSkeleton() {
   );
 }
 
-export default function MobileOrdersScreen({ onLoginOpen }: { onLoginOpen: () => void }) {
+export default function MobileOrdersScreen({
+  onLoginOpen,
+  onRegisterOpen,
+}: {
+  onLoginOpen: () => void;
+  onRegisterOpen: () => void;
+}) {
   const router = useRouter();
   const isHydrated = useAuthStore((s) => s.isHydrated);
   const isLoggedIn = useAuthStore(selectIsAuthenticated);
@@ -107,13 +113,22 @@ export default function MobileOrdersScreen({ onLoginOpen }: { onLoginOpen: () =>
           <div className="flex flex-1 flex-col items-center justify-center px-2 py-16 text-center">
             <p className="mobile-glass-label text-lg font-extrabold">Sign in to view your orders</p>
             <p className="mobile-glass-muted mt-2 text-sm">Your order history and delivery updates live here.</p>
-            <button
-              type="button"
-              onClick={onLoginOpen}
-              className="mt-6 h-12 w-full max-w-sm rounded-xl border-0 bg-[#0a255d] text-base font-bold text-white"
-            >
-              Sign in
-            </button>
+            <div className="mt-6 flex w-full max-w-sm flex-col gap-2">
+              <button
+                type="button"
+                onClick={onLoginOpen}
+                className="h-12 w-full rounded-xl border-0 bg-[#0a255d] text-base font-bold text-white"
+              >
+                Sign in
+              </button>
+              <button
+                type="button"
+                onClick={onRegisterOpen}
+                className="h-11 w-full rounded-xl border border-gray-300 bg-white text-[15px] font-bold text-gray-800"
+              >
+                Create account
+              </button>
+            </div>
           </div>
         ) : isLoading ? (
           <OrdersSkeleton />

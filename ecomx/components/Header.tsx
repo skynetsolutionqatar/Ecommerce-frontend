@@ -28,12 +28,14 @@ interface HeaderProps {
   onWishlistOpen: () => void;
   onSearchOpen: () => void;
   onLoginOpen: () => void;
+  onRegisterOpen: () => void;
   onLogout?: () => void;
   user?: StoreUser | null;
   onCategorySelect?: (category: ApiCategory) => void;
 }
 
 const CATEGORY_STRIP_HEIGHT = 56;
+const CATEGORY_STRIP_COMPACT_HEIGHT = 34;
 const SCROLL_TOP_THRESHOLD = 24;
 const SCROLL_DIRECTION_DELTA = 16;
 
@@ -55,6 +57,7 @@ export default function Header({
   onWishlistOpen,
   onSearchOpen,
   onLoginOpen,
+  onRegisterOpen,
   onLogout,
   user,
   onCategorySelect,
@@ -81,7 +84,8 @@ export default function Header({
   const categoriesLoading = !data;
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [catVisible, setCatVisible] = useState(true);
+  /** Desktop category strip: expanded (icon + label) vs compact (labels only on scroll down). */
+  const [catStripExpanded, setCatStripExpanded] = useState(true);
   const [hintIdx, setHintIdx] = useState(0);
   const [visible, setVisible] = useState(true);
   const [catDropOpen, setCatDropOpen] = useState(false);
@@ -158,15 +162,15 @@ export default function Header({
 
       if (y <= SCROLL_TOP_THRESHOLD) {
         setScrolled(false);
-        setCatVisible(true);
+        setCatStripExpanded(true);
       } else {
         setScrolled(true);
         if (!nearBottom) {
           const delta = y - lastScrollY.current;
           if (delta > SCROLL_DIRECTION_DELTA) {
-            setCatVisible(false);
+            setCatStripExpanded(false);
           } else if (delta < -SCROLL_DIRECTION_DELTA) {
-            setCatVisible(true);
+            setCatStripExpanded(true);
           }
         }
       }
@@ -375,6 +379,7 @@ export default function Header({
                 user={user}
                 wishlistCount={wishlist.length}
                 onLoginOpen={onLoginOpen}
+                onRegisterOpen={onRegisterOpen}
                 onLogout={onLogout}
                 onWishlistOpen={onWishlistOpen}
               />
@@ -411,15 +416,18 @@ export default function Header({
           className="hidden overflow-hidden border-b border-gray-200 bg-white md:block"
           initial={false}
           animate={{
-            height: catVisible ? CATEGORY_STRIP_HEIGHT : 0,
-            opacity: catVisible ? 1 : 0,
+            height: catStripExpanded ? CATEGORY_STRIP_HEIGHT : CATEGORY_STRIP_COMPACT_HEIGHT,
           }}
           transition={{ duration: 0.22, ease: [0.4, 0, 0.2, 1] }}
         >
           <div
             className={`${tw.storeContainer} w-full min-w-0 overflow-x-auto overscroll-x-contain ${tw.scrollbarHide}`}
           >
-            <div className="flex w-max min-w-full items-stretch gap-2 scroll-smooth py-1.5 sm:gap-3 md:gap-4 lg:gap-5">
+            <div
+              className={`flex w-max min-w-full items-center scroll-smooth sm:gap-3 md:gap-4 lg:gap-5 ${
+                catStripExpanded ? "items-stretch gap-2 py-1.5" : "gap-1 py-0.5"
+              }`}
+            >
               {categoriesLoading ? (
                 <span className="col-span-full px-3 py-2 text-[11px] text-gray-400">
                   Loading categories...
@@ -431,12 +439,28 @@ export default function Header({
                       key={cat._id}
                       type="button"
                       onClick={() => handleCategoryClick(cat)}
-                      className="group flex w-[4.75rem] shrink-0 flex-col items-center justify-center gap-0.5 border-0 bg-transparent px-1 py-1 cursor-pointer transition-transform hover:-translate-y-px active:scale-95 sm:w-[5.25rem]"
+                      className={`group flex shrink-0 items-center justify-center border-0 bg-transparent cursor-pointer transition-[transform,max-height,opacity] hover:-translate-y-px active:scale-95 ${
+                        catStripExpanded
+                          ? "w-[4.75rem] flex-col gap-0.5 px-1 py-1 sm:w-[5.25rem]"
+                          : "rounded-md px-2.5 py-1"
+                      }`}
                     >
-                      <span className="flex h-6 w-6 md:h-5 md:w-5 shrink-0 items-center justify-center text-gray-600 transition-colors group-hover:text-blue-600">
+                      <span
+                        className={`flex shrink-0 items-center justify-center text-gray-600 transition-all duration-200 group-hover:text-blue-600 ${
+                          catStripExpanded
+                            ? "h-6 w-6 md:h-5 md:w-5"
+                            : "h-0 w-0 overflow-hidden opacity-0"
+                        }`}
+                      >
                         {resolveCategoryIcon(cat.name)}
                       </span>
-                      <span className="w-full min-w-0 truncate text-center font-label text-[11px] font-medium leading-tight text-gray-600 transition-colors group-hover:text-blue-600 md:text-[9px]">
+                      <span
+                        className={`min-w-0 truncate font-label font-medium text-gray-600 transition-colors group-hover:text-blue-600 ${
+                          catStripExpanded
+                            ? "w-full text-center text-[11px] leading-tight md:text-[9px]"
+                            : "max-w-[7.5rem] text-[11px] leading-none md:text-[10px]"
+                        }`}
+                      >
                         {cat.name}
                       </span>
                     </button>
@@ -444,12 +468,28 @@ export default function Header({
                   <button
                     type="button"
                     onClick={() => goTo(ROUTES.shop)}
-                    className="group flex w-[4.75rem] shrink-0 flex-col items-center justify-center gap-0.5 border-0 bg-transparent px-1 py-1 cursor-pointer transition-transform hover:-translate-y-px active:scale-95 sm:w-[5.25rem]"
+                    className={`group flex shrink-0 items-center justify-center border-0 bg-transparent cursor-pointer transition-transform hover:-translate-y-px active:scale-95 ${
+                      catStripExpanded
+                        ? "w-[4.75rem] flex-col gap-0.5 px-1 py-1 sm:w-[5.25rem]"
+                        : "rounded-md px-2.5 py-1"
+                    }`}
                   >
-                    <span className="flex h-6 w-6 md:h-5 md:w-5 shrink-0 items-center justify-center text-gray-600 transition-colors group-hover:text-blue-600">
+                    <span
+                      className={`flex shrink-0 items-center justify-center text-gray-600 transition-all duration-200 group-hover:text-blue-600 ${
+                        catStripExpanded
+                          ? "h-6 w-6 md:h-5 md:w-5"
+                          : "h-0 w-0 overflow-hidden opacity-0"
+                      }`}
+                    >
                       {CategoryIcons.More}
                     </span>
-                    <span className="w-full min-w-0 truncate text-center font-label text-[11px] font-medium leading-tight text-gray-600 transition-colors group-hover:text-blue-600 md:text-[9px]">
+                    <span
+                      className={`min-w-0 truncate font-label font-medium text-gray-600 transition-colors group-hover:text-blue-600 ${
+                        catStripExpanded
+                          ? "w-full text-center text-[11px] leading-tight md:text-[9px]"
+                          : "max-w-[7.5rem] text-[11px] leading-none md:text-[10px]"
+                      }`}
+                    >
                       More Categories
                     </span>
                   </button>
@@ -687,18 +727,31 @@ export default function Header({
                     </motion.button>
                   </>
                 ) : (
-                  <motion.button
-                    type="button"
-                    onClick={() => {
-                      onLoginOpen();
-                      setMobileOpen(false);
-                    }}
-                    className="flex w-full items-center justify-center gap-2 rounded-2xl py-3.5 font-label text-[13.5px] font-bold text-white shadow"
-                    style={{ background: "#0f172a" }}
-                    whileTap={{ scale: 0.97 }}
-                  >
-                    <Icons.LogIn /> Sign In / Register
-                  </motion.button>
+                  <div className="flex flex-col gap-2">
+                    <motion.button
+                      type="button"
+                      onClick={() => {
+                        onLoginOpen();
+                        setMobileOpen(false);
+                      }}
+                      className="flex w-full items-center justify-center gap-2 rounded-2xl py-3.5 font-label text-[13.5px] font-bold text-white shadow"
+                      style={{ background: "#0f172a" }}
+                      whileTap={{ scale: 0.97 }}
+                    >
+                      <Icons.LogIn /> Sign in
+                    </motion.button>
+                    <motion.button
+                      type="button"
+                      onClick={() => {
+                        onRegisterOpen();
+                        setMobileOpen(false);
+                      }}
+                      className="flex w-full items-center justify-center rounded-2xl border border-gray-300 py-3 font-label text-[13px] font-semibold text-gray-800"
+                      whileTap={{ scale: 0.97 }}
+                    >
+                      Create account
+                    </motion.button>
+                  </div>
                 )}
               </div>
             </motion.div>

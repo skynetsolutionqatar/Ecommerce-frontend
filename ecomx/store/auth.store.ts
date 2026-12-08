@@ -5,7 +5,16 @@ import { canAccessAdminPanel } from "@/lib/config";
 import { canManageTenants } from "@/lib/admin/tenant-access";
 import { TOKEN_KEYS } from "@/lib/config";
 import { clearCheckoutAddress } from "@/lib/store/checkout-address-cache";
+import {
+  clearAuthenticatedQueryCache,
+} from "@/lib/react-query/policy";
+import { getRegisteredQueryClient } from "@/lib/react-query/query-client-ref";
 import type { AuthUser } from "@/types/auth.types";
+
+function purgeUserScopedClientCache() {
+  const client = getRegisteredQueryClient();
+  if (client) clearAuthenticatedQueryCache(client);
+}
 
 interface AuthState {
   user: AuthUser | null;
@@ -31,6 +40,10 @@ export const useAuthStore = create<AuthState>()(
       authError: null,
 
       setAuth: (user, accessToken, refreshToken) => {
+        const previousId = useAuthStore.getState().user?.id;
+        if (previousId && previousId !== user.id) {
+          purgeUserScopedClientCache();
+        }
         if (typeof window !== "undefined") {
           localStorage.setItem(TOKEN_KEYS.access, accessToken);
           localStorage.setItem(TOKEN_KEYS.refresh, refreshToken);
@@ -45,6 +58,7 @@ export const useAuthStore = create<AuthState>()(
       clearAuthError: () => set({ authError: null }),
 
       clearAuth: () => {
+        purgeUserScopedClientCache();
         if (typeof window !== "undefined") {
           localStorage.removeItem(TOKEN_KEYS.access);
           localStorage.removeItem(TOKEN_KEYS.refresh);

@@ -36,6 +36,7 @@ export default function MobileCheckoutView({
   onBack,
   isLoggedIn,
   onSignIn,
+  onCreateAccount,
   onChangeAddress,
   fullName,
   email,
@@ -79,6 +80,7 @@ export default function MobileCheckoutView({
   onBack: () => void;
   isLoggedIn: boolean;
   onSignIn: () => void;
+  onCreateAccount: () => void;
   onChangeAddress: () => void;
   fullName: string;
   email: string;
@@ -131,17 +133,34 @@ export default function MobileCheckoutView({
       <div className="mobile-scroll-pane min-h-0 flex-1 overflow-y-auto overscroll-contain">
       <div className="flex flex-col gap-3 px-4 pb-28 pt-3.5">
         {!isLoggedIn ? (
-          <div className="flex items-center gap-3 rounded-xl border border-gray-200 bg-white p-4">
-            <span className="flex h-10 w-10 items-center justify-center rounded-md bg-[#e8eef8] text-[#0a255d]">
-              <Lock className="h-[19px] w-[19px]" />
-            </span>
-            <span className="min-w-0 flex-1">
-              <span className="block text-[15px] font-extrabold text-gray-900">Sign in to place your order</span>
-              <span className="block text-xs text-gray-500">Your cart and address details are kept.</span>
-            </span>
-            <button type="button" onClick={onSignIn} className="rounded-lg border-0 bg-[#0a255d] px-3 py-2 text-xs font-bold text-white">
-              Sign in
-            </button>
+          <div className="rounded-xl border border-gray-200 bg-white p-4">
+            <div className="flex items-start gap-3">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-[#e8eef8] text-[#0a255d]">
+                <Lock className="h-[19px] w-[19px]" />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-[15px] font-extrabold text-gray-900">
+                  Sign in to place your order
+                </span>
+                <span className="block text-xs text-gray-500">Your cart and address details are kept.</span>
+              </span>
+            </div>
+            <div className="mt-3 flex gap-2">
+              <button
+                type="button"
+                onClick={onSignIn}
+                className="flex-1 rounded-lg border-0 bg-[#0a255d] py-2.5 text-xs font-bold text-white"
+              >
+                Sign in
+              </button>
+              <button
+                type="button"
+                onClick={onCreateAccount}
+                className="flex-1 rounded-lg border border-gray-300 bg-white py-2.5 text-xs font-bold text-gray-800"
+              >
+                Create account
+              </button>
+            </div>
           </div>
         ) : null}
 

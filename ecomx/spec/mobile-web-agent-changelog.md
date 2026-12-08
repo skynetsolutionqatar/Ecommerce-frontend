@@ -5,6 +5,65 @@ Track incremental mobile storefront (`store-shell--mobile-web`) changes.
 
 ---
 
+## 2026-12-08 — Auth layout proportions (login / register)
+
+- **Form width:** Desktop login/register capped at **340px** (`AuthStoreFormShell`); mobile max **400px**. Input components unchanged.
+- **Card:** Narrower max width (~820px), taller min/max height; navy panel **~42% / 340px**; form column centered with tight horizontal padding.
+
+---
+
+## 2026-12-08 — Auth layout spacing (login / register)
+
+- **Whole auth card centered:** Gray viewport + flex **`items-center justify-center`**; rounded split card (not full-bleed mobile); form column **`max-w-md`** centered. Titles/footer centered on desktop too.
+- **Vertical center:** Navy aside + login/register form column use **`justify-center`** / **`items-center`** so content sits mid-panel, not pinned top.
+- **Left panel:** Replaced `justify-between` stretch with tight **`gap-4`** stack; `p-6`, narrower width; smaller wordmark margins.
+- **Shell / form:** Less outer `md:py` / padding; **`AuthStoreFormShell`** — drop duplicate logo on **md+**, flatter form card on desktop, reduced horizontal padding on mobile.
+
+---
+
+## 2026-12-08 — Auth layout aside wordmark (desktop)
+
+- **`app/(auth)/layout.tsx`:** Navy left panel uses typographic **SKYNET** wordmark (gradient **NET**, accent rule, subtle rings) instead of **`BrandLogo`**; links home. Mobile form shell logo unchanged.
+
+---
+
+## 2026-12-08 — Auth: pages + delayed desktop sign-in modal
+
+- **Sign in vs register:** **Sign in** → **`/login`**, **Create account** / **Start Here** → **`/register`** (header/account, orders, checkout, guest account sections). Redirect helper: **`lib/store/auth-navigation.ts`** (`authLoginHref` / `authRegisterHref`). **`LoginModal`** (desktop prompt only): register control navigates to **`/register`**, not in-modal signup. **`GuestAuthButtonPair`** for shared empty-state CTAs.
+- **Sign in / register:** Header and account actions go to **`/login`** and **`/register`** (desktop + mobile). Legacy **`LoginModal`** from `StoreShell` is **commented**, not deleted.
+- **Desktop prompt:** After **5–7s** (guest, md+), **`LoginModal`** once per tab — fixed **`fire_at`** in `sessionStorage` so shop navigations don’t reset the timer; dismiss/show flags in **`desktop-login-prompt.ts`**.
+- **Auth layout (md+):** Split card — navy aside + form column (`app/(auth)/layout.tsx`).
+
+---
+
+## 2026-12-08 — Desktop header category strip on scroll
+
+- **`Header.tsx`:** Scroll down → **labels-only** compact strip (icons hidden, height ~34px); scroll up / top → full **icon + label** strip (~56px). No longer collapses to zero height.
+
+---
+
+## 2026-12-08 — Desktop shop filter sidebar
+
+- **Apply Filters** button hidden on desktop (`hideDesktopApplyButton` default) — filters still apply instantly on checkbox/toggle change; button kept in DOM.
+
+---
+
+## 2026-12-08 — Desktop shop: multi-select category filters
+
+- **`FilterSidebar`:** Category (and brand) checkboxes toggle independently — was radio-style (`only one` / clear all).
+- **`ShopPage`:** Multiple `filters.categories` → `resolveMobileListingScopeIds` + `useCategoryScopeProducts` (same scope rules as mobile `catfilter`).
+
+---
+
+## 2026-12-08 — Frontend performance (React Query + lazy chunks)
+
+- **`lib/react-query/policy.ts`** — catalog `staleTime` 120s, `gcTime` 10m; purge user/admin queries on logout / account switch.
+- **Lazy:** checkout route, push/cookie/guest trackers in store layout; existing drawer/search splits in `StoreShell` / home.
+- **Removed:** SEO-only additions (sitemap, robots, PDP server metadata, JSON-LD) — perf scope only.
+- Details: **`spec/frontend-performance-seo.md`** (performance section).
+
+---
+
 ## 2026-12-07 — Push enable errors: no global toast
 
 - **`OrderPushSettingsPanel`:** Removed `showError` / `showSuccess` toasts for push toggle (they covered shop/checkout). Success/failure copy is **inline** in the notifications panel/sheet only.

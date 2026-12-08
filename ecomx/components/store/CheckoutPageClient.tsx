@@ -13,7 +13,8 @@ import type { PlaceOrderPayload } from "@/types/order.types";
 
 export default function CheckoutPageClient() {
   const router = useRouter();
-  const { cart, setLoginOpen, setCartOpen, refreshCart, updateCart, removeFromCart } = useStore();
+  const { cart, setLoginOpen, openRegisterPage, setCartOpen, refreshCart, updateCart, removeFromCart } =
+    useStore();
   const { place } = useMyOrderMutations();
   const isLoggedIn = useAuthStore(selectIsAuthenticated);
   const user = useAuthStore((s) => s.user);
@@ -48,6 +49,7 @@ export default function CheckoutPageClient() {
       }}
       isLoggedIn={isLoggedIn}
       onLoginOpen={() => setLoginOpen(true)}
+      onRegisterOpen={openRegisterPage}
       onPlaceOrder={handlePlaceOrder}
       onUpdateQty={updateCart}
       onRemoveItem={removeFromCart}

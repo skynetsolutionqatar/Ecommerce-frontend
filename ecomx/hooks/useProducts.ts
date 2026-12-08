@@ -7,6 +7,7 @@ import {
   fetchProductBySlug,
   productApi,
 } from "@/lib/api/product.api";
+import { STALE_CATALOG_MS } from "@/lib/react-query/policy";
 import type {
   CreateProductPayload,
   ProductQueryParams,
@@ -20,7 +21,7 @@ export function useProducts(params?: ProductQueryParams, enabled = true) {
   return useQuery({
     queryKey: [PRODUCTS_KEY, params],
     queryFn: () => fetchProducts(params),
-    staleTime: 60_000,
+    staleTime: STALE_CATALOG_MS,
     enabled,
   });
 }
@@ -30,7 +31,7 @@ export function useProduct(id: string, enabled = true) {
     queryKey: [PRODUCT_KEY, id],
     queryFn: () => fetchProduct(id),
     enabled: !!id && enabled,
-    staleTime: 60_000,
+    staleTime: STALE_CATALOG_MS,
   });
 }
 
@@ -39,7 +40,7 @@ export function useProductBySlug(slug: string, enabled = true) {
     queryKey: [PRODUCT_KEY, "slug", slug],
     queryFn: () => fetchProductBySlug(slug),
     enabled: !!slug && enabled,
-    staleTime: 60_000,
+    staleTime: STALE_CATALOG_MS,
   });
 }
 

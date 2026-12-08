@@ -14,6 +14,7 @@ import { formatDate, formatPrice } from "@/lib/utils";
 import { productImageSurfaceClass } from "@/lib/store/product-image-utils";
 import { orderTotal, type ApiOrder } from "@/types/order.types";
 import CancelOrderDialog from "@/components/store/CancelOrderDialog";
+import GuestAuthButtonPair from "@/components/store/GuestAuthButtonPair";
 import MobileOrdersScreen from "@/components/store/mobile/MobileOrdersScreen";
 import StoreAccountLayout from "@/components/store/StoreAccountNav";
 import { useAuthStore } from "@/store/auth.store";
@@ -190,6 +191,7 @@ interface OrdersPageProps {
   isLoggedIn: boolean;
   isHydrated: boolean;
   onLoginOpen: () => void;
+  onRegisterOpen: () => void;
 }
 
 export default function OrdersPage({
@@ -197,6 +199,7 @@ export default function OrdersPage({
   isLoggedIn,
   isHydrated,
   onLoginOpen,
+  onRegisterOpen,
 }: OrdersPageProps) {
   const router = useRouter();
   const authUser = useAuthStore((s) => s.user);
@@ -249,9 +252,7 @@ export default function OrdersPage({
       ) : !isLoggedIn ? (
         <div className="rounded-sm border border-gray-200 bg-white p-8 text-center shadow-sm">
           <p className="mb-4 text-sm text-gray-600">Please sign in to see your order history.</p>
-          <button type="button" onClick={onLoginOpen} className={`${tw.btnPrimary} mx-auto`}>
-            Sign In
-          </button>
+          <GuestAuthButtonPair onSignIn={onLoginOpen} onCreateAccount={onRegisterOpen} />
         </div>
       ) : isLoading ? (
         <p className="py-12 text-center text-sm text-gray-500">Loading orders...</p>
@@ -341,7 +342,7 @@ export default function OrdersPage({
 
   return (
     <>
-      <MobileOrdersScreen onLoginOpen={onLoginOpen} />
+      <MobileOrdersScreen onLoginOpen={onLoginOpen} onRegisterOpen={onRegisterOpen} />
       <div className={`${tw.pageTopOffset} mobile-canvas-bg hidden min-h-screen pb-24 md:block`}>
       <div className="mx-auto max-w-[1200px] px-4 pt-2 sm:px-6">
         <button type="button" onClick={onBack} className={`${tw.storeBackLink} mb-4`}>

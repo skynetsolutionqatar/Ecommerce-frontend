@@ -16,7 +16,8 @@ import { usePathname } from "next/navigation";
 import type { ApiCategory } from "@/types/category.types";
 
 const StoreSearch = dynamic(() => import("@/components/StoreSearch"), { ssr: false });
-const LoginModal = dynamic(() => import("@/components/LoginModal"), { ssr: false });
+// const LoginModal = dynamic(() => import("@/components/LoginModal"), { ssr: false });
+import DesktopLoginPrompt from "@/components/store/DesktopLoginPrompt";
 const CartDrawer = dynamic(() => import("@/components/CartDrawer"), { ssr: false });
 const WishlistDrawer = dynamic(() => import("@/components/WishlistDrawer"), { ssr: false });
 
@@ -27,7 +28,6 @@ export default function StoreShell({ children }: { children: ReactNode }) {
     cartOpen,
     wishlistOpen,
     searchOpen,
-    loginOpen,
     user,
     setCartOpen,
     setWishlistOpen,
@@ -35,6 +35,7 @@ export default function StoreShell({ children }: { children: ReactNode }) {
     openSearch,
     searchCategoryId,
     setLoginOpen,
+    openRegisterPage,
     logout,
     openProduct,
     goToShop,
@@ -72,6 +73,7 @@ export default function StoreShell({ children }: { children: ReactNode }) {
         onWishlistOpen={() => setWishlistOpen(true)}
         onSearchOpen={() => openSearch()}
         onLoginOpen={() => setLoginOpen(true)}
+        onRegisterOpen={openRegisterPage}
         onLogout={logout}
         user={user}
         onCategorySelect={handleCategorySelect}
@@ -109,20 +111,13 @@ export default function StoreShell({ children }: { children: ReactNode }) {
         </Suspense>
       ) : null}
 
-      {loginOpen ? (
+      {/* Legacy header-triggered login modal — sign-in now uses /login page; delayed desktop prompt below. */}
+      {/* {loginOpen ? (
         <Suspense fallback={null}>
-          <LoginModal
-            open={loginOpen}
-            onClose={() => setLoginOpen(false)}
-            onSuccess={() => setLoginOpen(false)}
-            user={user}
-            onLogout={() => {
-              logout();
-              setLoginOpen(false);
-            }}
-          />
+          <LoginModal ... />
         </Suspense>
-      ) : null}
+      ) : null} */}
+      <DesktopLoginPrompt />
 
       {cartOpen && !onCheckoutRoute ? (
         <Suspense fallback={null}>

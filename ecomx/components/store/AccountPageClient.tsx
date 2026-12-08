@@ -33,6 +33,7 @@ import { accountContactLabel, isPhoneOnlyAccountEmail } from "@/lib/auth-utils";
 import type { CustomerAddress } from "@/types/customer.types";
 import type { AuthUser } from "@/types/auth.types";
 import OrderPushSettingsPanel from "@/components/store/OrderPushSettingsPanel";
+import GuestAuthButtonPair from "@/components/store/GuestAuthButtonPair";
 
 type AccountSection = "profile" | "addresses" | "password" | "notifications";
 
@@ -50,7 +51,7 @@ export default function AccountPageClient() {
   const accountAppChrome = shouldHideHeaderOnAccount(pathname);
   const accountTopPad = accountAppChrome ? `${MOBILE_SAFE_TOP} lg:pt-[var(--page-top)]` : tw.pageTopOffset;
   const queryClient = useQueryClient();
-  const { setLoginOpen, wishlist, logout, setWishlistOpen } = useStore();
+  const { setLoginOpen, openRegisterPage, wishlist, logout, setWishlistOpen } = useStore();
   const isHydrated = useAuthStore((s) => s.isHydrated);
   const isLoggedIn = useAuthStore(selectIsAuthenticated);
   const setUser = useAuthStore((s) => s.setUser);
@@ -89,9 +90,10 @@ export default function AccountPageClient() {
     return (
       <div className={`${accountTopPad} mx-auto max-w-lg px-4 py-16 text-center`}>
         <p className="mb-4 text-sm text-muted">Sign in to view your account.</p>
-        <button type="button" onClick={() => setLoginOpen(true)} className={tw.btnPrimary}>
-          Sign In
-        </button>
+        <GuestAuthButtonPair
+          onSignIn={() => setLoginOpen(true)}
+          onCreateAccount={openRegisterPage}
+        />
       </div>
     );
   }
@@ -103,15 +105,21 @@ export default function AccountPageClient() {
           user={authUser}
           wishlistCount={wishlistCount}
           onLoginOpen={() => setLoginOpen(true)}
+          onRegisterOpen={openRegisterPage}
           onLogout={logout}
           onWishlistOpen={() => setWishlistOpen(true)}
         />
         <div className={`${tw.pageTopOffset} hidden min-h-[50vh] items-center justify-center lg:flex`}>
           <div className="mx-auto max-w-lg px-4 text-center">
             <p className="mb-4 text-sm text-muted">Sign in to view your account.</p>
-            <button type="button" onClick={() => setLoginOpen(true)} className={tw.btnPrimary}>
-              Sign In
-            </button>
+            <div className="flex flex-col items-center gap-2 sm:flex-row sm:justify-center">
+              <button type="button" onClick={() => setLoginOpen(true)} className={tw.btnPrimary}>
+                Sign in
+              </button>
+              <button type="button" onClick={openRegisterPage} className={tw.btnOutline}>
+                Create account
+              </button>
+            </div>
           </div>
         </div>
       </>
@@ -184,6 +192,7 @@ export default function AccountPageClient() {
           user={authUser}
           wishlistCount={wishlistCount}
           onLoginOpen={() => setLoginOpen(true)}
+          onRegisterOpen={openRegisterPage}
           onLogout={logout}
           onWishlistOpen={() => setWishlistOpen(true)}
         />
