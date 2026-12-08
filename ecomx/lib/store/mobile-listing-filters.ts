@@ -59,11 +59,14 @@ export function resolveSheetRouteCategoryId(
     next: { categoryId?: string; categoryFilterIds?: string[] };
     applied: { categoryFilterIds?: string[] };
     routeCategoryId?: string;
+    /** The sheet ticks the route category on open, so nothing ticked there means all. */
+    fromSheet?: boolean;
   }
 ): string | undefined {
   const { next, applied, routeCategoryId } = opts;
   const ids = next.categoryFilterIds ?? [];
   if (!ids.length) {
+    if (opts.fromSheet) return undefined;
     const setByTick = routeCategoryId && applied.categoryFilterIds?.includes(routeCategoryId);
     return setByTick ? undefined : routeCategoryId;
   }

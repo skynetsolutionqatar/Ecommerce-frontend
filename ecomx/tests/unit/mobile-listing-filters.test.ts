@@ -43,6 +43,17 @@ describe("resolveSheetRouteCategoryId", () => {
     expect(resolve({ routeCategoryId: "labels" })).toBe("labels");
   });
 
+  it("treats an empty sheet selection as all categories", () => {
+    expect(
+      resolve({
+        fromSheet: true,
+        applied: { categoryFilterIds: ["labels"] },
+        routeCategoryId: "consumables",
+      })
+    ).toBeUndefined();
+    expect(resolve({ fromSheet: true, routeCategoryId: "drawers" })).toBeUndefined();
+  });
+
   it("drops the route category when the tick that set it is removed", () => {
     expect(
       resolve({ applied: { categoryFilterIds: ["drawers"] }, routeCategoryId: "drawers" })

@@ -152,8 +152,9 @@ export default function MobileShopListingTab({
   const products = activeQuery.data?.products ?? [];
 
   const routeCategoryFor = useCallback(
-    (f: MobileListingFilters) =>
+    (f: MobileListingFilters, fromSheet = false) =>
       resolveSheetRouteCategoryId(categories, {
+        fromSheet,
         next: f,
         applied: appliedFilters,
         routeCategoryId: categoryId,
@@ -162,7 +163,7 @@ export default function MobileShopListingTab({
   );
 
   // Count for the unapplied sheet selection: the same query "See products" would load.
-  const draftCategoryId = routeCategoryFor(filterDraft);
+  const draftCategoryId = routeCategoryFor(filterDraft, true);
   const draftScopeIds = resolveMobileListingScopeIds(categories, {
     routeCategoryId: draftCategoryId,
     routeIsDepartment: departmentRoots.some((r) => r._id === draftCategoryId),
@@ -222,9 +223,9 @@ export default function MobileShopListingTab({
   }, [appliedFilters.maxPrice, appliedFilters.sale, appliedFilters.categoryFilterIds, categories]);
 
   const buildListingUrl = useCallback(
-    (s: MobileListingSort, f: MobileListingFilters) =>
+    (s: MobileListingSort, f: MobileListingFilters, fromSheet = false) =>
       shopUrl({
-        categoryId: routeCategoryFor(f),
+        categoryId: routeCategoryFor(f, fromSheet),
         listing: true,
         search,
         sort: s,
@@ -244,7 +245,9 @@ export default function MobileShopListingTab({
 
   const openFilters = () => {
     setFilterDraft({
-      ...mobileListingFiltersFromParams(searchParams),
+      ...appliedFilters,
+      // Show the category that limits the page as ticked, so it can be unticked.
+      categoryFilterIds: appliedFilters.categoryFilterIds ?? (categoryId ? [categoryId] : undefined),
       categoryId:
         appliedDepartmentId ??
         appliedFilters.categoryFilterIds?.find((id) => departmentRoots.some((r) => r._id === id)),
@@ -254,7 +257,7 @@ export default function MobileShopListingTab({
 
   const onApplyFilters = () => {
     setFilterOpen(false);
-    router.replace(buildListingUrl(sort, filterDraft), { scroll: false });
+    router.replace(buildListingUrl(sort, filterDraft, true), { scroll: false });
   };
 
   const onClearFilters = () => {
@@ -266,7 +269,7 @@ export default function MobileShopListingTab({
       categoryFilterIds: undefined,
     };
     setFilterDraft(cleared);
-    router.replace(buildListingUrl(sort, cleared), { scroll: false });
+    router.replace(buildListingUrl(sort, cleared, true), { scroll: false });
   };
 
   const onQuickChip = (key: string | undefined) => {
