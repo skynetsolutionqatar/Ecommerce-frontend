@@ -1,13 +1,14 @@
 "use client";
 
-import { memo, useMemo, useState } from "react";
+import { memo, useId, useMemo, useState } from "react";
 import { Cell, Pie, PieChart, Tooltip } from "recharts";
 import type { CategoryChartItem } from "@/types/dashboard.types";
-import { tooltipStyle } from "@/lib/admin/chart-utils";
+import { pieSliceGradientId, tooltipStyle } from "@/lib/admin/chart-utils";
 import { adminType } from "@/lib/admin/typography";
 import ChartContainer from "./ChartContainer";
 import { ChartExpandDialog } from "./ChartExpandDialog";
 import DashboardCard from "./DashboardCard";
+import PieSliceGradients from "./PieSliceGradients";
 
 interface OrderStatusDonutChartProps {
   title: string;
@@ -24,6 +25,7 @@ interface OrderStatusDonutBodyProps {
   pieSize: number;
   innerRadius: number;
   outerRadius: number;
+  gradientPrefix: string;
   layout?: "compact" | "expanded";
 }
 
@@ -35,6 +37,7 @@ function OrderStatusDonutBody({
   pieSize,
   innerRadius,
   outerRadius,
+  gradientPrefix,
   layout = "compact",
 }: OrderStatusDonutBodyProps) {
   const isExpanded = layout === "expanded";
@@ -50,6 +53,7 @@ function OrderStatusDonutBody({
       <div className="relative shrink-0" style={{ width: pieSize, height: pieSize }}>
         <ChartContainer height={pieSize}>
           <PieChart>
+            <PieSliceGradients prefix={gradientPrefix} colors={pieData.map((d) => d.color)} />
             <Pie
               data={pieData}
               cx="50%"
@@ -58,10 +62,14 @@ function OrderStatusDonutBody({
               outerRadius={outerRadius}
               paddingAngle={3}
               dataKey="value"
-              stroke="none"
+              stroke="var(--card)"
+              strokeWidth={2}
             >
               {pieData.map((entry, index) => (
-                <Cell key={`cell-${index}`} fill={entry.color} />
+                <Cell
+                  key={`cell-${index}`}
+                  fill={`url(#${pieSliceGradientId(gradientPrefix, index)})`}
+                />
               ))}
             </Pie>
             <Tooltip
@@ -108,6 +116,8 @@ function OrderStatusDonutChart({
   items,
 }: OrderStatusDonutChartProps) {
   const [expanded, setExpanded] = useState(false);
+  const compactPrefix = useId().replace(/:/g, "");
+  const expandedPrefix = useId().replace(/:/g, "");
 
   const pieData = useMemo(
     () => items.map((item) => ({ name: item.label, value: item.value, color: item.color })),
@@ -124,6 +134,7 @@ function OrderStatusDonutChart({
           pieSize={180}
           innerRadius={55}
           outerRadius={78}
+          gradientPrefix={compactPrefix}
           layout="compact"
         />
       </DashboardCard>
@@ -134,6 +145,7 @@ function OrderStatusDonutChart({
           pieSize={280}
           innerRadius={88}
           outerRadius={120}
+          gradientPrefix={expandedPrefix}
           layout="expanded"
         />
       </ChartExpandDialog>

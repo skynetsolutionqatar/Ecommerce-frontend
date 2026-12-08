@@ -1,6 +1,6 @@
 "use client";
 
-import { memo, useMemo, useState } from "react";
+import { memo, useId, useMemo, useState } from "react";
 import {
   Bar,
   BarChart,
@@ -34,6 +34,7 @@ interface CategoryBarChartProps {
 
 interface CategoryBarBodyProps {
   chartData: { category: string; revenue: number }[];
+  gradientId: string;
   height: number;
   maxBarSize?: number;
   valueLabel: string;
@@ -49,6 +50,7 @@ function truncateCategoryLabel(label: string, max = 22): string {
 
 function CategoryBarBody({
   chartData,
+  gradientId,
   height,
   maxBarSize = 40,
   valueLabel,
@@ -75,6 +77,12 @@ function CategoryBarBody({
           data={chartData}
           margin={{ top: 8, right: 12, left: 4, bottom: 8 }}
         >
+          <defs>
+            <linearGradient id={gradientId} x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stopColor={CHART_COLORS.barBottom} />
+              <stop offset="100%" stopColor={CHART_COLORS.barTop} />
+            </linearGradient>
+          </defs>
           <CartesianGrid stroke={CHART_COLORS.grid} horizontal={false} />
           <XAxis
             type="number"
@@ -102,8 +110,8 @@ function CategoryBarBody({
           />
           <Bar
             dataKey="revenue"
-            fill={CHART_COLORS.tertiary}
-            radius={[0, 4, 4, 0]}
+            fill={`url(#${gradientId})`}
+            radius={[0, 8, 8, 0]}
             maxBarSize={maxBarSize}
           />
         </BarChart>
@@ -114,6 +122,12 @@ function CategoryBarBody({
   return (
     <ChartContainer height={height}>
       <BarChart data={chartData} margin={{ ...chartMargin, left: 4, bottom: 28, right: 8 }}>
+        <defs>
+          <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor={CHART_COLORS.barTop} />
+            <stop offset="100%" stopColor={CHART_COLORS.barBottom} />
+          </linearGradient>
+        </defs>
         <CartesianGrid stroke={CHART_COLORS.grid} vertical={false} />
         <XAxis
           dataKey="category"
@@ -140,8 +154,8 @@ function CategoryBarBody({
         />
         <Bar
           dataKey="revenue"
-          fill={CHART_COLORS.tertiary}
-          radius={[4, 4, 0, 0]}
+          fill={`url(#${gradientId})`}
+          radius={[10, 10, 4, 4]}
           maxBarSize={maxBarSize}
         />
       </BarChart>
@@ -158,6 +172,8 @@ function CategoryBarChart({
   categoryLayout = "horizontal",
 }: CategoryBarChartProps) {
   const [expanded, setExpanded] = useState(false);
+  const compactGradientId = useId().replace(/:/g, "");
+  const expandedGradientId = useId().replace(/:/g, "");
 
   const chartData = useMemo(
     () => points.map((p) => ({ category: p.label, revenue: p.value })),
@@ -183,7 +199,7 @@ function CategoryBarChart({
         onExpand={() => setExpanded(true)}
         className="h-full"
       >
-        <CategoryBarBody {...bodyProps} height={compactHeight} />
+        <CategoryBarBody {...bodyProps} gradientId={compactGradientId} height={compactHeight} />
       </DashboardCard>
 
       <ChartExpandDialog
@@ -192,7 +208,12 @@ function CategoryBarChart({
         title={title}
         description={description}
       >
-        <CategoryBarBody {...bodyProps} height={expandedHeight} maxBarSize={56} />
+        <CategoryBarBody
+          {...bodyProps}
+          gradientId={expandedGradientId}
+          height={expandedHeight}
+          maxBarSize={56}
+        />
       </ChartExpandDialog>
     </>
   );

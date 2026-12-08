@@ -14,3 +14,5 @@ This version has breaking changes — APIs, conventions, and file structure may 
 Backend copy: `Ecommerce-Backend/store/spec/agent-sync-fe-be.md`.
 
 Mobile UI: use `mobile-chrome-*` / `mobile-glass-*` on phone layouts; verify **light and dark** after chrome changes.
+
+**Admin panel** (`app/(admin)/admin`, `admin-globals.css`): sidebar width is toggled only via `useUiStore.sidebarCollapsed` on `components/admin/main/Sidebar.tsx` (no hover-expand — avoids layout shake). Theme toggle uses `runAdminThemeTransition` (CSS token cross-fade, not `startViewTransition`).

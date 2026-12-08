@@ -12,8 +12,15 @@ import { adminType } from "@/lib/admin/typography";
 import { useAuth } from "@/hooks/useAuth";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { cn } from "@/lib/utils";
 
-export default function Navbar({ onMenuClick }: { onMenuClick?: () => void }) {
+export default function Navbar({
+  onMenuClick,
+  tone = "primary",
+}: {
+  onMenuClick?: () => void;
+  tone?: "primary" | "surface";
+}) {
   const adminSections = useAdminMenuSections();
   const [open, setOpen] = useState(false);
   const [changePasswordOpen, setChangePasswordOpen] = useState(false);
@@ -36,20 +43,34 @@ export default function Navbar({ onMenuClick }: { onMenuClick?: () => void }) {
     };
   }, []);
 
+  const chromeTone = tone === "surface" ? "default" : "primary";
+
   return (
-    <header className={`admin-navbar-primary relative z-[100] flex h-16 w-full min-w-0 items-center justify-between gap-2 px-3 sm:px-4 md:px-6 ${colors.mainColor} text-white`}>
+    <header
+      className={cn(
+        "relative z-[100] flex h-16 w-full min-w-0 items-center justify-between gap-2 px-3 sm:px-4 md:px-6",
+        tone === "surface"
+          ? "admin-navbar-surface bg-card/80 text-foreground dark:bg-card/60"
+          : cn("admin-navbar-primary", colors.mainColor, "text-white")
+      )}
+    >
       <div className="flex min-w-0 flex-1 items-center gap-2 md:max-w-2xl lg:w-2/5">
         {onMenuClick ? (
           <button
             type="button"
             onClick={onMenuClick}
             aria-label="Open menu"
-            className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border transition md:hidden ${colors.navSurface}`}
+            className={cn(
+              "flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border transition md:hidden",
+              tone === "surface"
+                ? "border-border/70 bg-muted/50 text-foreground hover:bg-muted"
+                : colors.navSurface
+            )}
           >
             <Menu size={20} />
           </button>
         ) : null}
-        <CommandSearch sections={adminSections} tone="primary" />
+        <CommandSearch sections={adminSections} tone={chromeTone} />
       </div>
 
       <div className="flex shrink-0 items-center gap-2 sm:gap-4">
@@ -57,16 +78,23 @@ export default function Navbar({ onMenuClick }: { onMenuClick?: () => void }) {
           <LiveClock />
         </div>
 
-        <AdminThemeToggle tone="primary" />
+        <AdminThemeToggle tone={chromeTone} />
 
-        <NotificationBell tone="primary" />
+        <NotificationBell tone={chromeTone} />
 
         <div
           ref={dropdownRef}
           className="relative flex cursor-pointer items-center"
           onClick={() => setOpen(!open)}
         >
-          <User className={`mb-1 h-6 w-6 rounded-full border-2 ${colors.navIcon} ${colors.navIconBorder}`} />
+          <User
+            className={cn(
+              "mb-1 h-6 w-6 rounded-full border-2",
+              tone === "surface"
+                ? "border-border text-muted-foreground"
+                : cn(colors.navIcon, colors.navIconBorder)
+            )}
+          />
 
           {open && (
             <div className="absolute right-0 top-12 z-[110] w-56 rounded-xl border border-border bg-card shadow-lg">

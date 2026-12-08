@@ -46,10 +46,10 @@ function CustomerLineBody({ chartData, height }: CustomerLineBodyProps) {
         <Line
           type="monotone"
           dataKey="customers"
-          stroke={CHART_COLORS.quaternary}
+          stroke={CHART_COLORS.secondary}
           strokeWidth={2.5}
-          dot={{ r: 4, fill: "#fff", stroke: CHART_COLORS.quaternary, strokeWidth: 2 }}
-          activeDot={{ r: 5, fill: CHART_COLORS.quaternary, stroke: "#fff", strokeWidth: 2 }}
+          dot={{ r: 4, fill: "var(--card)", stroke: CHART_COLORS.secondary, strokeWidth: 2 }}
+          activeDot={{ r: 5, fill: CHART_COLORS.secondary, stroke: "var(--card)", strokeWidth: 2 }}
         />
       </LineChart>
     </ChartContainer>

@@ -1,4 +1,4 @@
-export const adminThemeTransitionMs = 380;
+export const adminThemeTransitionMs = 280;
 
 function getShell() {
   return document.querySelector(".admin-shell");
@@ -19,34 +19,10 @@ export function applyAdminThemeOnDocument(isDark: boolean) {
 }
 
 /**
- * Wraps a theme state update so colors cross-fade instead of snapping.
- * Call from the theme toggle before updating zustand.
+ * Cross-fade theme tokens without View Transitions (avoids full-page shake on toggle).
  */
 export function runAdminThemeTransition(update: () => void) {
   enableAdminThemeTransition();
-
-  const finish = () => {
-    window.setTimeout(disableAdminThemeTransition, adminThemeTransitionMs);
-  };
-
-  const doc = document as Document & {
-    startViewTransition?: (callback: () => void) => { finished: Promise<void> };
-  };
-
-  if (typeof doc.startViewTransition === "function") {
-    const transition = doc.startViewTransition(update);
-    if (transition?.finished) {
-      transition.finished.finally(finish);
-    } else {
-      finish();
-    }
-    return;
-  }
-
-  window.requestAnimationFrame(() => {
-    window.requestAnimationFrame(() => {
-      update();
-      finish();
-    });
-  });
+  update();
+  window.setTimeout(disableAdminThemeTransition, adminThemeTransitionMs);
 }

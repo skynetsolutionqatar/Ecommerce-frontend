@@ -1,14 +1,15 @@
 "use client";
 
-import { memo, useMemo, useState } from "react";
+import { memo, useId, useMemo, useState } from "react";
 import { Cell, Pie, PieChart, Tooltip } from "recharts";
 import type { SalesDistributionItem } from "@/types/dashboard.types";
-import { tooltipStyle } from "@/lib/admin/chart-utils";
+import { pieSliceGradientId, tooltipStyle } from "@/lib/admin/chart-utils";
 import { formatPrice } from "@/lib/utils";
 import { adminType } from "@/lib/admin/typography";
 import ChartContainer from "./ChartContainer";
 import { ChartExpandDialog } from "./ChartExpandDialog";
 import DashboardCard from "./DashboardCard";
+import PieSliceGradients from "./PieSliceGradients";
 
 interface SalesDonutChartProps {
   title: string;
@@ -25,6 +26,7 @@ interface SalesDonutBodyProps {
   pieSize: number;
   innerRadius: number;
   outerRadius: number;
+  gradientPrefix: string;
   layout?: "compact" | "expanded";
 }
 
@@ -36,6 +38,7 @@ function SalesDonutBody({
   pieSize,
   innerRadius,
   outerRadius,
+  gradientPrefix,
   layout = "compact",
 }: SalesDonutBodyProps) {
   const isExpanded = layout === "expanded";
@@ -51,6 +54,7 @@ function SalesDonutBody({
       <div className="relative shrink-0" style={{ width: pieSize, height: pieSize }}>
         <ChartContainer height={pieSize}>
           <PieChart>
+            <PieSliceGradients prefix={gradientPrefix} colors={pieData.map((d) => d.color)} />
             <Pie
               data={pieData}
               cx="50%"
@@ -59,10 +63,14 @@ function SalesDonutBody({
               outerRadius={outerRadius}
               paddingAngle={2}
               dataKey="value"
-              stroke="none"
+              stroke="var(--card)"
+              strokeWidth={2}
             >
               {pieData.map((entry, index) => (
-                <Cell key={`cell-${index}`} fill={entry.color} />
+                <Cell
+                  key={`cell-${index}`}
+                  fill={`url(#${pieSliceGradientId(gradientPrefix, index)})`}
+                />
               ))}
             </Pie>
             <Tooltip
@@ -109,6 +117,8 @@ function SalesDonutBody({
 
 function SalesDonutChart({ title, totalLabel, totalValue, items }: SalesDonutChartProps) {
   const [expanded, setExpanded] = useState(false);
+  const compactPrefix = useId().replace(/:/g, "");
+  const expandedPrefix = useId().replace(/:/g, "");
 
   const pieData = useMemo(
     () =>
@@ -132,6 +142,7 @@ function SalesDonutChart({ title, totalLabel, totalValue, items }: SalesDonutCha
           pieSize={180}
           innerRadius={58}
           outerRadius={78}
+          gradientPrefix={compactPrefix}
           layout="compact"
         />
       </DashboardCard>
@@ -142,6 +153,7 @@ function SalesDonutChart({ title, totalLabel, totalValue, items }: SalesDonutCha
           pieSize={280}
           innerRadius={88}
           outerRadius={120}
+          gradientPrefix={expandedPrefix}
           layout="expanded"
         />
       </ChartExpandDialog>

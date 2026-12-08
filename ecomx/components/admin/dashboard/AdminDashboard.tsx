@@ -12,8 +12,10 @@ import StatCard from "./StatCard";
 import RecentTransactionsTable from "./RecentTransactionsTable";
 import RecentOrdersTable from "./RecentOrdersTable";
 import LowStockTable from "./LowStockTable";
+import { cn } from "@/lib/utils";
 
 const RevenueTrendChart = lazyClient(() => import("./RevenueTrendChart"), { ssr: false });
+const RevenueBarChart = lazyClient(() => import("./RevenueBarChart"), { ssr: false });
 const SalesDonutChart = lazyClient(() => import("./SalesDonutChart"), { ssr: false });
 const LabeledPieChart = lazyClient(() => import("./LabeledPieChart"), { ssr: false });
 const OrderStatusDonutChart = lazyClient(() => import("./OrderStatusDonutChart"), { ssr: false });
@@ -70,9 +72,17 @@ function AdminDashboard() {
   return (
     <div className="relative min-h-full p-4 md:p-6">
       <div className="mx-auto max-w-[1400px] space-y-6">
-        <header>
-          <h1 className={adminType.pageTitle}>{data.overview.title}</h1>
-          <p className={adminType.pageDescription}>{data.overview.subtitle}</p>
+        <header className="relative overflow-hidden rounded-3xl border border-border/60 bg-card/80 px-5 py-5 shadow-[0_8px_32px_rgba(15,23,42,0.06)] backdrop-blur-sm dark:border-white/10 dark:bg-card/70">
+          <div
+            className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,oklch(0.72_0.12_155/18%),transparent_55%),radial-gradient(ellipse_at_bottom_left,oklch(0.62_0.1_250/14%),transparent_50%)]"
+            aria-hidden
+          />
+          <div className="relative">
+            <h1 className={adminType.pageTitle}>{data.overview.title}</h1>
+            <p className={cn(adminType.pageDescription, "mt-1 max-w-2xl")}>
+              {data.overview.subtitle}
+            </p>
+          </div>
         </header>
 
         <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
@@ -82,41 +92,63 @@ function AdminDashboard() {
         </section>
 
         <section className="grid gap-4 lg:grid-cols-3">
-          <div className="lg:col-span-2">
+          <Suspense fallback={<ChartFallback />}>
+            <RevenueTrendChart
+              title={data.revenueTrend.title}
+              description={data.revenueTrend.description}
+              points={data.revenueTrend.points}
+            />
+          </Suspense>
+          <Suspense fallback={<ChartFallback />}>
+            <RevenueBarChart
+              title="Monthly revenue"
+              description={data.revenueTrend.description}
+              points={data.revenueTrend.points}
+            />
+          </Suspense>
+          <Suspense fallback={<ChartFallback />}>
+            <SalesDonutChart
+              title={data.salesDistribution.title}
+              totalLabel={data.salesDistribution.totalLabel}
+              totalValue={data.salesDistribution.totalValue}
+              items={data.salesDistribution.items}
+            />
+          </Suspense>
+        </section>
+
+        <section className="grid gap-4 lg:grid-cols-12 lg:items-stretch">
+          <div className="lg:col-span-4">
             <Suspense fallback={<ChartFallback />}>
-              <RevenueTrendChart
-                title={data.revenueTrend.title}
-                description={data.revenueTrend.description}
-                points={data.revenueTrend.points}
+              <OrderStatusDonutChart
+                title={data.orderStatusDonut.title}
+                totalLabel={data.orderStatusDonut.totalLabel}
+                totalValue={data.orderStatusDonut.totalValue}
+                items={data.orderStatusDonut.items}
               />
             </Suspense>
           </div>
-          <div>
+          <div className="min-h-[240px] lg:col-span-5">
             <Suspense fallback={<ChartFallback />}>
-              <SalesDonutChart
-                title={data.salesDistribution.title}
-                totalLabel={data.salesDistribution.totalLabel}
-                totalValue={data.salesDistribution.totalValue}
-                items={data.salesDistribution.items}
+              <OrdersAreaChart
+                title={data.ordersArea.title}
+                description={data.ordersArea.description}
+                points={data.ordersArea.points}
               />
+            </Suspense>
+          </div>
+          <div className="lg:col-span-3">
+            <Suspense fallback={<ChartFallback />}>
+              <PerformanceMetricsCard metrics={data.performanceMetrics} />
             </Suspense>
           </div>
         </section>
 
-        <section className="grid gap-4 lg:grid-cols-3">
+        <section className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           <Suspense fallback={<ChartFallback />}>
-            <LabeledPieChart
-              title={data.categoryPie.title}
-              description={data.categoryPie.description}
-              items={data.categoryPie.items}
-            />
-          </Suspense>
-          <Suspense fallback={<ChartFallback />}>
-            <OrderStatusDonutChart
-              title={data.orderStatusDonut.title}
-              totalLabel={data.orderStatusDonut.totalLabel}
-              totalValue={data.orderStatusDonut.totalValue}
-              items={data.orderStatusDonut.items}
+            <CustomerLineChart
+              title={data.customerLine.title}
+              description={data.customerLine.description}
+              points={data.customerLine.points}
             />
           </Suspense>
           <Suspense fallback={<ChartFallback />}>
@@ -126,25 +158,12 @@ function AdminDashboard() {
               points={data.categoryBar.points}
             />
           </Suspense>
-        </section>
-
-        <section className="grid gap-4 lg:grid-cols-3">
           <Suspense fallback={<ChartFallback />}>
-            <OrdersAreaChart
-              title={data.ordersArea.title}
-              description={data.ordersArea.description}
-              points={data.ordersArea.points}
+            <LabeledPieChart
+              title={data.categoryPie.title}
+              description={data.categoryPie.description}
+              items={data.categoryPie.items}
             />
-          </Suspense>
-          <Suspense fallback={<ChartFallback />}>
-            <CustomerLineChart
-              title={data.customerLine.title}
-              description={data.customerLine.description}
-              points={data.customerLine.points}
-            />
-          </Suspense>
-          <Suspense fallback={<ChartFallback />}>
-            <PerformanceMetricsCard metrics={data.performanceMetrics} />
           </Suspense>
         </section>
 

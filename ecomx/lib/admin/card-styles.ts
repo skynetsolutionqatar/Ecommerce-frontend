@@ -2,7 +2,7 @@ import { cn } from "@/lib/utils";
 
 /** atReport-style glass panel — shared across dashboard, lists, forms, reports. */
 export const adminPanelCard = cn(
-  "admin-panel-card relative overflow-hidden rounded-2xl border border-border/70 bg-card/95 shadow-[0_10px_40px_rgba(15,23,42,0.06)] backdrop-blur-sm",
+  "admin-panel-card relative overflow-hidden rounded-3xl border border-border/70 bg-card/95 shadow-[0_10px_40px_rgba(15,23,42,0.06)] backdrop-blur-sm",
   "dark:border-white/10 dark:bg-card/75 dark:shadow-[0_12px_40px_rgba(0,0,0,0.45)]"
 );
 

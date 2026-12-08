@@ -12,6 +12,17 @@ Backend mirror of this doc: `Ecommerce-Backend/store/spec/agent-sync-fe-be.md` (
 
 ---
 
+## Admin panel sidebar & theme
+
+- **Layout shell:** `admin/layout.tsx` uses `.admin-layout-canvas` (soft green/blue gradient) with floating **card** sidebar + main column (`rounded-2xl` border/shadow). Navbar `tone="surface"` on dashboard shell (light header; search/notifications/theme use `default` chrome).
+- **Sidebar:** Light glass card; expanded = labels + header collapse control; **collapsed rail** (`w-[4.25rem]`, `data-collapsed`) = centered logo, square icon buttons (`h-10 w-10`), expand control above profile footer (no cramped header toggle). **Profile footer** from `useAuth`. Mobile: slide-over.
+- **Dashboard layout:** atReport-style chart row — **3-col grid**: revenue area (current + prior-period dashed line), monthly revenue **bar** (`RevenueBarChart`), sales donut. Chart accents in `lib/admin/chart-utils.ts` (teal/cyan/amber). **Pie/donut slices** use SVG linear gradients (`PieSliceGradients` + `pieSliceGradientStops`). Orders row: status + orders area + performance. Hero header; `useDashboard` unchanged.
+- **List pages shell:** Main content fills the outer admin card (no nested `admin-main-surface` padding ring). `BackPanel` list mode (`showBack=false`, no tabs/footer) is **flush** — no inner border/shadow/outer gap; `ListPageShell` drops extra `p-6` so content stays inside the marked main column.
+- **Theme toggle:** `AdminThemeToggle` swaps a single icon; `.admin-theme-toggle` excluded from global theme cross-fade transitions (no button shake).
+- **Dashboard cards:** `adminPanelCard` uses `rounded-3xl` + existing glass tokens (`lib/admin/card-styles.ts`); data/API unchanged.
+
+---
+
 ## 1. Mobile web shell (`store-shell--mobile-web`)
 
 - **Breakpoint:** Phone layout is `max-width: 767px` (`md:hidden` / `isPhoneViewport()`). Tablet/desktop use existing `ShopPage`, `Header`, drawers.

@@ -53,7 +53,7 @@ export default function ListPageShell({
 
   return (
     <BackPanel showBack={false}>
-      <div className="space-y-6 p-6">{children}</div>
+      <div className="space-y-5">{children}</div>
     </BackPanel>
   );
 }

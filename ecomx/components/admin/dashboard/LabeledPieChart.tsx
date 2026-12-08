@@ -1,13 +1,14 @@
 "use client";
 
-import { memo, useMemo, useState } from "react";
+import { memo, useId, useMemo, useState } from "react";
 import { Cell, Pie, PieChart, Tooltip } from "recharts";
 import type { CategoryChartItem } from "@/types/dashboard.types";
-import { tooltipStyle } from "@/lib/admin/chart-utils";
+import { pieSliceGradientId, tooltipStyle } from "@/lib/admin/chart-utils";
 import { adminType } from "@/lib/admin/typography";
 import ChartContainer from "./ChartContainer";
 import { ChartExpandDialog } from "./ChartExpandDialog";
 import DashboardCard from "./DashboardCard";
+import PieSliceGradients from "./PieSliceGradients";
 
 interface LabeledPieChartProps {
   title: string;
@@ -22,6 +23,7 @@ interface LabeledPieBodyProps {
   pieSize: number;
   innerRadius: number;
   outerRadius: number;
+  gradientPrefix: string;
   layout?: "compact" | "expanded";
 }
 
@@ -32,6 +34,7 @@ function LabeledPieBody({
   pieSize,
   innerRadius,
   outerRadius,
+  gradientPrefix,
   layout = "compact",
 }: LabeledPieBodyProps) {
   const isExpanded = layout === "expanded";
@@ -48,6 +51,7 @@ function LabeledPieBody({
         <div className="relative" style={{ width: pieSize, height: pieSize }}>
           <ChartContainer height={pieSize}>
             <PieChart margin={{ top: 0, right: 0, bottom: 0, left: 0 }}>
+              <PieSliceGradients prefix={gradientPrefix} colors={pieData.map((d) => d.color)} />
               <Pie
                 data={pieData}
                 cx="50%"
@@ -55,12 +59,15 @@ function LabeledPieBody({
                 innerRadius={innerRadius}
                 outerRadius={outerRadius}
                 dataKey="value"
-                stroke="#fff"
+                stroke="var(--card)"
                 strokeWidth={2}
                 isAnimationActive={false}
               >
                 {pieData.map((entry, index) => (
-                  <Cell key={`cell-${index}`} fill={entry.color} />
+                  <Cell
+                    key={`cell-${index}`}
+                    fill={`url(#${pieSliceGradientId(gradientPrefix, index)})`}
+                  />
                 ))}
               </Pie>
               <Tooltip
@@ -95,7 +102,10 @@ function LabeledPieBody({
             <div className={`overflow-hidden rounded-full bg-muted ${isExpanded ? "h-3" : "h-2"}`}>
               <div
                 className="h-full rounded-full transition-all"
-                style={{ width: `${item.value}%`, backgroundColor: item.color }}
+                style={{
+                  width: `${item.value}%`,
+                  background: `linear-gradient(90deg, ${item.color}cc, ${item.color})`,
+                }}
               />
             </div>
           </li>
@@ -107,6 +117,8 @@ function LabeledPieBody({
 
 function LabeledPieChart({ title, description, items }: LabeledPieChartProps) {
   const [expanded, setExpanded] = useState(false);
+  const compactPrefix = useId().replace(/:/g, "");
+  const expandedPrefix = useId().replace(/:/g, "");
 
   const pieData = useMemo(
     () => items.map((item) => ({ name: item.label, value: item.value, color: item.color })),
@@ -130,6 +142,7 @@ function LabeledPieChart({ title, description, items }: LabeledPieChartProps) {
           pieSize={200}
           innerRadius={52}
           outerRadius={88}
+          gradientPrefix={compactPrefix}
           layout="compact"
         />
       </DashboardCard>
@@ -145,6 +158,7 @@ function LabeledPieChart({ title, description, items }: LabeledPieChartProps) {
           pieSize={280}
           innerRadius={72}
           outerRadius={120}
+          gradientPrefix={expandedPrefix}
           layout="expanded"
         />
       </ChartExpandDialog>

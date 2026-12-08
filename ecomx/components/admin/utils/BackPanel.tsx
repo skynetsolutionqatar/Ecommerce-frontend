@@ -92,11 +92,16 @@ export default function BackPanel({
 
   footerButtons.push(...buttons);
 
+  const flushList = !showBack && !hasTabs && footerButtons.length === 0;
+
   return (
-    <div className={cn("h-full min-h-0 p-3", compact && "!h-auto")}>
+    <div className={cn("h-full min-h-0", flushList ? "p-0" : "p-3", compact && "!h-auto")}>
       <div
         className={cn(
-          "mx-auto flex h-full min-h-0 flex-col overflow-hidden rounded-lg border border-border bg-card shadow-sm",
+          "mx-auto flex h-full min-h-0 flex-col overflow-hidden bg-transparent",
+          flushList
+            ? "rounded-none border-0 shadow-none"
+            : "rounded-lg border border-border bg-card shadow-sm",
           compact && "!h-auto"
         )}
       >
@@ -143,7 +148,13 @@ export default function BackPanel({
             </div>
           )}
 
-          <div className="p-4 pb-8 sm:p-6 sm:pb-10">{children}</div>
+          <div
+            className={cn(
+              flushList ? "p-4 pb-6 sm:p-5 sm:pb-8" : "p-4 pb-8 sm:p-6 sm:pb-10"
+            )}
+          >
+            {children}
+          </div>
         </div>
 
         {footerButtons.length > 0 && (

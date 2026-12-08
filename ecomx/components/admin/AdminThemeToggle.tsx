@@ -3,6 +3,7 @@
 import { Moon, Sun } from "lucide-react";
 import { useAdminTheme } from "@/hooks/useAdminTheme";
 import { runAdminThemeTransition } from "@/lib/admin/theme-transition";
+import { cn } from "@/lib/utils";
 
 export default function AdminThemeToggle({ tone = "default" }: { tone?: "default" | "primary" }) {
   const { theme, toggleTheme } = useAdminTheme();
@@ -18,18 +19,14 @@ export default function AdminThemeToggle({ tone = "default" }: { tone?: "default
       onClick={handleToggle}
       aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
       title={isDark ? "Light mode" : "Dark mode"}
-      className={
+      className={cn(
+        "admin-theme-toggle relative flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border",
         tone === "primary"
-          ? "flex h-9 w-9 items-center justify-center rounded-lg border border-white/20 bg-white/10 text-white transition-[color,background-color,border-color,transform] duration-300 hover:bg-white/15 dark:border-white/15 dark:bg-white/10 dark:hover:bg-white/15"
-          : "flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-card text-muted-foreground transition-[color,background-color,border-color,transform] duration-300 hover:bg-muted/60 hover:text-foreground"
-      }
+          ? "border-white/20 bg-white/10 text-white hover:bg-white/15"
+          : "border-border bg-card text-muted-foreground hover:bg-muted/60 hover:text-foreground"
+      )}
     >
-      <span
-        key={theme}
-        className="inline-flex animate-in fade-in zoom-in-95 duration-300"
-      >
-        {isDark ? <Sun size={18} /> : <Moon size={18} />}
-      </span>
+      {isDark ? <Sun size={18} className="shrink-0" aria-hidden /> : <Moon size={18} className="shrink-0" aria-hidden />}
     </button>
   );
 }

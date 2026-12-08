@@ -38,7 +38,7 @@ function OrdersAreaBody({ chartData, gradientId, height }: OrdersAreaBodyProps) 
       <AreaChart data={chartData} margin={{ ...chartMargin, left: 4, bottom: 4 }}>
         <defs>
           <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor={CHART_COLORS.secondary} stopOpacity={0.35} />
+            <stop offset="0%" stopColor={CHART_COLORS.secondary} stopOpacity={0.4} />
             <stop offset="100%" stopColor={CHART_COLORS.secondary} stopOpacity={0.02} />
           </linearGradient>
         </defs>

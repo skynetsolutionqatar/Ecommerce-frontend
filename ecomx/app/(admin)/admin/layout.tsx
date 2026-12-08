@@ -1,13 +1,11 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import AdminAuthGuard from "@/components/admin/AdminAuthGuard";
 import AdminThemeProvider from "@/components/admin/AdminThemeProvider";
 import Navbar from "@/components/admin/main/Navbar";
 import Sidebar from "@/components/admin/main/Sidebar";
-import { colors } from "@/components/admin/utils/Colors";
 import { useAdminTheme } from "@/hooks/useAdminTheme";
-import { cn } from "@/lib/utils";
 import "../../admin-globals.css";
 import { Toaster } from "react-hot-toast";
 import PushRegistration from "@/components/store/PushRegistration";
@@ -35,36 +33,12 @@ function AdminToaster() {
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const mainRef = useRef<HTMLElement>(null);
-  const [isAtBottom, setIsAtBottom] = useState(false);
-
-  const checkScrollBottom = useCallback(() => {
-    const el = mainRef.current;
-    if (!el) return;
-    const atBottom = el.scrollHeight - el.scrollTop - el.clientHeight <= 4;
-    setIsAtBottom(atBottom);
-  }, []);
-
-  useEffect(() => {
-    const el = mainRef.current;
-    if (!el) return;
-
-    checkScrollBottom();
-    el.addEventListener("scroll", checkScrollBottom, { passive: true });
-
-    const resizeObserver = new ResizeObserver(checkScrollBottom);
-    resizeObserver.observe(el);
-
-    return () => {
-      el.removeEventListener("scroll", checkScrollBottom);
-      resizeObserver.disconnect();
-    };
-  }, [checkScrollBottom]);
 
   return (
     <AdminAuthGuard>
       <AdminThemeProvider>
-        <div className="flex h-screen w-full overflow-hidden">
-          <div className="hidden h-full shrink-0 md:block">
+        <div className="admin-layout-canvas flex h-screen w-full items-stretch gap-2 overflow-hidden p-2 md:gap-3 md:p-3">
+          <div className="hidden min-h-0 shrink-0 self-stretch md:flex">
             <Sidebar />
           </div>
 
@@ -82,21 +56,16 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             </>
           ) : null}
 
-          <div className={`flex min-w-0 flex-1 flex-col overflow-hidden ${colors.mainColor}`}>
-            <div className="relative z-[100] h-16 shrink-0">
-              <Navbar onMenuClick={() => setMobileNavOpen(true)} />
+          <div className="flex min-w-0 flex-1 flex-col overflow-hidden rounded-2xl border border-border/50 bg-card/90 shadow-[0_10px_40px_rgba(15,23,42,0.06)] ring-1 ring-border/40 backdrop-blur-sm dark:border-white/10 dark:bg-card/75">
+            <div className="relative z-[100] h-16 shrink-0 border-b border-border/50 dark:border-white/10">
+              <Navbar onMenuClick={() => setMobileNavOpen(true)} tone="surface" />
             </div>
-            <div className="flex-1 overflow-hidden p-2 pt-0 md:p-3 md:pt-0">
-              <main
-                ref={mainRef}
-                className={cn(
-                  "admin-main-surface h-full overflow-y-auto overflow-x-hidden rounded-t-2xl p-2 shadow-sm ring-1 ring-border/50 transition-[border-radius] duration-200 sm:p-3 md:p-4 dark:ring-border/30",
-                  isAtBottom && "rounded-bl-xl rounded-br-xl",
-                )}
-              >
-                {children}
-              </main>
-            </div>
+            <main
+              ref={mainRef}
+              className="admin-main-surface min-h-0 flex-1 overflow-y-auto overflow-x-hidden"
+            >
+              {children}
+            </main>
           </div>
         </div>
         <AdminToaster />
