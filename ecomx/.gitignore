@@ -47,3 +47,7 @@ next-env.d.ts
 
 #Environment variable
 # .env
+
+# locally installed agent skill
+/.agents/skills/agent-browser
+/.claude/skills/agent-browser
