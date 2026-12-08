@@ -138,7 +138,10 @@ export function formatCustomerAddressLines(address: CustomerAddress): string {
     address.line1?.trim(),
     isDeliveryMetaToken(address.line2) ? null : address.line2?.trim(),
     isDeliveryMetaToken(address.city) ? null : address.city?.trim(),
-    address.state && !OBJECT_ID_RE.test(address.state) ? address.state.trim() : null,
+    // With delivery metadata, `state` holds the district id, not something to show.
+    address.zipCode?.includes(META_SEP) || OBJECT_ID_RE.test(address.state ?? "")
+      ? null
+      : address.state?.trim(),
     address.country?.trim(),
   ].filter(Boolean);
   return parts.join(", ");

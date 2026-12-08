@@ -153,6 +153,7 @@ export default function RelatedProductsSection({
                     </button>
                     <button
                       type="button"
+                      aria-label={`Toggle ${p.name} in wishlist`}
                       onClick={() =>
                         onWishlistToggle({
                           id: p.id,

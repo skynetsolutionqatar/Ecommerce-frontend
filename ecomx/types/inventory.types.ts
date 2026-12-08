@@ -14,7 +14,7 @@ export interface LowStockProduct {
   categoryId?: { _id: string; name: string; slug?: string } | string;
 }
 
-export interface StockProduct extends LowStockProduct {}
+export type StockProduct = LowStockProduct;
 
 export interface ProductStock {
   productId: string;

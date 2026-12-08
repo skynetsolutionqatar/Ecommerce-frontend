@@ -9,7 +9,8 @@ import { useProducts } from "@/hooks/useProducts";
 import { PRODUCT_STATUS } from "@/lib/Constant";
 import { ROUTES } from "@/lib/routes";
 import { useDeliveryAreaLabel } from "@/hooks/useDeliveryAreaLabel";
-import { hasSavedDeliveryArea, loadCheckoutProgress } from "@/lib/store/checkout-address-cache";
+import { useCartDelivery } from "@/hooks/useCartDelivery";
+import { hasSavedDeliveryArea } from "@/lib/store/checkout-address-cache";
 import { apiProductImage } from "@/lib/store/api-product-display";
 import {
   mobileProductImageFrameClass,
@@ -47,20 +48,6 @@ function CartDeliverToRow({ areaLabel, onPress }: { areaLabel: string; onPress: 
   );
 }
 
-function deliveryChargeLabel(): string {
-  const status = loadCheckoutProgress()?.deliveryStatus;
-  if (!status?.deliverable || typeof status.deliveryCharge !== "number") return "At checkout";
-  return status.deliveryCharge > 0 ? formatPrice(status.deliveryCharge) : "Free";
-}
-
-function toPayAmount(subtotal: number): number {
-  const status = loadCheckoutProgress()?.deliveryStatus;
-  if (status?.deliverable && typeof status.deliveryCharge === "number") {
-    return subtotal + status.deliveryCharge;
-  }
-  return subtotal;
-}
-
 export default function MobileCartScreen({
   cart,
   onClose,
@@ -91,7 +78,7 @@ export default function MobileCartScreen({
   const hasItems = cart.length > 0;
   const count = cart.reduce((sum, item) => sum + item.qty, 0);
   const subtotal = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
-  const payable = toPayAmount(subtotal);
+  const { charge, total: payable } = useCartDelivery(subtotal);
   const blocked = cart.some((item) => item.stock != null && item.stock <= 0);
 
   const bestBuys = useProducts(
@@ -266,7 +253,7 @@ export default function MobileCartScreen({
               </div>
               <div className="mobile-chrome-muted mt-2 flex justify-between text-sm">
                 <span>Delivery</span>
-                <span>{deliveryChargeLabel()}</span>
+                <span>{charge === null ? "At checkout" : charge === 0 ? "Free" : formatPrice(charge)}</span>
               </div>
               <div className="mobile-chrome-muted mt-2 flex justify-between text-sm">
                 <span>VAT</span>

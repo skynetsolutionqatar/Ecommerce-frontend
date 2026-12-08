@@ -133,3 +133,16 @@ Active segmented pill uses **home navy** `#0a255d` (not emerald CTA from native)
 ## 6. Changelog pointer
 
 Incremental mobile UI history: [`mobile-web-agent-changelog.md`](./mobile-web-agent-changelog.md).
+
+---
+
+## 7. Local test merge (no commit) — 2026-12-08
+
+For integration testing only (not pushed):
+
+| Repo | Branch | Source merged into trunk |
+|------|--------|---------------------------|
+| Frontend | `main` | `origin/fix/shopper-flow-bugs` (`git merge --no-commit --no-ff`) |
+| Backend | `master` | `fix/review-rating-breakdown` (changes staged, no commit) |
+
+**Undo:** Frontend — `git merge --abort` if `MERGE_HEAD` exists, else `git reset --hard origin/main`. Backend — `git restore --staged . && git checkout -- .` on `master`.

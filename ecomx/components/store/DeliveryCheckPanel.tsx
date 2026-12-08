@@ -111,13 +111,9 @@ export default function DeliveryCheckPanel({
         lng,
         countryId: DEFAULT_COUNTRY_ID,
       });
-      if (result.area && result.district) {
-        setQuery(formatLocationLabel(result));
-        setIsDeliverable(result.deliverable);
-        setMessage(result.message);
-        if (result.deliverable) applyResult(result, { lat, lng });
-        else clearDeliverySelection();
-      }
+      // A spot with no area (outside Qatar) must replace the previous pick, not be ignored.
+      if (!result.area || !result.district) setQuery("");
+      applyResult(result, { lat, lng });
     } catch {
       // Keep coords; user can still click Check
     } finally {

@@ -8,6 +8,13 @@ import { STORE_MAP_TILE } from "@/lib/store/map-basemap";
 import { MAP_DEFAULT_CENTER, DISTRICT_MAP_CENTERS } from "@/types/location.types";
 import type { ApiAreaSearchResult } from "@/types/location.types";
 import "leaflet/dist/leaflet.css";
+import markerIcon from "leaflet/dist/images/marker-icon.png";
+import markerIconRetina from "leaflet/dist/images/marker-icon-2x.png";
+import markerShadow from "leaflet/dist/images/marker-shadow.png";
+
+/** Image imports are a URL string or a `{ src }` object depending on the bundler. */
+const assetUrl = (asset: string | { src: string }) =>
+  typeof asset === "string" ? asset : asset.src;
 
 export interface StoreMapOrigin {
   lat: number;
@@ -50,6 +57,14 @@ export default function DeliveryMapPicker({
   const [openResults, setOpenResults] = useState(false);
 
   onPickRef.current = onPick;
+  const positionRef = useRef({ lat, lng });
+
+  // Parents build `storeOrigin` inline, so depend on its values: depending on the object
+  // would rebuild the map (dropping the pin and zoom) on every parent render.
+  const originLat = storeOrigin?.lat;
+  const originLng = storeOrigin?.lng;
+  const originRadiusKm = storeOrigin?.maxRadiusKm;
+  const originLabel = storeOrigin?.label;
 
   const canSearch = !!(districtId || countryId);
 
@@ -68,9 +83,18 @@ export default function DeliveryMapPicker({
       if (markerRef.current) {
         markerRef.current.setLatLng(pos);
       } else {
-        markerRef.current = L.marker(pos).addTo(map);
+        // Leaflet guesses its icon path from the CSS, which the bundler breaks.
+        const icon = L.icon({
+          iconUrl: assetUrl(markerIcon),
+          iconRetinaUrl: assetUrl(markerIconRetina),
+          shadowUrl: assetUrl(markerShadow),
+          iconSize: [25, 41],
+          iconAnchor: [12, 41],
+        });
+        markerRef.current = L.marker(pos, { icon }).addTo(map);
       }
-      map.setView(pos, zoom, { animate: false });
+      // Move to the pick without zooming out from where the shopper already is.
+      map.setView(pos, Math.max(map.getZoom(), zoom), { animate: false });
     } catch {
       pendingPosRef.current = { lat: pickedLat, lng: pickedLng, zoom };
     }
@@ -98,9 +122,13 @@ export default function DeliveryMapPicker({
         mapRef.current = null;
       }
 
+      const origin =
+        originLat != null && originLng != null && originRadiusKm != null
+          ? { lat: originLat, lng: originLng, maxRadiusKm: originRadiusKm, label: originLabel }
+          : null;
       const center =
-        storeOrigin != null
-          ? { lat: storeOrigin.lat, lng: storeOrigin.lng, zoom: 11 }
+        origin != null
+          ? { lat: origin.lat, lng: origin.lng, zoom: 11 }
           : districtId && DISTRICT_MAP_CENTERS[districtId]
             ? DISTRICT_MAP_CENTERS[districtId]
             : { ...MAP_DEFAULT_CENTER, zoom: 11 };
@@ -118,10 +146,10 @@ export default function DeliveryMapPicker({
         })
         .addTo(map);
 
-      if (storeOrigin) {
+      if (origin) {
         leaflet
-          .circle([storeOrigin.lat, storeOrigin.lng], {
-            radius: storeOrigin.maxRadiusKm * 1000,
+          .circle([origin.lat, origin.lng], {
+            radius: origin.maxRadiusKm * 1000,
             color: "#0a255dff",
             fillColor: "#0a255dff",
             fillOpacity: 0.07,
@@ -129,7 +157,7 @@ export default function DeliveryMapPicker({
           })
           .addTo(map);
         leaflet
-          .circleMarker([storeOrigin.lat, storeOrigin.lng], {
+          .circleMarker([origin.lat, origin.lng], {
             radius: 7,
             color: "#ffffff",
             weight: 2,
@@ -137,7 +165,7 @@ export default function DeliveryMapPicker({
             fillOpacity: 1,
           })
           .addTo(map)
-          .bindTooltip(storeOrigin.label ?? "Store", { direction: "top" });
+          .bindTooltip(origin.label ?? "Store", { direction: "top" });
       }
 
       map.on("click", (e) => {
@@ -154,6 +182,11 @@ export default function DeliveryMapPicker({
           if (cancelled || mapRef.current !== map) return;
           map.invalidateSize();
           mapReadyRef.current = true;
+          // A rebuilt map has no marker yet: put the current pick back.
+          const current = positionRef.current;
+          if (!pendingPosRef.current && current.lat != null && current.lng != null) {
+            syncPosition(current.lat, current.lng, 14);
+          }
           flushPendingPosition();
         });
       });
@@ -169,9 +202,18 @@ export default function DeliveryMapPicker({
       mapRef.current?.remove();
       mapRef.current = null;
     };
-  }, [districtId, storeOrigin, flushPendingPosition, syncPosition]);
+  }, [
+    districtId,
+    originLat,
+    originLng,
+    originRadiusKm,
+    originLabel,
+    flushPendingPosition,
+    syncPosition,
+  ]);
 
   useEffect(() => {
+    positionRef.current = { lat, lng };
     if (lat == null || lng == null) return;
     syncPosition(lat, lng, 14);
   }, [lat, lng, syncPosition]);
@@ -226,7 +268,9 @@ export default function DeliveryMapPicker({
     onPick(area.lat, area.lng);
   };
 
-  const handleSearchSubmit = (e: React.FormEvent) => {
+  // Not a <form>: the picker sits inside the address form, and forms cannot nest.
+  const handleSearchKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key !== "Enter") return;
     e.preventDefault();
     // Only accept an explicit single strong match — never auto-pick a vague first hit
     if (results.length === 1) handleSelectResult(results[0]);
@@ -236,7 +280,7 @@ export default function DeliveryMapPicker({
     <div className="flex flex-col gap-2">
       {canSearch ? (
         <div ref={searchWrapRef} className="relative">
-          <form onSubmit={handleSearchSubmit} className="relative">
+          <div className="relative">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
             <input
               type="search"
@@ -246,6 +290,7 @@ export default function DeliveryMapPicker({
                 setOpenResults(true);
               }}
               onFocus={() => results.length > 0 && setOpenResults(true)}
+              onKeyDown={handleSearchKeyDown}
               placeholder={
                 districtName
                   ? `Search area in ${districtName}...`
@@ -253,7 +298,7 @@ export default function DeliveryMapPicker({
               }
               className="w-full rounded-xl border border-border bg-white py-2.5 pl-9 pr-3 text-sm text-primary outline-none focus:border-accent"
             />
-          </form>
+          </div>
           {openResults && query.trim().length >= 2 && (searching || results.length > 0) ? (
             <div className="absolute z-[1100] mt-1 max-h-44 w-full overflow-y-auto rounded-xl border border-border bg-white shadow-lg">
               {searching ? (
