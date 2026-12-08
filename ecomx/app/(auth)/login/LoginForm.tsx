@@ -92,18 +92,10 @@ export default function LoginForm() {
       ) : otpChannel === "email" ? (
         <EmailOtpForm
           onSignedIn={completeOtpSignIn}
-          onChangeMethod={() => {
-            clearError();
-            setOtpChannel(null);
-          }}
         />
       ) : otpChannel === "whatsapp" ? (
         <WhatsAppOtpForm
           onSignedIn={completeOtpSignIn}
-          onChangeMethod={() => {
-            clearError();
-            setOtpChannel(null);
-          }}
         />
       ) : (
         <OtpChannelPicker

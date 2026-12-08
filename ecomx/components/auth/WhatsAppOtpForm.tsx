@@ -34,10 +34,8 @@ type Step = "phone" | "code";
 
 export default function WhatsAppOtpForm({
   onSignedIn,
-  onChangeMethod,
 }: {
   onSignedIn: (user: StoreUser) => void;
-  onChangeMethod: () => void;
 }) {
   const { confirmWhatsAppOtp, loading, setError, clearError } = useAuth();
   const [step, setStep] = useState<Step>("phone");
@@ -212,14 +210,6 @@ export default function WhatsAppOtpForm({
             <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
           </>
         )}
-      </button>
-      <button
-        type="button"
-        disabled={sending}
-        onClick={onChangeMethod}
-        className="text-sm font-bold text-[#0a255d] hover:underline disabled:opacity-60"
-      >
-        Choose another method
       </button>
     </form>
   );
