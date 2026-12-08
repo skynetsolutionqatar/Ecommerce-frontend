@@ -358,7 +358,8 @@ export function MobileShopFilterSheet({
   onClear,
 }: {
   open: boolean;
-  resultCount: number;
+  /** Matches for the sheet selection; undefined while counting. */
+  resultCount?: number;
   brands: string[];
   departments?: MobileFilterCategoryOption[];
   subcategories?: MobileFilterCategoryOption[];
@@ -562,9 +563,9 @@ export function MobileShopFilterSheet({
                     className="h-4 w-4 shrink-0 accent-[#0a255d]"
                   />
                   <span className="mobile-filter-sheet__option min-w-0 flex-1 text-sm">Any price</span>
-                  {formatFacetCount(facets?.categoryAll) ? (
+                  {formatFacetCount(facets?.anyPrice ?? facets?.categoryAll) ? (
                     <span className="mobile-chrome-muted shrink-0 text-xs tabular-nums">
-                      {formatFacetCount(facets?.categoryAll)}
+                      {formatFacetCount(facets?.anyPrice ?? facets?.categoryAll)}
                     </span>
                   ) : null}
                 </label>

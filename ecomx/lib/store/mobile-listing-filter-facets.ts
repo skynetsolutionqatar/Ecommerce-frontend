@@ -9,6 +9,8 @@ export type MobileListingFacetCounts = {
   brands: Record<string, number>;
   offers: { sale: number; isNew: number; bestseller: number };
   priceUnder300: number;
+  /** "Any price" row, when it differs from `categoryAll`. */
+  anyPrice?: number;
 };
 
 function productCategoryId(product: ApiProduct): string | undefined {

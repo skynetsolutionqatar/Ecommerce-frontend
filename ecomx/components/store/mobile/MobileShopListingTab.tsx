@@ -30,7 +30,11 @@ import {
   resolveCategoryParam,
   resolveDepartmentId,
 } from "@/lib/store/category-utils";
-import { resolveMobileListingScopeIds } from "@/lib/store/mobile-listing-filters";
+import {
+  mobileListingProductQuery,
+  resolveMobileListingScopeIds,
+  resolveSheetRouteCategoryId,
+} from "@/lib/store/mobile-listing-filters";
 import { ROUTES, shopUrl } from "@/lib/routes";
 import { PRODUCT_STATUS } from "@/lib/Constant";
 import type { ApiProduct } from "@/types/product.types";
@@ -115,11 +119,7 @@ export default function MobileShopListingTab({
       limit: 40,
       ...sortQuery,
       ...(search ? { search } : {}),
-      ...(appliedFilters.brand ? { brand: appliedFilters.brand } : {}),
-      ...(appliedFilters.sale ? { hasDiscount: true } : {}),
-      ...(appliedFilters.isNew ? { isNew: true } : {}),
-      ...(appliedFilters.bestseller ? { isBestSeller: true } : {}),
-      ...(appliedFilters.maxPrice != null ? { maxPrice: appliedFilters.maxPrice } : {}),
+      ...mobileListingProductQuery(appliedFilters),
     }),
     [appliedFilters, search, sortQuery]
   );
@@ -150,7 +150,36 @@ export default function MobileShopListingTab({
   const activeQuery = useScopedListing ? scopedProducts : flatProducts;
   const { isLoading, isError, refetch } = activeQuery;
   const products = activeQuery.data?.products ?? [];
-  const resultCount = activeQuery.data?.pagination?.total ?? products.length;
+
+  const routeCategoryFor = useCallback(
+    (f: MobileListingFilters) =>
+      resolveSheetRouteCategoryId(categories, {
+        next: f,
+        applied: appliedFilters,
+        routeCategoryId: categoryId,
+      }),
+    [categories, appliedFilters, categoryId]
+  );
+
+  // Count for the unapplied sheet selection: the same query "See products" would load.
+  const draftCategoryId = routeCategoryFor(filterDraft);
+  const draftScopeIds = resolveMobileListingScopeIds(categories, {
+    routeCategoryId: draftCategoryId,
+    routeIsDepartment: departmentRoots.some((r) => r._id === draftCategoryId),
+    categoryFilterIds: filterDraft.categoryFilterIds,
+  });
+  const draftQuery = {
+    status: PRODUCT_STATUS.ACTIVE,
+    limit: 40,
+    ...sortQuery,
+    ...(search ? { search } : {}),
+    ...mobileListingProductQuery(filterDraft),
+  };
+  const useDraftScope = Boolean(draftScopeIds?.length);
+  const draftScoped = useCategoryScopeProducts(draftScopeIds, draftQuery, filterOpen && useDraftScope);
+  const draftFlat = useProducts(draftQuery, filterOpen && !useDraftScope);
+  const draftData = (useDraftScope ? draftScoped : draftFlat).data;
+  const draftCount = draftData?.pagination?.total ?? draftData?.products.length;
 
   const facets = useMobileListingFacets({
     enabled: filterOpen,
@@ -158,6 +187,16 @@ export default function MobileShopListingTab({
     departmentIds: departmentRoots.map((c) => c._id),
     subcategoryIds: filterSubcategories.map((c) => c.id),
     scopeIds: facetScopeIds,
+    facetQuery,
+    fallbackProducts: products,
+  });
+  // Category counts cover the whole catalog, so a ticked category does not hide the others.
+  const catalogFacets = useMobileListingFacets({
+    enabled: filterOpen,
+    categories,
+    departmentIds: departmentRoots.map((c) => c._id),
+    subcategoryIds: filterSubcategories.map((c) => c.id),
+    scopeIds: undefined,
     facetQuery,
     fallbackProducts: products,
   });
@@ -185,7 +224,7 @@ export default function MobileShopListingTab({
   const buildListingUrl = useCallback(
     (s: MobileListingSort, f: MobileListingFilters) =>
       shopUrl({
-        categoryId: f.categoryId ?? appliedDepartmentId,
+        categoryId: routeCategoryFor(f),
         listing: true,
         search,
         sort: s,
@@ -196,7 +235,7 @@ export default function MobileShopListingTab({
         isBestSeller: f.bestseller || undefined,
         maxPrice: f.maxPrice,
       }),
-    [appliedDepartmentId, search]
+    [routeCategoryFor, search]
   );
 
   const onSortChange = (next: MobileListingSort) => {
@@ -206,7 +245,9 @@ export default function MobileShopListingTab({
   const openFilters = () => {
     setFilterDraft({
       ...mobileListingFiltersFromParams(searchParams),
-      categoryId: appliedDepartmentId,
+      categoryId:
+        appliedDepartmentId ??
+        appliedFilters.categoryFilterIds?.find((id) => departmentRoots.some((r) => r._id === id)),
     });
     setFilterOpen(true);
   };
@@ -322,11 +363,17 @@ export default function MobileShopListingTab({
       />
       <MobileShopFilterSheet
         open={filterOpen}
-        resultCount={resultCount}
+        resultCount={draftCount}
         brands={[]}
         departments={filterDepartments}
         subcategories={filterSubcategories}
-        facets={facets}
+        facets={{
+          ...facets,
+          categoryAll: catalogFacets.categoryAll,
+          departments: catalogFacets.departments,
+          subcategories: catalogFacets.subcategories,
+          anyPrice: facets.categoryAll,
+        }}
         draft={filterOpen ? filterDraft : { ...appliedFilters, categoryId: appliedDepartmentId }}
         onDraft={setFilterDraft}
         onClose={() => setFilterOpen(false)}

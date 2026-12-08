@@ -1,5 +1,6 @@
 import {
   departmentProductScopeIds,
+  isDescendantOf,
   listingCategoryScopeIds,
   pruneAncestorCategoryFilterIds,
 } from "@/lib/store/category-utils";
@@ -46,6 +47,45 @@ export function resolveMobileListingScopeIds(
   if (!categories.length) return [routeId];
   if (opts.routeIsDepartment) return departmentProductScopeIds(categories, routeId);
   return listingCategoryScopeIds(categories, routeId);
+}
+
+/**
+ * `category` URL param after a filter change. Ticked categories (`catfilter`) decide the
+ * products, so the route category survives only while it still contains all of them.
+ */
+export function resolveSheetRouteCategoryId(
+  categories: ApiCategory[],
+  opts: {
+    next: { categoryId?: string; categoryFilterIds?: string[] };
+    applied: { categoryFilterIds?: string[] };
+    routeCategoryId?: string;
+  }
+): string | undefined {
+  const { next, applied, routeCategoryId } = opts;
+  const ids = next.categoryFilterIds ?? [];
+  if (!ids.length) {
+    const setByTick = routeCategoryId && applied.categoryFilterIds?.includes(routeCategoryId);
+    return setByTick ? undefined : routeCategoryId;
+  }
+  const candidate = next.categoryId ?? routeCategoryId;
+  if (!candidate) return undefined;
+  return ids.every((id) => isDescendantOf(categories, id, candidate)) ? candidate : undefined;
+}
+
+export function mobileListingProductQuery(filters: {
+  brand?: string;
+  sale: boolean;
+  isNew: boolean;
+  bestseller: boolean;
+  maxPrice?: number;
+}) {
+  return {
+    ...(filters.brand ? { brand: filters.brand } : {}),
+    ...(filters.sale ? { hasDiscount: true } : {}),
+    ...(filters.isNew ? { isNew: true } : {}),
+    ...(filters.bestseller ? { isBestSeller: true } : {}),
+    ...(filters.maxPrice != null ? { maxPrice: filters.maxPrice } : {}),
+  };
 }
 
 export function toggleCategoryFilterId<T extends { categoryFilterIds?: string[]; categoryId?: string }>(
