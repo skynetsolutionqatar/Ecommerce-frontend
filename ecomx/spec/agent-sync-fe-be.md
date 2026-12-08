@@ -12,6 +12,15 @@ Backend mirror of this doc: `Ecommerce-Backend/store/spec/agent-sync-fe-be.md` (
 
 ---
 
+## Content pages (fixed CMS)
+
+- Fixed slugs: `faq`, `terms-and-conditions`, `cancellation-policy`, `cookie-policy` (`contentPage.defaults.js` / FE `FIXED_CONTENT_PAGE_RESOURCES`).
+- Admin: `GET /content-pages/manage/slug/:slug` (auth + tenant). Storefront: `GET /content-pages/slug/:slug` (published only).
+- **Seed behavior:** `ensureDefaultPages(tenantId)` inserts **only missing** fixed slugs (does not skip when the tenant already has other pages). Existing edited pages are never overwritten.
+- Storefront cookie page still has `COOKIE_POLICY_FALLBACK_BODY` if the CMS row is absent.
+
+---
+
 ## Admin panel sidebar & theme
 
 - **Layout shell:** `admin/layout.tsx` uses `.admin-layout-canvas` (soft green/blue gradient) with floating **card** sidebar + main column (`rounded-2xl` border/shadow). Navbar `tone="surface"` on dashboard shell (light header; search/notifications/theme use `default` chrome).
