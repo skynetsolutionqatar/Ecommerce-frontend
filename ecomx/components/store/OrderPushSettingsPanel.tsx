@@ -99,6 +99,7 @@ export default function OrderPushSettingsPanel({ dense = false }: { dense?: bool
         <button
           type="button"
           role="switch"
+          aria-label="Order notifications"
           aria-checked={enabled}
           disabled={busy || status === "unconfigured" || status === "unsupported"}
           onClick={() => void onToggle()}

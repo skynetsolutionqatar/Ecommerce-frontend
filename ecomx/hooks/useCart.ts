@@ -53,6 +53,16 @@ export function useCart() {
     }
   }, [fallbackToGuestAfterAuthLoss]);
 
+  // Asking the server for a guest's cart returns 401, which reads as a lost session and
+  // wipes the saved delivery location. Guests only have the local cart.
+  const refreshCart = useCallback(async () => {
+    if (isLoggedIn) {
+      await applyServerCart();
+      return;
+    }
+    setItems(loadGuestCartItems());
+  }, [isLoggedIn, applyServerCart]);
+
   // Guest users: read cart from local storage.
   useEffect(() => {
     if (!isHydrated || isLoggedIn) return;
@@ -276,7 +286,7 @@ export function useCart() {
     updateCart,
     removeFromCart,
     clearCart,
-    refreshCart: applyServerCart,
+    refreshCart,
     isSyncing,
   };
 }

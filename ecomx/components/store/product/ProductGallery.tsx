@@ -75,6 +75,7 @@ export default function ProductGallery({
                   key={actualIndex}
                   type="button"
                   onClick={() => selectImage(actualIndex)}
+                  aria-label={`Show image ${actualIndex + 1}`}
                   className={`h-[72px] w-[72px] overflow-hidden rounded-md border-2 p-1.5 transition-all cursor-pointer ${productImageSurfaceClass} ${
                     activeIndex === actualIndex
                       ? "border-blue-600"
@@ -151,6 +152,7 @@ export default function ProductGallery({
           {/* Wishlist */}
           <button
             type="button"
+            aria-label={isWishlisted ? "Remove from wishlist" : "Add to wishlist"}
             onClick={() =>
               onWishlistToggle({
                 id: product.id,

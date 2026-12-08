@@ -9,6 +9,9 @@ import { productImageSurfaceClass } from "@/lib/store/product-image-utils";
 import MobileCartScreen from "@/components/store/mobile/MobileCartScreen";
 import StoreImage from "./StoreImage";
 import * as Icons from "./Icons";
+import { useCartDelivery } from "@/hooks/useCartDelivery";
+import { usePublicDeliverySettings } from "@/hooks/useDeliverySettings";
+import { getDeliveryPromoText } from "@/lib/store/delivery-promo";
 import type { ApiProduct } from "@/types/product.types";
 
 interface CartDrawerProps {
@@ -52,7 +55,8 @@ export default function CartDrawer({
   const router = useRouter();
   const pathname = usePathname();
   const sub = cart.reduce((s, i) => s + i.price * i.qty, 0);
-  const total = sub;
+  const { charge, total } = useCartDelivery(open ? sub : 0);
+  const { data: deliverySettings } = usePublicDeliverySettings();
 
   const isOnShopPage =
     pathname === ROUTES.shop ||
@@ -154,6 +158,7 @@ export default function CartDrawer({
                         <button
                           type="button"
                           onClick={() => onUpdate(item.id, item.qty - 1)}
+                          aria-label="Decrease quantity"
                           className="flex h-9 w-9 md:h-8 md:w-8 items-center justify-center border-0 bg-white text-gray-500 cursor-pointer hover:text-[#0a255d]"
                         >
                           <Icons.Minus />
@@ -203,13 +208,13 @@ export default function CartDrawer({
               className="mb-4 rounded-xl px-3.5 py-2.5 text-sm md:text-xs text-white"
               style={{ background: Colors.base_color }}
             >
-              🎉 Free installation &amp; delivery included on all orders!
+              🎉 Free installation · {getDeliveryPromoText(deliverySettings)}
             </div>
             <div className="mb-4">
               {(
                 [
                   ["Subtotal", fmt(sub)],
-                  ["Delivery charge", "FREE"],
+                  ["Delivery charge", charge === null ? "At checkout" : charge === 0 ? "FREE" : fmt(charge)],
                   ["Total", fmt(total)],
                 ] as [string, string][]
               ).map(([label, val], i) => (
@@ -228,7 +233,7 @@ export default function CartDrawer({
                     className={
                       i === 2
                         ? "text-[15px] font-bold text-gray-900"
-                        : i === 1
+                        : i === 1 && charge === 0
                           ? "text-[13px] font-medium text-green-600"
                           : "text-[13px] font-medium text-gray-800"
                     }

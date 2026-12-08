@@ -21,7 +21,7 @@ export default function MobileFreeDeliveryStrip({
       </div>
       <div className="mobile-home-promo-strip__footer flex items-center justify-end gap-2 border-t px-3.5 py-2">
         <FileText className="mobile-chrome-muted h-[18px] w-[18px]" strokeWidth={1.7} />
-        <span className="mobile-chrome-muted text-[10px] font-bold">Secure card checkout</span>
+        <span className="mobile-chrome-muted text-[10px] font-bold">Cash on delivery</span>
       </div>
     </div>
   );

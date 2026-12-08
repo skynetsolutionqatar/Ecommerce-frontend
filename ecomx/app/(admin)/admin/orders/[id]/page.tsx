@@ -169,7 +169,7 @@ export default function AdminOrderDetailPage({
               >
                 <option value="">Select status</option>
 
-                {toUpdateStatus.map((status: any) => (
+                {toUpdateStatus.map((status) => (
                   <option key={status} value={status}>
                     {ORDER_STATUS_LABEL[status as OrderStatus]}
                   </option>

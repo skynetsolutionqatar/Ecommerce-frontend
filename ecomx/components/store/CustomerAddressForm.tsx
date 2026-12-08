@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 import LocationAreaSearchInput, {
   formatAreaSearchLabel,
 } from "@/components/store/LocationAreaSearchInput";
@@ -54,6 +54,7 @@ export default function CustomerAddressForm({
   onCancel,
   onSubmit,
 }: CustomerAddressFormProps) {
+  const id = useId();
   const { data: deliverySettings } = usePublicDeliverySettings();
   const checkDeliveryMut = useCheckDeliveryMutation();
   const validateLocationMut = useValidateLocationMutation();
@@ -271,16 +272,20 @@ export default function CustomerAddressForm({
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
-          <label className="mb-1 block text-sm font-semibold text-gray-800">Full name</label>
+          <label htmlFor={`${id}-name`} className="mb-1 block text-sm font-semibold text-gray-800">Full name</label>
           <input
+            id={`${id}-name`}
             value={fullName}
-            onChange={(e) => setFullName(e.target.value)}
+            onChange={(e) => {
+              setFullName(e.target.value);
+              setErrors((prev) => ({ ...prev, fullName: "" }));
+            }}
             className={inputClass(!!errors.fullName)}
           />
           {errors.fullName ? <p className="mt-1 text-xs text-red-600">{errors.fullName}</p> : null}
         </div>
         <div>
-          <label className="mb-1 block text-sm font-semibold text-gray-800">Phone (+974)</label>
+          <label htmlFor={`${id}-phone`} className="mb-1 block text-sm font-semibold text-gray-800">Phone (+974)</label>
           <div
             className={`flex overflow-hidden rounded-lg border ${
               errors.phone ? "border-red-400" : "border-gray-200"
@@ -290,11 +295,15 @@ export default function CustomerAddressForm({
               +974
             </span>
             <input
+              id={`${id}-phone`}
               type="tel"
               inputMode="numeric"
               maxLength={8}
               value={phone}
-              onChange={(e) => setPhone(sanitizeQatarPhoneInput(e.target.value))}
+              onChange={(e) => {
+                setPhone(sanitizeQatarPhoneInput(e.target.value));
+                setErrors((prev) => ({ ...prev, phone: "" }));
+              }}
               className="w-full border-0 px-3 py-2.5 text-sm outline-none"
             />
           </div>
@@ -303,10 +312,14 @@ export default function CustomerAddressForm({
       </div>
 
       <div>
-        <label className="mb-1 block text-sm font-semibold text-gray-800">Street / building</label>
+        <label htmlFor={`${id}-line1`} className="mb-1 block text-sm font-semibold text-gray-800">Street / building</label>
         <input
+          id={`${id}-line1`}
           value={line1}
-          onChange={(e) => setLine1(e.target.value)}
+          onChange={(e) => {
+            setLine1(e.target.value);
+            setErrors((prev) => ({ ...prev, line1: "" }));
+          }}
           placeholder="House, building, street"
           className={inputClass(!!errors.line1)}
         />
