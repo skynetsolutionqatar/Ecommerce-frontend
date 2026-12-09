@@ -213,6 +213,8 @@ export default function MobileCheckoutView({
               onClear={() => onLocationChange("")}
               showSearchIcon
               clearable
+              presentation="auto"
+              modalTitle="Delivery location"
               className={`${fieldClass} mt-1.5`}
             />
             {locationChecking ? (

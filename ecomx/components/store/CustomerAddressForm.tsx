@@ -354,6 +354,8 @@ export default function CustomerAddressForm({
           onBlur={() => void runDeliveryCheck()}
           showSearchIcon
           clearable
+          presentation="auto"
+          modalTitle="Delivery location"
           className={inputClass(!!errors.location)}
         />
         {locationChecking ? (

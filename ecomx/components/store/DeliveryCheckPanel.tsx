@@ -188,7 +188,7 @@ export default function DeliveryCheckPanel({
         🚚 Check Delivery to Qatar
       </div>
 
-      <div className="keyboard-pinned-field flex gap-2 bg-gray-50">
+      <div className="flex gap-2">
         <LocationAreaSearchInput
           value={query}
           onChange={(value) => {
@@ -212,6 +212,8 @@ export default function DeliveryCheckPanel({
           showSearchIcon
           clearable
           openDropdownOnlyAfterUserInput
+          presentation="auto"
+          modalTitle="Search delivery area"
           wrapperClassName="flex-1"
           className="rounded-lg border border-gray-200 bg-white py-2.5 text-[13px] outline-none focus:border-blue-400 md:py-2 md:text-[12px]"
         />

@@ -5,10 +5,15 @@ Track incremental mobile storefront (`store-shell--mobile-web`) changes.
 
 ---
 
+## 2026-12-09 — Location search modal (phone)
+
+- **Problem:** Bottom-sheet + absolute dropdown hid under the keypad.
+- **Fix:** Phone uses **full-screen location modal** (`LocationAreaSearchInput` `presentation="auto"`): search field at **top**, suggestions as a **scrollable list**. Desktop stays inline dropdown. Delivery area UI is a full-viewport/centered modal (`MobileDeliveryAreaSheet`), not a bottom sheet.
+
 ## 2026-12-09 — Keyboard covering location / delivery area input
 
 - **Cause:** `interactiveWidget: overlays-content` — soft keyboard overlays fixed bottom sheets; on Android Chrome `visualViewport` often **does not shrink**, so inset stayed `0`.
-- **Fix v2:** Measure inset from `visualViewport` **or** `navigator.virtualKeyboard` **or** `env(keyboard-inset-height)`; if an input is focused and APIs still report 0, use **~42% viewport estimate**. `useKeyboardInsetPx(..., { assumeOpenWhenFocused: true })` lifts delivery/address sheets above the keypad; CSS `--store-keyboard-inset` + sticky `.keyboard-pinned-field` on the area row.
+- **Earlier attempt:** keyboard-inset lift + estimate (kept for other sheets). Prefer location **modal** for area search UX.
 
 ---
 

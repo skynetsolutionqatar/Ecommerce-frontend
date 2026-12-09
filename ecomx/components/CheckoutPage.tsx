@@ -1253,6 +1253,8 @@ export default function CheckoutPage({
                     onClear={() => handleLocationQueryChange("")}
                     showSearchIcon
                     clearable
+                    presentation="auto"
+                    modalTitle="Delivery location"
                     className={inputClass("areaId")}
                   />
                   {locationChecking ? (
