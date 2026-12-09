@@ -130,7 +130,7 @@ export default function MobileCheckoutView({
         </div>
       </header>
 
-      <div className="mobile-scroll-pane min-h-0 flex-1 overflow-y-auto overscroll-contain">
+      <div className="mobile-scroll-pane keyboard-safe-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain">
       <div className="flex flex-col gap-3 px-4 pb-28 pt-3.5">
         {!isLoggedIn ? (
           <div className="rounded-xl border border-gray-200 bg-white p-4">

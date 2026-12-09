@@ -8,6 +8,7 @@ import {
   useCustomerAddressMutations,
   useCustomerAddresses,
 } from "@/hooks/useCustomerAddresses";
+import { useKeyboardInsetPx } from "@/hooks/useKeyboardInsetPx";
 import type { CustomerAddress } from "@/types/customer.types";
 import { showSuccess } from "@/lib/toast";
 import { Colors, tw } from "@/lib/theme";
@@ -45,6 +46,7 @@ function CheckoutAddressPickerContent({
   const { addAddress } = useCustomerAddressMutations();
   const [mode, setMode] = useState<"list" | "add">("list");
   const [pendingId, setPendingId] = useState<string | null>(selectedId ?? null);
+  const keyboardInset = useKeyboardInsetPx(true);
 
   const sorted = useMemo(() => {
     return [...addresses].sort((a, b) => {
@@ -71,12 +73,18 @@ function CheckoutAddressPickerContent({
 
   return (
     <div
-      className="fixed inset-0 z-[400] flex items-end justify-center bg-black/50 p-0 sm:items-center sm:p-4"
+      className="fixed inset-x-0 top-0 z-[400] flex items-end justify-center bg-black/50 p-0 sm:inset-0 sm:items-center sm:p-4"
+      style={{ bottom: keyboardInset }}
       onClick={onClose}
       role="presentation"
     >
       <div
         className="flex max-h-[min(92dvh,640px)] w-full max-w-lg min-h-0 flex-col overflow-hidden rounded-t-2xl bg-white shadow-xl sm:max-h-[min(90vh,640px)] sm:rounded-2xl"
+        style={
+          keyboardInset > 0
+            ? { maxHeight: `min(640px, calc(var(--store-vh, 100dvh) - 12px))` }
+            : undefined
+        }
         onClick={(e) => e.stopPropagation()}
         role="dialog"
         aria-modal="true"
@@ -99,7 +107,7 @@ function CheckoutAddressPickerContent({
           </button>
         </div>
 
-        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4 sm:px-5">
+        <div className="keyboard-safe-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4 sm:px-5">
           {mode === "add" ? (
             <CustomerAddressForm
               defaultFullName={defaultFullName}

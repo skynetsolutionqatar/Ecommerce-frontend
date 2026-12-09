@@ -81,7 +81,7 @@ function OrdersAreaChart({ title, description, points }: OrdersAreaChartProps) {
         onExpand={() => setExpanded(true)}
         className="h-full"
       >
-        <OrdersAreaBody chartData={chartData} gradientId={compactGradientId} height={240} />
+        <OrdersAreaBody chartData={chartData} gradientId={compactGradientId} height={260} />
       </DashboardCard>
 
       <ChartExpandDialog

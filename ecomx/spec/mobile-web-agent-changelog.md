@@ -5,6 +5,13 @@ Track incremental mobile storefront (`store-shell--mobile-web`) changes.
 
 ---
 
+## 2026-12-09 — Keyboard covering location / delivery area input
+
+- **Cause:** `interactiveWidget: overlays-content` — soft keyboard overlays fixed bottom sheets.
+- **Fix:** `--store-keyboard-inset` from `visualViewport` (bootstrap + `MobileViewportFix`); `useKeyboardInsetPx` lifts `MobileDeliveryAreaSheet` / `CheckoutAddressPickerModal`; `LocationAreaSearchInput` scrolls focused field into view; `.keyboard-safe-scroll` pads checkout / addresses scroll panes.
+
+---
+
 ## 2026-12-08 — Auth: split card (reference + SKYNET)
 
 - **`LoginModal`** removed; **`/login`** & **`/register`** pages only (`auth-navigation` redirects).

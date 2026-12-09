@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Search, X } from "lucide-react";
 import { searchAreas } from "@/lib/api/location.api";
+import { ensureFocusedFieldVisible } from "@/lib/store/keyboard-inset";
 import { DEFAULT_COUNTRY_ID } from "@/types/location.types";
 import type { ApiAreaSearchResult } from "@/types/location.types";
 
@@ -50,6 +51,7 @@ export default function LocationAreaSearchInput({
   openDropdownOnlyAfterUserInput = false,
 }: LocationAreaSearchInputProps) {
   const wrapRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
   const skipSearchAfterSelectRef = useRef(false);
   const selectingRef = useRef(false);
   const userEditedRef = useRef(!openDropdownOnlyAfterUserInput);
@@ -172,16 +174,21 @@ export default function LocationAreaSearchInput({
         <Search className="pointer-events-none absolute left-3 top-1/2 z-10 h-4 w-4 -translate-y-1/2 text-gray-400" />
       ) : null}
       <input
+        ref={inputRef}
         id={id}
         type="text"
         value={value}
         disabled={disabled}
+        enterKeyHint="search"
         onChange={(e) => {
           userEditedRef.current = true;
           onChange(e.target.value);
           setOpenResults(true);
         }}
-        onFocus={() => userEditedRef.current && results.length > 0 && setOpenResults(true)}
+        onFocus={() => {
+          if (userEditedRef.current && results.length > 0) setOpenResults(true);
+          ensureFocusedFieldVisible(inputRef.current);
+        }}
         onBlur={handleBlur}
         onKeyDown={handleKeyDown}
         placeholder={placeholder}

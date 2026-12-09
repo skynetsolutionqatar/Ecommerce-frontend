@@ -693,7 +693,14 @@ html:not(:has(.admin-shell)) {
   }
 
   .store-shell--mobile-web .mobile-delivery-sheet--above-tabs {
-    bottom: var(--mobile-tab-bar-footprint);
+    /* JS may raise `bottom` further via --store-keyboard-inset when the keypad opens. */
+    bottom: max(var(--mobile-tab-bar-footprint), var(--store-keyboard-inset, 0px));
+  }
+
+  /* Soft-keyboard pad for scrollable forms (overlays-content viewport). */
+  .store-shell--mobile-web .keyboard-safe-scroll {
+    padding-bottom: calc(var(--store-keyboard-inset, 0px) + 12px) !important;
+    scroll-padding-bottom: calc(var(--store-keyboard-inset, 0px) + 24px);
   }
 
   .store-shell--mobile-web .mobile-cart-footer {

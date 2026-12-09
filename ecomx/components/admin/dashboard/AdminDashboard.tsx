@@ -12,7 +12,6 @@ import StatCard from "./StatCard";
 import RecentTransactionsTable from "./RecentTransactionsTable";
 import RecentOrdersTable from "./RecentOrdersTable";
 import LowStockTable from "./LowStockTable";
-import { cn } from "@/lib/utils";
 
 const RevenueTrendChart = lazyClient(() => import("./RevenueTrendChart"), { ssr: false });
 const RevenueBarChart = lazyClient(() => import("./RevenueBarChart"), { ssr: false });
@@ -22,8 +21,6 @@ const OrderStatusDonutChart = lazyClient(() => import("./OrderStatusDonutChart")
 const OrdersAreaChart = lazyClient(() => import("./OrdersAreaChart"), { ssr: false });
 const CategoryBarChart = lazyClient(() => import("./CategoryBarChart"), { ssr: false });
 const CustomerLineChart = lazyClient(() => import("./CustomerLineChart"), { ssr: false });
-const PerformanceMetricsCard = lazyClient(() => import("./PerformanceMetricsCard"), { ssr: false });
-
 function ChartFallback() {
   return <div className="h-[240px] animate-pulse rounded-lg bg-muted" />;
 }
@@ -72,6 +69,7 @@ function AdminDashboard() {
   return (
     <div className="relative min-h-full p-4 md:p-6">
       <div className="mx-auto max-w-[1400px] space-y-6">
+        {/* Overview / performance banner (hidden)
         <header className="relative overflow-hidden rounded-3xl border border-border/60 bg-card/80 px-5 py-5 shadow-[0_8px_32px_rgba(15,23,42,0.06)] backdrop-blur-sm dark:border-white/10 dark:bg-card/70">
           <div
             className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,oklch(0.72_0.12_155/18%),transparent_55%),radial-gradient(ellipse_at_bottom_left,oklch(0.62_0.1_250/14%),transparent_50%)]"
@@ -84,6 +82,7 @@ function AdminDashboard() {
             </p>
           </div>
         </header>
+        */}
 
         <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
           {data.stats.map((stat) => (
@@ -91,12 +90,37 @@ function AdminDashboard() {
           ))}
         </section>
 
+        {data.guestActivityInsights ? (
+          <section className="space-y-3">
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <h2 className={adminType.sectionTitle}>Guest & visitor activity</h2>
+                <p className={adminType.pageDescription}>
+                  Anonymous storefront activity for the last 30 days.
+                </p>
+              </div>
+              <Link
+                href={ADMIN_ROUTES.guestActivity}
+                className={`${adminType.badge} inline-flex w-fit items-center font-semibold ${colors.link}`}
+              >
+                View guest activity →
+              </Link>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+              {data.guestActivityInsights.stats.map((stat) => (
+                <StatCard key={stat.id} stat={stat} />
+              ))}
+            </div>
+          </section>
+        ) : null}
+
         <section className="grid gap-4 lg:grid-cols-3">
           <Suspense fallback={<ChartFallback />}>
-            <RevenueTrendChart
-              title={data.revenueTrend.title}
-              description={data.revenueTrend.description}
-              points={data.revenueTrend.points}
+            <OrderStatusDonutChart
+              title={data.orderStatusDonut.title}
+              totalLabel={data.orderStatusDonut.totalLabel}
+              totalValue={data.orderStatusDonut.totalValue}
+              items={data.orderStatusDonut.items}
             />
           </Suspense>
           <Suspense fallback={<ChartFallback />}>
@@ -116,29 +140,23 @@ function AdminDashboard() {
           </Suspense>
         </section>
 
-        <section className="grid gap-4 lg:grid-cols-12 lg:items-stretch">
-          <div className="lg:col-span-4">
+        <section className="grid gap-4 lg:grid-cols-2 lg:items-stretch">
+          <div className="min-h-[280px]">
             <Suspense fallback={<ChartFallback />}>
-              <OrderStatusDonutChart
-                title={data.orderStatusDonut.title}
-                totalLabel={data.orderStatusDonut.totalLabel}
-                totalValue={data.orderStatusDonut.totalValue}
-                items={data.orderStatusDonut.items}
+              <RevenueTrendChart
+                title={data.revenueTrend.title}
+                description={data.revenueTrend.description}
+                points={data.revenueTrend.points}
               />
             </Suspense>
           </div>
-          <div className="min-h-[240px] lg:col-span-5">
+          <div className="min-h-[280px]">
             <Suspense fallback={<ChartFallback />}>
               <OrdersAreaChart
                 title={data.ordersArea.title}
                 description={data.ordersArea.description}
                 points={data.ordersArea.points}
               />
-            </Suspense>
-          </div>
-          <div className="lg:col-span-3">
-            <Suspense fallback={<ChartFallback />}>
-              <PerformanceMetricsCard metrics={data.performanceMetrics} />
             </Suspense>
           </div>
         </section>
@@ -168,36 +186,15 @@ function AdminDashboard() {
         </section>
 
         {data.guestActivityInsights ? (
-          <section className="space-y-4">
-            <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-              <div>
-                <h2 className={adminType.sectionTitle}>Guest & visitor activity</h2>
-                <p className={adminType.pageDescription}>
-                  Anonymous storefront activity for the last 30 days.
-                </p>
-              </div>
-              <Link
-                href={ADMIN_ROUTES.guestActivity}
-                className={`${adminType.badge} inline-flex w-fit items-center font-semibold ${colors.link}`}
-              >
-                View guest activity →
-              </Link>
-            </div>
-            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-              {data.guestActivityInsights.stats.map((stat) => (
-                <StatCard key={stat.id} stat={stat} />
-              ))}
-            </div>
-            <Suspense fallback={<ChartFallback />}>
-              <CategoryBarChart
-                title={data.guestActivityInsights.topViewedProducts.title}
-                description={data.guestActivityInsights.topViewedProducts.description}
-                points={data.guestActivityInsights.topViewedProducts.points}
-                valueLabel="Views"
-                formatValue={(value) => value.toLocaleString()}
-              />
-            </Suspense>
-          </section>
+          <Suspense fallback={<ChartFallback />}>
+            <CategoryBarChart
+              title={data.guestActivityInsights.topViewedProducts.title}
+              description={data.guestActivityInsights.topViewedProducts.description}
+              points={data.guestActivityInsights.topViewedProducts.points}
+              valueLabel="Views"
+              formatValue={(value) => value.toLocaleString()}
+            />
+          </Suspense>
         ) : null}
 
         <section className="space-y-4">

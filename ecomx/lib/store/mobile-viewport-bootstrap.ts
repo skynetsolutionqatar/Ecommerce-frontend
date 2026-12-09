@@ -12,7 +12,10 @@ export const MOBILE_VIEWPORT_BOOTSTRAP_SCRIPT = `(function(){try{
   var sync=function(){
     var vv=window.visualViewport;
     var w=(vv&&vv.width)?vv.width:window.innerWidth;
-    if(w>0){root.style.setProperty('--store-vw',Math.round(w)+'px');root.style.setProperty('--store-vh',Math.round((vv&&vv.height)?vv.height:window.innerHeight)+'px');}
+    var h=(vv&&vv.height)?vv.height:window.innerHeight;
+    if(w>0){root.style.setProperty('--store-vw',Math.round(w)+'px');root.style.setProperty('--store-vh',Math.round(h)+'px');}
+    var inset=vv?Math.round(window.innerHeight-vv.height-vv.offsetTop):0;
+    root.style.setProperty('--store-keyboard-inset',(inset>48?inset:0)+'px');
   };
   sync();
   if(window.visualViewport){

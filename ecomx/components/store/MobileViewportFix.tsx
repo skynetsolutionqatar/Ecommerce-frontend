@@ -9,7 +9,10 @@ export default function MobileViewportFix() {
     const root = document.documentElement;
 
     const sync = () => {
-      if (!isPhoneViewport()) return;
+      if (!isPhoneViewport()) {
+        root.style.setProperty("--store-keyboard-inset", "0px");
+        return;
+      }
       root.classList.add("store-mobile-web-doc");
       const vv = window.visualViewport;
       const w = vv?.width ?? window.innerWidth;
@@ -18,6 +21,8 @@ export default function MobileViewportFix() {
         root.style.setProperty("--store-vw", `${Math.round(w)}px`);
         root.style.setProperty("--store-vh", `${Math.round(h)}px`);
       }
+      const inset = vv ? Math.round(window.innerHeight - vv.height - vv.offsetTop) : 0;
+      root.style.setProperty("--store-keyboard-inset", `${inset > 48 ? inset : 0}px`);
     };
 
     sync();
