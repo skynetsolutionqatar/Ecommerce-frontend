@@ -7,8 +7,8 @@ Track incremental mobile storefront (`store-shell--mobile-web`) changes.
 
 ## 2026-12-09 — Keyboard covering location / delivery area input
 
-- **Cause:** `interactiveWidget: overlays-content` — soft keyboard overlays fixed bottom sheets.
-- **Fix:** `--store-keyboard-inset` from `visualViewport` (bootstrap + `MobileViewportFix`); `useKeyboardInsetPx` lifts `MobileDeliveryAreaSheet` / `CheckoutAddressPickerModal`; `LocationAreaSearchInput` scrolls focused field into view; `.keyboard-safe-scroll` pads checkout / addresses scroll panes.
+- **Cause:** `interactiveWidget: overlays-content` — soft keyboard overlays fixed bottom sheets; on Android Chrome `visualViewport` often **does not shrink**, so inset stayed `0`.
+- **Fix v2:** Measure inset from `visualViewport` **or** `navigator.virtualKeyboard` **or** `env(keyboard-inset-height)`; if an input is focused and APIs still report 0, use **~42% viewport estimate**. `useKeyboardInsetPx(..., { assumeOpenWhenFocused: true })` lifts delivery/address sheets above the keypad; CSS `--store-keyboard-inset` + sticky `.keyboard-pinned-field` on the area row.
 
 ---
 

@@ -46,7 +46,7 @@ function CheckoutAddressPickerContent({
   const { addAddress } = useCustomerAddressMutations();
   const [mode, setMode] = useState<"list" | "add">("list");
   const [pendingId, setPendingId] = useState<string | null>(selectedId ?? null);
-  const keyboardInset = useKeyboardInsetPx(true);
+  const keyboardInset = useKeyboardInsetPx(true, { assumeOpenWhenFocused: true });
 
   const sorted = useMemo(() => {
     return [...addresses].sort((a, b) => {

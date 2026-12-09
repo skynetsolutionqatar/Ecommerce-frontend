@@ -2,13 +2,19 @@
 
 import { useLayoutEffect } from "react";
 import { isPhoneViewport } from "@/lib/store/mobile-chrome";
+import {
+  enableVirtualKeyboardOverlayTracking,
+  subscribeKeyboardInset,
+  syncStoreKeyboardInsetVar,
+} from "@/lib/store/keyboard-inset";
 
-/** Keeps document width in sync with iOS visual viewport after hydration / orientation. */
+/** Keeps document width + keyboard inset in sync with visual viewport after hydration. */
 export default function MobileViewportFix() {
   useLayoutEffect(() => {
     const root = document.documentElement;
+    enableVirtualKeyboardOverlayTracking();
 
-    const sync = () => {
+    const syncSize = () => {
       if (!isPhoneViewport()) {
         root.style.setProperty("--store-keyboard-inset", "0px");
         return;
@@ -21,21 +27,22 @@ export default function MobileViewportFix() {
         root.style.setProperty("--store-vw", `${Math.round(w)}px`);
         root.style.setProperty("--store-vh", `${Math.round(h)}px`);
       }
-      const inset = vv ? Math.round(window.innerHeight - vv.height - vv.offsetTop) : 0;
-      root.style.setProperty("--store-keyboard-inset", `${inset > 48 ? inset : 0}px`);
+      syncStoreKeyboardInsetVar(root);
     };
 
-    sync();
+    syncSize();
     const vv = window.visualViewport;
-    vv?.addEventListener("resize", sync);
-    vv?.addEventListener("scroll", sync);
-    window.addEventListener("resize", sync);
-    window.addEventListener("orientationchange", () => window.setTimeout(sync, 120));
+    vv?.addEventListener("resize", syncSize);
+    vv?.addEventListener("scroll", syncSize);
+    window.addEventListener("resize", syncSize);
+    const unsubKb = subscribeKeyboardInset(() => syncSize());
+    window.addEventListener("orientationchange", () => window.setTimeout(syncSize, 120));
 
     return () => {
-      vv?.removeEventListener("resize", sync);
-      vv?.removeEventListener("scroll", sync);
-      window.removeEventListener("resize", sync);
+      vv?.removeEventListener("resize", syncSize);
+      vv?.removeEventListener("scroll", syncSize);
+      window.removeEventListener("resize", syncSize);
+      unsubKb();
     };
   }, []);
 

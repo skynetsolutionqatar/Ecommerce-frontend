@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { X } from "lucide-react";
 import DeliveryCheckPanel from "@/components/store/DeliveryCheckPanel";
 import { useKeyboardInsetPx } from "@/hooks/useKeyboardInsetPx";
+import { enableVirtualKeyboardOverlayTracking } from "@/lib/store/keyboard-inset";
 
 export default function MobileDeliveryAreaSheet({
   open,
@@ -15,13 +16,14 @@ export default function MobileDeliveryAreaSheet({
   /** Keep bottom tab bar visible (cart / account on mobile web). */
   aboveStoreTabBar?: boolean;
 }) {
-  const keyboardInset = useKeyboardInsetPx(open);
+  const keyboardInset = useKeyboardInsetPx(open, { assumeOpenWhenFocused: true });
   const handleVerified = () => {
     onClose();
   };
 
   useEffect(() => {
     if (!open) return;
+    enableVirtualKeyboardOverlayTracking();
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     return () => {
@@ -35,7 +37,7 @@ export default function MobileDeliveryAreaSheet({
     ? "mobile-delivery-sheet--above-tabs fixed inset-x-0 top-0 z-[160] flex items-end justify-center bg-black/45 md:inset-0 md:items-center md:p-4"
     : "fixed inset-x-0 top-0 z-[400] flex items-end justify-center bg-black/45 md:inset-0 md:items-center md:p-4";
 
-  /** Keyboard open → lift above keypad; closed + tabs → CSS footprint; else bottom 0. */
+  /** Lift sheet above keypad; when closed keep tab footprint via CSS if needed. */
   const bottomStyle =
     keyboardInset > 0 ? keyboardInset : aboveStoreTabBar ? undefined : 0;
 
@@ -47,12 +49,14 @@ export default function MobileDeliveryAreaSheet({
       role="presentation"
     >
       <div
-        className="mobile-glass-sheet flex max-h-[min(85dvh,560px)] w-full flex-col overflow-hidden rounded-t-2xl md:max-h-[min(92dvh,640px)] md:max-w-lg md:rounded-2xl"
-        style={
-          keyboardInset > 0
-            ? { maxHeight: `min(560px, calc(var(--store-vh, 100dvh) - 12px))` }
-            : undefined
-        }
+        className="mobile-glass-sheet flex w-full flex-col overflow-hidden rounded-t-2xl md:max-w-lg md:rounded-2xl"
+        style={{
+          maxHeight:
+            keyboardInset > 0
+              ? `min(560px, calc(100dvh - ${keyboardInset}px - 8px))`
+              : "min(85dvh, 560px)",
+          transform: keyboardInset > 0 ? "translateZ(0)" : undefined,
+        }}
         onClick={(e) => e.stopPropagation()}
         role="dialog"
         aria-modal="true"
@@ -71,7 +75,7 @@ export default function MobileDeliveryAreaSheet({
             <X className="h-5 w-5" />
           </button>
         </div>
-        <div className="keyboard-safe-scroll min-h-0 flex-1 overflow-y-auto px-4 py-4 pb-[max(12px,env(safe-area-inset-bottom))]">
+        <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4 pb-[max(12px,env(safe-area-inset-bottom,0px))]">
           <DeliveryCheckPanel onVerified={handleVerified} />
         </div>
       </div>

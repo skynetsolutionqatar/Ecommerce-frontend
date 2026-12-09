@@ -693,7 +693,7 @@ html:not(:has(.admin-shell)) {
   }
 
   .store-shell--mobile-web .mobile-delivery-sheet--above-tabs {
-    /* JS may raise `bottom` further via --store-keyboard-inset when the keypad opens. */
+    /* Prefer keyboard inset when open (covers tab bar); else tab footprint. */
     bottom: max(var(--mobile-tab-bar-footprint), var(--store-keyboard-inset, 0px));
   }
 
@@ -701,6 +701,15 @@ html:not(:has(.admin-shell)) {
   .store-shell--mobile-web .keyboard-safe-scroll {
     padding-bottom: calc(var(--store-keyboard-inset, 0px) + 12px) !important;
     scroll-padding-bottom: calc(var(--store-keyboard-inset, 0px) + 24px);
+  }
+
+  /* Optional sticky action row inside sheets while keypad is open. */
+  .store-shell--mobile-web .keyboard-pinned-field {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    background: inherit;
+    padding-bottom: max(8px, env(safe-area-inset-bottom, 0px));
   }
 
   .store-shell--mobile-web .mobile-cart-footer {
