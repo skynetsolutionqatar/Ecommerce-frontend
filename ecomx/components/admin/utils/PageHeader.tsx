@@ -13,6 +13,7 @@ type PageHeaderProps = {
   onAction?: () => void;
   actions?: React.ReactNode;
   showBackButton?: boolean;
+  onBack?: () => void;
   className?: string;
   btnClassName?: string;
 };
@@ -24,6 +25,7 @@ function PageHeader({
   onAction,
   actions,
   showBackButton = false,
+  onBack,
   className = "",
   btnClassName = "",
 }: PageHeaderProps) {
@@ -33,7 +35,12 @@ function PageHeader({
     <div className={`mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between ${className}`}>
       <div className="flex items-start gap-3">
         {showBackButton && (
-          <Button variant="outline" size="icon" onClick={() => router.back()}>
+          <Button
+            variant="outline"
+            size="icon"
+            aria-label="Back"
+            onClick={() => (onBack ? onBack() : router.back())}
+          >
             <ArrowLeft size={16} />
           </Button>
         )}

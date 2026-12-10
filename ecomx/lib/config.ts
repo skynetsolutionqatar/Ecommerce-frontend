@@ -54,6 +54,7 @@ export const ADMIN_ROUTES = {
   reports: `${ROUTE_PREFIX.ADMIN}/reports`,
   report: (type: string) => `${ROUTE_PREFIX.ADMIN}/reports/${type}`,
   products: `${ROUTE_PREFIX.ADMIN}/products`,
+  productsBulk: `${ROUTE_PREFIX.ADMIN}/products/bulk`,
   product: (id: string) => `${ROUTE_PREFIX.ADMIN}/products/${id}`,
   orders: `${ROUTE_PREFIX.ADMIN}/orders`,
   order: (id: string) => `${ROUTE_PREFIX.ADMIN}/orders/${id}`,

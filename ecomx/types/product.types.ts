@@ -64,6 +64,8 @@ export interface ApiProduct {
   isFreeShipping?: boolean;
   dimensions?: ProductDimensions;
   status: ProductStatus;
+  /** Set when created via admin Excel bulk import */
+  bulkImported?: boolean;
   isFeatured?: boolean;
   isDigital?: boolean;
   quoteOnly?: boolean;
@@ -81,6 +83,8 @@ export interface ApiProduct {
 export interface ProductQueryParams extends PaginationParams {
   categoryId?: string;
   status?: ProductStatus | "all";
+  /** Backend accepts string `"true"` / `"false"` via toQueryParams */
+  bulkImported?: boolean;
   minPrice?: number;
   maxPrice?: number;
   minRating?: number;

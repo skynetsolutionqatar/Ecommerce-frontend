@@ -27,9 +27,13 @@ export function useFcmRegistration(
       void registerWebPushNotifications({ requestPermission: false, silent: true });
     }
 
+    let lastSyncAt = 0;
     const onVisible = () => {
       if (document.visibilityState !== "visible") return;
       if (getNotificationPermission() !== "granted") return;
+      const now = Date.now();
+      if (now - lastSyncAt < 1500) return;
+      lastSyncAt = now;
       void syncWebPushToken();
     };
 

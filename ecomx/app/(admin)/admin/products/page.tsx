@@ -26,6 +26,11 @@ const STATUS_OPTIONS = [
   { label: "Archived", value: PRODUCT_STATUS.ARCHIVED },
 ];
 
+const SOURCE_OPTIONS = [
+  { label: "Bulk upload", value: "bulk" },
+  { label: "Manual", value: "manual" },
+];
+
 function statusBadge(status: string) {
   const map: Record<string, string> = {
     [PRODUCT_STATUS.ACTIVE]: "bg-green-100 text-green-700 dark:bg-green-500/15 dark:text-green-400",
@@ -40,6 +45,7 @@ export default function AdminProductsPage() {
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("");
   const [categoryId, setCategoryId] = useState("");
+  const [source, setSource] = useState("");
   const [page, setPage] = useState(1);
   const debouncedSearch = useDebounce(search);
 
@@ -58,6 +64,7 @@ export default function AdminProductsPage() {
     search: debouncedSearch || undefined,
     status: status ? (status as ProductStatus) : "all",
     categoryId: categoryId || undefined,
+    bulkImported: source === "bulk" ? true : source === "manual" ? false : undefined,
     page,
     limit: PAGE_SIZE,
     sortBy: "createdAt",
@@ -83,6 +90,10 @@ export default function AdminProductsPage() {
         setCategoryId(value);
         setPage(1);
       },
+      onSource: (value: string) => {
+        setSource(value);
+        setPage(1);
+      },
     }),
     []
   );
@@ -99,9 +110,15 @@ export default function AdminProductsPage() {
       <PageHeader
         title="Products"
         description="Manage your product catalog"
-        actionLabel="Add Product"
-        onAction={() => router.push(`${ADMIN_ROUTES.products}/add`)}
-        btnClassName="rounded-md bg-black px-4 py-2 text-sm text-white"
+        actions={
+          <button
+            type="button"
+            onClick={() => router.push(`${ADMIN_ROUTES.products}/add`)}
+            className="inline-flex items-center gap-2 rounded-md bg-black px-4 py-2 text-sm font-semibold text-white"
+          >
+            Add Product
+          </button>
+        }
       />
 
       <ListToolbar
@@ -123,8 +140,23 @@ export default function AdminProductsPage() {
             options: STATUS_OPTIONS,
             onChange: resetPage.onStatus,
           },
+          {
+            key: "source",
+            value: source,
+            placeholder: "All sources",
+            options: SOURCE_OPTIONS,
+            onChange: resetPage.onSource,
+          },
         ]}
-      />
+      >
+        <button
+          type="button"
+          onClick={() => router.push(ADMIN_ROUTES.productsBulk)}
+          className="ml-auto inline-flex items-center gap-2 rounded-md border border-border bg-card px-4 py-2 text-sm font-semibold hover:bg-muted/60"
+        >
+          Bulk upload
+        </button>
+      </ListToolbar>
 
       <ListTableCard
         footer={
@@ -187,9 +219,16 @@ export default function AdminProductsPage() {
                     {product.stock ?? 0}
                   </td>
                   <td className="px-5 py-4">
-                    <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium capitalize ${statusBadge(product.status)}`}>
-                      {product.status}
-                    </span>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium capitalize ${statusBadge(product.status)}`}>
+                        {product.status}
+                      </span>
+                      {product.bulkImported ? (
+                        <span className="rounded-full bg-sky-100 px-2.5 py-0.5 text-xs font-medium text-sky-800 dark:bg-sky-500/15 dark:text-sky-300">
+                          Bulk
+                        </span>
+                      ) : null}
+                    </div>
                   </td>
                 </tr>
               ))

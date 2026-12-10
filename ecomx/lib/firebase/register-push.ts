@@ -21,6 +21,7 @@ export const PUSH_FCM_TOKEN_KEY = "skynet_push_fcm_token";
 export const PUSH_STATUS_EVENT = "skynet-push-status-change";
 
 let foregroundListenerBound = false;
+let registerInFlight: Promise<PushRegisterResult> | null = null;
 
 function emitPushStatusChange() {
   if (typeof window === "undefined") return;
@@ -164,6 +165,17 @@ export async function syncWebPushToken(): Promise<PushRegisterResult> {
  * Request notification permission (call from a user click when possible), obtain FCM token, register with API.
  */
 export async function registerWebPushNotifications(options?: {
+  requestPermission?: boolean;
+  silent?: boolean;
+}): Promise<PushRegisterResult> {
+  if (registerInFlight) return registerInFlight;
+  registerInFlight = registerWebPushNotificationsOnce(options).finally(() => {
+    registerInFlight = null;
+  });
+  return registerInFlight;
+}
+
+async function registerWebPushNotificationsOnce(options?: {
   requestPermission?: boolean;
   silent?: boolean;
 }): Promise<PushRegisterResult> {
