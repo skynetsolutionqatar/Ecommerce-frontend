@@ -1,19 +1,35 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import PageHeader from "@/components/admin/utils/PageHeader";
+import DeleteDialog from "@/components/admin/utils/DeleteDialog";
 import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import {
+  ListBulkBar,
   ListPageShell,
   ListPagination,
   ListTableCard,
   ListToolbar,
+  useListSelection,
 } from "@/components/admin/shared";
 import { useCategories } from "@/hooks/useCategories";
-import { useProducts } from "@/hooks/useProducts";
+import { PRODUCTS_KEY, useProducts } from "@/hooks/useProducts";
 import { useDebounce } from "@/hooks/useDebounce";
 import { PRODUCT_STATUS } from "@/lib/Constant";
+import { productApi } from "@/lib/api/product.api";
 import { ADMIN_ROUTES } from "@/lib/config";
+import { showError, showSuccess } from "@/lib/toast";
 import { formatPrice } from "@/lib/utils";
 import { productImageSurfaceClass, withProductImageBlend } from "@/lib/store/product-image-utils";
 import type { ApiProduct, ProductStatus } from "@/types/product.types";
@@ -42,11 +58,18 @@ function statusBadge(status: string) {
 
 export default function AdminProductsPage() {
   const router = useRouter();
+  const queryClient = useQueryClient();
+  const selection = useListSelection();
+  const selectAllRef = useRef<HTMLInputElement>(null);
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("");
   const [categoryId, setCategoryId] = useState("");
   const [source, setSource] = useState("");
   const [page, setPage] = useState(1);
+  const [bulkStatus, setBulkStatus] = useState("");
+  const [statusOpen, setStatusOpen] = useState(false);
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const [bulkBusy, setBulkBusy] = useState(false);
   const debouncedSearch = useDebounce(search);
 
   const { data: categoryData, isLoading: categoriesLoading } = useCategories({
@@ -81,22 +104,70 @@ export default function AdminProductsPage() {
       onSearch: (value: string) => {
         setSearch(value);
         setPage(1);
+        selection.clear();
       },
       onStatus: (value: string) => {
         setStatus(value);
         setPage(1);
+        selection.clear();
       },
       onCategory: (value: string) => {
         setCategoryId(value);
         setPage(1);
+        selection.clear();
       },
       onSource: (value: string) => {
         setSource(value);
         setPage(1);
+        selection.clear();
       },
     }),
-    []
+    [selection.clear]
   );
+
+  const pageIds = products.map((product) => product._id);
+  const pageCheck = selection.pageState(pageIds);
+  const limitMessage = "Select up to 100 products at a time";
+
+  useEffect(() => {
+    if (selectAllRef.current) selectAllRef.current.indeterminate = pageCheck.some;
+  }, [pageCheck.some]);
+
+  const refreshList = () => {
+    void queryClient.invalidateQueries({ queryKey: [PRODUCTS_KEY] });
+    selection.clear();
+    setBulkStatus("");
+  };
+
+  const applyBulkStatus = async () => {
+    if (!bulkStatus || selection.count < 1) return;
+    setBulkBusy(true);
+    try {
+      const res = await productApi.bulkStatus(selection.ids, bulkStatus);
+      showSuccess(`Updated status for ${res.data.matched} product(s)`);
+      setStatusOpen(false);
+      refreshList();
+    } catch (err) {
+      showError(err, "Could not update status");
+    } finally {
+      setBulkBusy(false);
+    }
+  };
+
+  const applyBulkDelete = async () => {
+    if (selection.count < 1) return;
+    setBulkBusy(true);
+    try {
+      const res = await productApi.bulkDelete(selection.ids);
+      showSuccess(`Deleted ${res.data.deleted} product(s)`);
+      refreshList();
+    } catch (err) {
+      showError(err, "Could not delete products");
+      throw err;
+    } finally {
+      setBulkBusy(false);
+    }
+  };
 
   const listLoading = isLoading || categoriesLoading;
 
@@ -158,6 +229,17 @@ export default function AdminProductsPage() {
         </button>
       </ListToolbar>
 
+      <ListBulkBar
+        count={selection.count}
+        status={bulkStatus}
+        statusOptions={STATUS_OPTIONS}
+        onStatusChange={setBulkStatus}
+        onApplyStatus={() => setStatusOpen(true)}
+        onDelete={() => setDeleteOpen(true)}
+        onClear={selection.clear}
+        busy={bulkBusy}
+      />
+
       <ListTableCard
         footer={
           <ListPagination
@@ -173,6 +255,19 @@ export default function AdminProductsPage() {
         <table className="admin-table w-full text-sm">
           <thead className="bg-gray-100 text-gray-700">
             <tr>
+              <th className="px-3 py-3 text-left">
+                <input
+                  ref={selectAllRef}
+                  type="checkbox"
+                  className="h-4 w-4 accent-[#0a255d]"
+                  aria-label="Select all products on this page"
+                  checked={pageCheck.all}
+                  disabled={pageIds.length === 0 || bulkBusy}
+                  onChange={(e) => {
+                    if (!selection.togglePage(pageIds, e.target.checked)) showError(limitMessage);
+                  }}
+                />
+              </th>
               <th className="px-5 py-3 text-left">#</th>
               <th className="px-5 py-3 text-left">Product</th>
               <th className="px-5 py-3 text-left">Brand</th>
@@ -187,8 +282,19 @@ export default function AdminProductsPage() {
                 <tr
                   key={product._id}
                   onClick={() => router.push(ADMIN_ROUTES.product(product._id))}
-                  className="cursor-pointer border-t hover:bg-gray-50"
+                  className={`cursor-pointer border-t hover:bg-gray-50 ${selection.selected.has(product._id) ? "bg-muted/60" : ""}`}
                 >
+                  <td className="px-3 py-4" onClick={(e) => e.stopPropagation()}>
+                    <input
+                      type="checkbox"
+                      className="h-4 w-4 accent-[#0a255d]"
+                      aria-label={`Select ${product.name}`}
+                      checked={selection.selected.has(product._id)}
+                      onChange={() => {
+                        if (!selection.toggle(product._id)) showError(limitMessage);
+                      }}
+                    />
+                  </td>
                   <td className="px-5 py-4 text-gray-400">{(page - 1) * PAGE_SIZE + index + 1}</td>
                   <td className="px-5 py-4">
                     <div className="flex items-center gap-3">
@@ -234,7 +340,7 @@ export default function AdminProductsPage() {
               ))
             ) : (
               <tr>
-                <td colSpan={6} className="py-10 text-center text-gray-400">
+                <td colSpan={7} className="py-10 text-center text-gray-400">
                   No products found
                 </td>
               </tr>
@@ -242,6 +348,38 @@ export default function AdminProductsPage() {
           </tbody>
         </table>
       </ListTableCard>
+
+      <AlertDialog open={statusOpen} onOpenChange={(open) => { if (!bulkBusy) setStatusOpen(open); }}>
+        <AlertDialogContent className="z-[200] sm:max-w-md">
+          <AlertDialogHeader>
+            <AlertDialogTitle>Change status?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Set <strong>{selection.count}</strong> selected product(s) to{" "}
+              <strong className="capitalize">{bulkStatus || "the chosen status"}</strong>.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={bulkBusy}>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              disabled={bulkBusy}
+              onClick={(e) => {
+                e.preventDefault();
+                void applyBulkStatus();
+              }}
+            >
+              {bulkBusy ? "Updating..." : "Apply"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      <DeleteDialog
+        open={deleteOpen}
+        onOpenChange={setDeleteOpen}
+        itemName={`${selection.count} selected product(s)`}
+        onConfirm={applyBulkDelete}
+        loading={bulkBusy}
+      />
     </ListPageShell>
   );
 }

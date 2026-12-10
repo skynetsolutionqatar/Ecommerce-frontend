@@ -20,6 +20,13 @@ Backend mirror of this doc: `Ecommerce-Backend/store/spec/agent-sync-fe-be.md` (
 - **FE:** Products — **Add Product** in header; **Bulk upload** on the right of the list toolbar (`/admin/products/bulk`). Bulk page uses `PageHeader` `showBackButton` (ArrowLeft, left of title) to return to products. Toolbar filter **All sources** → Bulk upload / Manual (`?bulkImported=true|false`). Export control hidden for now.
 - **BE:** Product field `bulkImported` (default false); set `true` on Excel bulk insert. List filter `?bulkImported=true|false` (auto-backfill from confirmed import history when `true`; `false` matches missing/`≠ true`).
 
+## Admin list row selection (products + categories)
+
+- **FE:** `/admin/products` and `/admin/categories` have a checkbox column. Header checkbox selects/clears the **current page**; selection stays across pages and clears when search/filter changes. Checkbox clicks do not open the row. Shared `useListSelection` + `ListBulkBar` (`components/admin/shared`). Max **100** ids. Status apply and delete use `AlertDialog` / `DeleteDialog`. Bulk bar uses the same `ListFilterSelect` (`admin-filter-select`) as list filters, and admin button sizing (`h-10`, navy Apply, outline Delete/Clear).
+- **List order:** Admin products default `sortBy=createdAt&sortOrder=desc`. Many catalog/bulk rows have `updatedAt` but no `createdAt`, so a plain `createdAt` sort was unstable. List query falls back to ObjectId time when `createdAt` is missing, then `_id`, so newest stays first and bulk rows follow upload order. New bulk inserts set `createdAt`.
+- **Products status:** `draft` | `active` | `archived`. **Categories status:** Active / Inactive (`isActive`).
+- **BE (admin/superadmin, tenant-scoped):** `PATCH /products/bulk/status` `{ ids, status }`; `POST /products/bulk/delete` `{ ids }` (mounted on `/products/bulk` before import routes). `PATCH /categories/bulk/status` `{ ids, isActive }`; `POST /categories/bulk/delete` `{ ids }` (registered before `PATCH|DELETE /:id`). Invalid/empty ids → 400; none matched → 404. Delete matches single-row hard delete. Mutations bust store catalog cache.
+
 ---
 
 ## Content pages (fixed CMS)

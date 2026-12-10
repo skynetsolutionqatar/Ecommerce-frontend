@@ -31,6 +31,15 @@ export const productApi = {
     apiPatch<{ product: ApiProduct }>(apiResourcePath("/products", id), payload),
 
   delete: (id: string) => apiDelete<{ product: ApiProduct }>(apiResourcePath("/products", id)),
+
+  bulkStatus: (ids: string[], status: string) =>
+    apiPatch<{ matched: number; updated: number; requested: number }>("/products/bulk/status", {
+      ids,
+      status,
+    }),
+
+  bulkDelete: (ids: string[]) =>
+    apiPost<{ deleted: number; requested: number }>("/products/bulk/delete", { ids }),
 };
 
 export type ProductsResult = {

@@ -24,6 +24,15 @@ export const categoryApi = {
     apiPatch<{ category: ApiCategory }>(apiResourcePath("/categories", id), payload),
 
   delete: (id: string) => apiDelete<{ category: ApiCategory }>(apiResourcePath("/categories", id)),
+
+  bulkStatus: (ids: string[], isActive: boolean) =>
+    apiPatch<{ matched: number; updated: number; requested: number }>("/categories/bulk/status", {
+      ids,
+      isActive,
+    }),
+
+  bulkDelete: (ids: string[]) =>
+    apiPost<{ deleted: number; requested: number }>("/categories/bulk/delete", { ids }),
 };
 
 export type CategoriesResult = {
