@@ -29,7 +29,7 @@ const STATUS_STYLES: Record<TransactionStatus, string> = {
   [TRANSACTION_STATUS.COMPLETED]: "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-400",
   [TRANSACTION_STATUS.PENDING]: "bg-amber-50 text-amber-700 dark:bg-amber-500/15 dark:text-amber-400",
   [TRANSACTION_STATUS.FAILED]: "bg-red-50 text-red-600 dark:bg-red-500/15 dark:text-red-400",
-  [TRANSACTION_STATUS.REFUNDED]: "bg-muted text-muted-foreground",
+  [TRANSACTION_STATUS.REFUNDED]: "border border-slate-200 bg-slate-100 text-slate-700 dark:border-white/10 dark:bg-white/10 dark:text-slate-200",
 };
 
 function StatusBadge({ status }: { status: TransactionStatus }) {

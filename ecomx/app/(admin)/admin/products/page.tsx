@@ -50,10 +50,10 @@ const SOURCE_OPTIONS = [
 function statusBadge(status: string) {
   const map: Record<string, string> = {
     [PRODUCT_STATUS.ACTIVE]: "bg-green-100 text-green-700 dark:bg-green-500/15 dark:text-green-400",
-    [PRODUCT_STATUS.DRAFT]: "bg-muted text-muted-foreground",
+    [PRODUCT_STATUS.DRAFT]: "border border-slate-200 bg-slate-100 text-slate-700 dark:border-white/10 dark:bg-white/10 dark:text-slate-200",
     [PRODUCT_STATUS.ARCHIVED]: "bg-orange-100 text-orange-700 dark:bg-orange-500/15 dark:text-orange-400",
   };
-  return map[status] ?? "bg-muted text-muted-foreground";
+  return map[status] ?? "border border-slate-200 bg-slate-100 text-slate-700 dark:border-white/10 dark:bg-white/10 dark:text-slate-200";
 }
 
 export default function AdminProductsPage() {

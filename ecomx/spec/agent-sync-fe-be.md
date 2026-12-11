@@ -17,7 +17,8 @@ Backend mirror of this doc: `Ecommerce-Backend/store/spec/agent-sync-fe-be.md` (
 - **Branches:** FE `bulk-upload`, BE `bulk-upload-node`.
 - **APIs (admin):** `GET /products/bulk/template`, `POST /products/bulk/validate` (multipart `file`), `POST /products/bulk/confirm` `{ importId }`, `PATCH /products/bulk/history/:id/rows/:row` (edit name/sku/price/stock/brand/categoryCode, then revalidate), `DELETE /products/bulk/history/:id/rows/:row` (skip row, then revalidate remaining), `GET /products/bulk/export`, `GET /products/bulk/history`, `GET /products/bulk/history/:id/errors`. Preview rows include `edit` fields. Removed rows are `skipped` and omitted from the response.
 - **Template rules:** Rows **1–3** locked help (do not type). Data from **row 4**. **CategorySlug*** = category `slug` (e.g. Hardware → `hardware`); Categories sheet columns Slug/Name/ParentSlug/Path. No Excel dropdowns. Upload must be **.xlsx** (Numbers: Export To → Excel). FE: click browse + drag-and-drop both enabled; clears file input after each pick so the same path can re-upload after edits. Confirm uses `AlertDialog` (not `window.confirm`). Same file may be re-uploaded without rename; catalog is checked — if products were deleted they import again; if still present, rows are duplicates. Imports = **draft**. Parser accepts header row shift, case-insensitive headers, rich-text cells; CategorySlug* matches slug (any case) or a unique category name. Confirm returns fileName/preview; FE invalidates product list cache. Multer/xlsx errors return 400.
-- **FE:** Products — **Add Product** in header; **Bulk upload** on the right of the list toolbar (`/admin/products/bulk`). Bulk page uses `PageHeader` `showBackButton` (ArrowLeft, left of title) to return to products. Toolbar filter **All sources** → Bulk upload / Manual (`?bulkImported=true|false`). Export control hidden for now.
+- **FE:** Products — **Add Product** in header; **Bulk upload** on the right of the list toolbar (`/admin/products/bulk`). Bulk page uses `PageHeader` `showBackButton` (ArrowLeft, left of title) to return to products. Toolbar filter **All sources** → Bulk upload / Manual (`?bulkImported=true|false`). Bulk page has **Download products** (`GET /products/bulk/export`) so ExistingProductId and Stock can be edited and re-uploaded. Preview shows Stock.
+- **Excel update:** `ExistingProductId` updates that tenant product. Blank cells keep the current value. Name, CategorySlug, Price, and Stock are not required on update. Stock is optional on create and update; blank Stock on update does not change quantity. Filled Stock must be a number ≥ 0 and not below `reservedStock`. Stock changes write an inventory log. Status, images, and slug stay unchanged. Blank ExistingProductId still creates a draft.
 - **BE:** Product field `bulkImported` (default false); set `true` on Excel bulk insert. List filter `?bulkImported=true|false` (auto-backfill from confirmed import history when `true`; `false` matches missing/`≠ true`).
 
 ## Admin list row selection (products + categories)
@@ -37,6 +38,11 @@ Backend mirror of this doc: `Ecommerce-Backend/store/spec/agent-sync-fe-be.md` (
 - Storefront cookie page still has `COOKIE_POLICY_FALLBACK_BODY` if the CMS row is absent.
 
 ---
+
+## Admin light-mode labels
+
+- View field labels (`ViewField`, form labels) use `text-slate-600` in light mode and `text-slate-300` in dark mode so names such as Free Shipping, Digital, Featured stay readable on white cards.
+- Gray / inactive badges use slate text on a light slate background (`adminStatusBadge.gray` and list status pills). `html:has(.admin-shell) .bg-muted` stays the admin muted surface, and `.text-muted` uses muted-foreground so dialog copy stays visible in light mode.
 
 ## Admin panel sidebar & theme
 

@@ -18,6 +18,7 @@ export type BulkRowPreview = {
     sku: string;
     stock: number;
     brand: string;
+    action?: "create" | "update";
   } | null;
   edit?: {
     name: string;
@@ -49,6 +50,7 @@ export type BulkValidateResult = {
     invalid: number;
     duplicate: number;
     imported: number;
+    updated?: number;
   };
   rows: BulkRowPreview[];
 };

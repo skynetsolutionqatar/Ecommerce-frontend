@@ -30,6 +30,6 @@ export function stockStatusBadgeClass(status: string) {
     case "Out of stock":
       return "bg-red-50 text-red-700 dark:bg-red-500/15 dark:text-red-400";
     default:
-      return "bg-muted text-muted-foreground";
+      return "border border-slate-200 bg-slate-100 text-slate-700 dark:border-white/10 dark:bg-white/10 dark:text-slate-200";
   }
 }

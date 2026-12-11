@@ -77,7 +77,7 @@ function SummaryStatTile({
           />
         </div>
         <div className="min-w-0 flex-1">
-          <p className="truncate text-xs font-medium text-muted-foreground">{label}</p>
+          <p className="truncate text-xs font-medium text-slate-600 dark:text-slate-300">{label}</p>
           <p
             className={cn(
               "mt-2 truncate font-bold tracking-tight text-foreground",

@@ -193,7 +193,11 @@ export default function ProductBulkImportPage() {
       }));
       setConfirmOpen(false);
       void queryClient.invalidateQueries({ queryKey: [PRODUCTS_KEY] });
-      showSuccess(`Imported ${data.totals.imported} product(s) as draft`);
+      showSuccess(
+        data.totals.updated
+          ? `Imported ${data.totals.imported} product(s) as draft, updated ${data.totals.updated}`
+          : `Imported ${data.totals.imported} product(s) as draft`
+      );
     } catch (err) {
       showError(getApiErrorMessage(err, "Import failed"));
     } finally {
@@ -205,7 +209,7 @@ export default function ProductBulkImportPage() {
     <ListPageShell>
       <PageHeader
         title="Bulk product import"
-        description="Rows 1–3 are locked help — start at row 4. CategorySlug* = category slug (e.g. Hardware → hardware). Imports save as draft — add images, then publish."
+        description="Rows 1–3 are locked help — start at row 4. CategorySlug* = category slug (e.g. Hardware → hardware). Stock is optional. ExistingProductId updates a product; blank cells keep the current value."
         showBackButton
         onBack={() => router.push(ADMIN_ROUTES.products)}
       />
@@ -236,6 +240,28 @@ export default function ProductBulkImportPage() {
             <Download className="h-4 w-4" />
             {busy === "template" ? "Downloading…" : "Download Excel template"}
           </button>
+          <button
+            type="button"
+            disabled={busy !== null}
+            onClick={async () => {
+              setBusy("export");
+              try {
+                await productBulkApi.exportProducts();
+                showSuccess("Products downloaded");
+              } catch (err) {
+                showError(getApiErrorMessage(err, "Could not download products"));
+              } finally {
+                setBusy(null);
+              }
+            }}
+            className="inline-flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-2 text-sm font-semibold hover:bg-muted/60 disabled:opacity-50"
+          >
+            <Download className="h-4 w-4" />
+            {busy === "export" ? "Downloading…" : "Download products"}
+          </button>
+          <p className="text-xs text-muted-foreground">
+            Use the downloaded file to update products. Keep ExistingProductId, change Stock or other fields, and leave cells blank to keep the current value.
+          </p>
         </section>
 
         <section className={cn(adminPanelCard, adminPanelCardPadding, "space-y-3 lg:col-span-2")}>
@@ -359,7 +385,7 @@ export default function ProductBulkImportPage() {
               ] as const
             ).map(([label, value]) => (
               <div key={label} className="rounded-xl border border-border/70 bg-muted/40 px-3 py-2">
-                <p className="text-[11px] text-muted-foreground">{label}</p>
+                <p className="text-[11px] font-medium text-slate-600 dark:text-slate-300">{label}</p>
                 <p className="text-lg font-bold tabular-nums">{value}</p>
               </div>
             ))}
@@ -374,6 +400,7 @@ export default function ProductBulkImportPage() {
                   <th className="px-3 py-2">Name</th>
                   <th className="px-3 py-2">SKU</th>
                   <th className="px-3 py-2">Price</th>
+                  <th className="px-3 py-2">Stock</th>
                   <th className="px-3 py-2">Messages</th>
                   {result.status !== "confirmed" ? (
                     <th className="px-3 py-2 text-right">Actions</th>
@@ -387,11 +414,13 @@ export default function ProductBulkImportPage() {
                     <td className="px-3 py-2">
                       <span className={cn("rounded-full px-2 py-0.5 font-semibold", statusClass(row.status))}>
                         {row.status}
+                        {row.preview?.action === "update" ? " · update" : ""}
                       </span>
                     </td>
                     <td className="px-3 py-2 font-medium">{row.name || "—"}</td>
                     <td className="px-3 py-2">{row.sku || "—"}</td>
                     <td className="px-3 py-2 tabular-nums">{row.preview?.price ?? "—"}</td>
+                    <td className="px-3 py-2 tabular-nums">{row.preview?.stock ?? "—"}</td>
                     <td className="px-3 py-2 text-muted-foreground">
                       {row.errors?.length ? (
                         <span className="inline-flex items-start gap-1 text-red-600 dark:text-red-400">
@@ -452,6 +481,8 @@ export default function ProductBulkImportPage() {
           <li>Before import, use Edit to fix a row or Remove to leave it out. Removing a duplicate can make the remaining row valid.</li>
           <li>Same file can be uploaded again. Rows already in the catalog are skipped; deleted products can be imported again.</li>
           <li>CategorySlug* accepts the Categories sheet slug, or a unique category name.</li>
+          <li>Stock is optional. On update, blank Stock keeps the current quantity.</li>
+          <li>To update, keep ExistingProductId from Download products. Blank cells do not overwrite.</li>
         </ul>
       </section>
 
@@ -543,8 +574,9 @@ export default function ProductBulkImportPage() {
           <AlertDialogHeader>
             <AlertDialogTitle>Import as draft?</AlertDialogTitle>
             <AlertDialogDescription>
-              Import <strong>{result?.totals.valid ?? 0}</strong> valid product(s) as draft.
-              Invalid and duplicate rows will be skipped. You can add images and publish afterward.
+              Import <strong>{result?.totals.valid ?? 0}</strong> valid row(s). New products are saved as draft.
+              Rows with ExistingProductId update that product. Blank cells, including Stock, keep the current value.
+              Invalid and duplicate rows will be skipped.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

@@ -36,7 +36,7 @@ function statusClass(status: string) {
     [ORDER_STATUS.DELIVERED]: "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-400",
     [ORDER_STATUS.CANCELLED]: "bg-red-50 text-red-600 dark:bg-red-500/15 dark:text-red-400",
   };
-  return map[status] ?? "bg-muted text-muted-foreground";
+  return map[status] ?? "border border-slate-200 bg-slate-100 text-slate-700 dark:border-white/10 dark:bg-white/10 dark:text-slate-200";
 }
 
 export default function AdminOrdersPage() {

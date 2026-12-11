@@ -35,7 +35,7 @@ const STATUS_STYLES: Record<OrderStatus, string> = {
   [ORDER_STATUS.SHIPPED]: "bg-purple-50 text-purple-700 dark:bg-purple-500/15 dark:text-purple-400",
   [ORDER_STATUS.DELIVERED]: "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-400",
   [ORDER_STATUS.CANCELLED]: "bg-red-50 text-red-600 dark:bg-red-500/15 dark:text-red-400",
-  [ORDER_STATUS.REFUNDED]: "bg-muted text-muted-foreground",
+  [ORDER_STATUS.REFUNDED]: "border border-slate-200 bg-slate-100 text-slate-700 dark:border-white/10 dark:bg-white/10 dark:text-slate-200",
 };
 
 function OrderStatusBadge({ status }: { status: OrderStatus }) {

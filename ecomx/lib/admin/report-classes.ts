@@ -18,7 +18,7 @@ export const reportPaginationClass =
   "flex flex-wrap items-center justify-between gap-3 border-t border-border bg-muted/40 px-4 py-3 text-sm";
 
 export const reportFilterLabelClass =
-  "mb-1 block text-[11px] font-medium text-muted-foreground";
+  "mb-1 block text-[11px] font-medium text-slate-600 dark:text-slate-300";
 
 export function reportRowClass(index: number, extra?: string) {
   return cn(

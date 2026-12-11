@@ -41,7 +41,7 @@ export default function ProductMediaView({ thumbnail, images }: ProductMediaView
   const thumbnailValue = typeof thumbnail === "string" ? thumbnail.trim() : "";
 
   if (urls.length === 0) {
-    return <p className={`${adminType.label} text-muted-foreground`}>No images uploaded</p>;
+    return <p className={adminType.label}>No images uploaded</p>;
   }
 
   return (

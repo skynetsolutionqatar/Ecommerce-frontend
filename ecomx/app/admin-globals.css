@@ -111,6 +111,19 @@
   --chart-track: oklch(1 0 0 / 12%);
 }
 
+/* Store theme sets --color-muted to a text gray. Keep admin muted surfaces light and labels readable. */
+html:has(.admin-shell) {
+  --color-muted: var(--muted) !important;
+}
+
+html:has(.admin-shell) .bg-muted {
+  background-color: var(--muted);
+}
+
+html:has(.admin-shell) .text-muted {
+  color: var(--muted-foreground);
+}
+
 .admin-shell {
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;

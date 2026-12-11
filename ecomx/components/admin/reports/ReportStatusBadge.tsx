@@ -10,7 +10,7 @@ const STATUS_STYLES: Record<string, string> = {
   Shipped: "bg-violet-50 text-violet-700 dark:bg-violet-950/40 dark:text-violet-300",
   Delivered: "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300",
   Cancelled: "bg-red-50 text-red-600 dark:bg-red-950/40 dark:text-red-300",
-  Refunded: "bg-gray-50 text-gray-600 dark:bg-muted dark:text-muted-foreground",
+  Refunded: "border border-slate-200 bg-slate-100 text-slate-700 dark:border-white/10 dark:bg-white/10 dark:text-slate-200",
 };
 
 interface ReportStatusBadgeProps {
@@ -22,7 +22,7 @@ function ReportStatusBadge({ status }: ReportStatusBadgeProps) {
     <span
       className={cn(
         "inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium capitalize",
-        STATUS_STYLES[status] ?? "bg-muted text-muted-foreground"
+        STATUS_STYLES[status] ?? "border border-slate-200 bg-slate-100 text-slate-700 dark:border-white/10 dark:bg-white/10 dark:text-slate-200"
       )}
     >
       {status}

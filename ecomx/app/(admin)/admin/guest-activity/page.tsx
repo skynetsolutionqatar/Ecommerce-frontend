@@ -49,7 +49,7 @@ const EVENT_OPTIONS: { label: string; value: GuestEventType }[] = [
 function StatTile({ label, value }: { label: string; value: number }) {
   return (
     <div className="rounded-lg border border-border bg-card p-4 shadow-sm">
-      <p className="text-xs font-medium text-muted-foreground">{label}</p>
+      <p className="text-xs font-medium text-slate-600 dark:text-slate-300">{label}</p>
       <p className="mt-1 text-2xl font-bold tabular-nums text-foreground">{value.toLocaleString()}</p>
     </div>
   );

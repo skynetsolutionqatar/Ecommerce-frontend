@@ -86,7 +86,7 @@ function ReportFilterBar({ filters, onClear, activeCount = 0 }: ReportFilterBarP
         <div className="grid grid-cols-2 gap-2 border-t border-border bg-muted/30 px-4 py-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
           {panelFilters.map((filter) => (
             <div key={filter.key} className="min-w-0">
-              <label className="mb-1 block text-[11px] font-medium text-muted-foreground">
+              <label className="mb-1 block text-[11px] font-medium text-slate-600 dark:text-slate-300">
                 {filter.label}
               </label>
               <ListFilterSelect

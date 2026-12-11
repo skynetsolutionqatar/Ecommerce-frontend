@@ -36,7 +36,7 @@ function FormPasswordInput({
 
   return (
     <div>
-      <label className="mb-1 block text-sm font-medium text-muted-foreground">
+      <label className="mb-1 block text-sm font-medium text-slate-600 dark:text-slate-300">
         {required && <span className="text-red-500">*</span>} {label}
       </label>
       <div className="relative">

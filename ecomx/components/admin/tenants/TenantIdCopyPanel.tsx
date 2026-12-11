@@ -95,7 +95,7 @@ export default function TenantIdCopyPanel({ tenant }: TenantIdCopyPanelProps) {
 
       <div className="space-y-3">
         <div>
-          <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+          <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-slate-600 dark:text-slate-300">
             Tenant ID
           </p>
           <div className="flex flex-wrap items-center gap-2">
@@ -109,7 +109,7 @@ export default function TenantIdCopyPanel({ tenant }: TenantIdCopyPanelProps) {
         </div>
 
         <div>
-          <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+          <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-slate-600 dark:text-slate-300">
             Env block
           </p>
           <div className="flex flex-wrap items-start gap-2">

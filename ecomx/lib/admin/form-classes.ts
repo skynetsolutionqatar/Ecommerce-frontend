@@ -2,10 +2,10 @@ import { adminPanelCard, adminPanelCardPaddingLg } from "@/lib/admin/card-styles
 import { cn } from "@/lib/utils";
 
 export const adminFormLabel =
-  "w-28 shrink-0 pt-2 text-sm font-medium text-muted-foreground";
+  "w-28 shrink-0 pt-2 text-sm font-medium text-slate-600 dark:text-slate-300";
 
 export const adminFormLabelCompact =
-  "w-28 shrink-0 pt-0.5 text-sm font-medium text-muted-foreground";
+  "w-28 shrink-0 pt-0.5 text-sm font-medium text-slate-600 dark:text-slate-300";
 
 export function adminFormInputClass({
   hasError = false,
@@ -48,7 +48,7 @@ export const adminFormSectionBase = cn(adminPanelCard, adminPanelCardPaddingLg, 
 export const adminFormSectionClass = `${adminFormSectionBase} scroll-mt-28`;
 
 export const adminFormSectionTitle =
-  "mb-5 text-xs font-semibold uppercase tracking-widest text-muted-foreground";
+  "mb-5 text-xs font-semibold uppercase tracking-widest text-slate-600 dark:text-slate-300";
 
 export const adminViewSectionClass = cn(adminPanelCard, "relative pb-3");
 
@@ -68,6 +68,6 @@ export const adminStatusBadge = {
   red: "bg-red-100 text-red-600 dark:bg-red-500/15 dark:text-red-400",
   yellow: "bg-yellow-100 text-yellow-700 dark:bg-yellow-500/15 dark:text-yellow-400",
   blue: "bg-blue-100 text-blue-700 dark:bg-blue-500/15 dark:text-blue-400",
-  gray: "bg-muted text-muted-foreground",
+  gray: "border border-slate-200 bg-slate-100 text-slate-700 dark:border-white/10 dark:bg-white/10 dark:text-slate-200",
   orange: "bg-orange-100 text-orange-700 dark:bg-orange-500/15 dark:text-orange-400",
 } as const;

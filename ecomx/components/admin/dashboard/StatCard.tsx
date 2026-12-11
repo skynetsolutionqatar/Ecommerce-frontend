@@ -53,7 +53,7 @@ function StatCard({ stat }: StatCardProps) {
           <div className={adminStatIconWrap}>
             <StatIcon className="h-5 w-5 opacity-90" strokeWidth={1.9} />
           </div>
-          <p className="truncate text-sm font-medium text-muted-foreground">{stat.label}</p>
+          <p className="truncate text-sm font-medium text-slate-600 dark:text-slate-300">{stat.label}</p>
         </div>
         <span className={cn(isUp ? adminTrendPillUp : adminTrendPillDown)}>
           <TrendIcon size={12} strokeWidth={2.5} />

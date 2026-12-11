@@ -60,7 +60,7 @@ export default function ViewField({
       <span className={`w-40 shrink-0 ${adminType.label} ${isExpandable ? "pt-0.5" : ""}`}>
         {label}
       </span>
-      <span className="mr-3 shrink-0 text-muted-foreground">:</span>
+      <span className="mr-3 shrink-0 text-slate-500 dark:text-slate-400">:</span>
       {badge ? (
         <span
           className={`inline-flex rounded-full px-2.5 py-0.5 ${adminType.badge} ${adminStatusBadge[badgeColor]}`}
