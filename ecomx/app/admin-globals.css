@@ -748,6 +748,12 @@ html.admin-theme-transition .admin-sidebar-brand img,
 }
 
 /* ─── Admin form fields ─── */
+/* <html> can carry color-scheme: dark from the storefront appearance sync; native
+   controls (checkboxes, date pickers) must follow the admin theme instead. */
+.admin-shell {
+  color-scheme: light;
+}
+
 .admin-shell.dark {
   color-scheme: dark;
 }
