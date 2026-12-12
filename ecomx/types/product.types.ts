@@ -85,6 +85,7 @@ export interface ProductQueryParams extends PaginationParams {
   status?: ProductStatus | "all";
   /** Backend accepts string `"true"` / `"false"` via toQueryParams */
   bulkImported?: boolean;
+  imageStatus?: "missing" | "partial" | "complete";
   minPrice?: number;
   maxPrice?: number;
   minRating?: number;

@@ -16,7 +16,7 @@ export default function AdminProductEditPage({
 }) {
   const { id } = use(params);
   const router = useRouter();
-  const { data: product, isLoading, isError } = useProduct(id);
+  const { data: product, isLoading, isError, refetch } = useProduct(id);
   const { update } = useProductMutations();
 
   if (isLoading) {
@@ -47,6 +47,9 @@ export default function AdminProductEditPage({
       <ProductForm
         isEdit
         initialProduct={product}
+        onImagesUpdated={() => {
+          void refetch();
+        }}
         isPending={update.isPending}
         onSubmit={async (payload) => {
           await update.mutateAsync({ id, payload });

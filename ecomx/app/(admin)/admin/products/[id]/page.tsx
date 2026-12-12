@@ -1,6 +1,12 @@
 "use client";
 
-import { use } from "react";
+import { use, useState } from "react";
+import ProductImageFinderLoader from "@/components/admin/products/images/ProductImageFinderLoader";
+import {
+  deriveProductImageStatus,
+  productImageStatusClass,
+  productImageStatusLabel,
+} from "@/lib/admin/product-image-status";
 import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
 import BackPanel from "@/components/admin/utils/BackPanel";
@@ -30,7 +36,8 @@ export default function AdminProductDetailPage({
 }) {
   const { id } = use(params);
   const router = useRouter();
-  const { data: product, isLoading, isError } = useProduct(id);
+  const { data: product, isLoading, isError, refetch } = useProduct(id);
+  const [finderOpen, setFinderOpen] = useState(false);
   const { remove } = useProductMutations();
 
   const handleDelete = async () => {
@@ -117,7 +124,34 @@ export default function AdminProductDetailPage({
         </ViewSection>
 
         <ViewSection id="media" title="Media">
+          <div className="mb-4 flex flex-wrap items-center gap-2">
+            <span
+              className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${productImageStatusClass(deriveProductImageStatus(product))}`}
+            >
+              {productImageStatusLabel(deriveProductImageStatus(product))}
+            </span>
+            <button
+              type="button"
+              className="rounded-md border border-border bg-card px-3 py-1.5 text-sm font-semibold hover:bg-muted/60"
+              onClick={() => setFinderOpen(true)}
+            >
+              Find Images
+            </button>
+          </div>
           <ProductMediaView thumbnail={product.thumbnail} images={product.images} />
+          {finderOpen ? (
+            <ProductImageFinderLoader
+              product={product}
+              filters={{ status: "all" }}
+              onClose={() => {
+                setFinderOpen(false);
+                void refetch();
+              }}
+              onProductChange={() => {
+                void refetch();
+              }}
+            />
+          ) : null}
         </ViewSection>
 
         <ViewSection id="shipping" title="Shipping">

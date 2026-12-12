@@ -39,6 +39,21 @@ Backend mirror of this doc: `Ecommerce-Backend/store/spec/agent-sync-fe-be.md` (
 
 ---
 
+## Product image finder
+
+- Admin products list supports `imageStatus=missing|partial|complete`, derived from existing `thumbnail` and `images` (no stored status). Missing: no thumbnail and no images. Complete: thumbnail and at least one image. Partial: any other combination.
+- **Find Images** is on the products toolbar, under each product name, in the Images column, on product detail Media, and on the product edit Media section. The toolbar button filters products with missing images. The finder includes Search Google Images, which opens in a new tab (`https://www.google.com/search?tbm=isch&q=...`) and does not scrape results.
+- Suggestions come from Open Food Facts (barcode first, then name/brand). They are labeled as Open Food Facts, not Google results. Provider list is `productImage.providers.js` so later authorized sources can be added. Suggestion URLs use the `.full.jpg` source when the catalog URL is a 100/200/400px derivative. If the full image is missing, import falls back to `.400.jpg`.
+- Google Images search opens large results (`tbs=isz:l`). Copy an image address, then click the empty URL field or **Paste copied URL** to fill the input and preview it. Pasting an image URL into the finder does the same. Copied image files still paste into the editor.
+- Admin APIs (`protect` + admin/superadmin, tenant-scoped): `GET /products/images/suggestions`, `POST /products/images/import-url` `{ url }`, `GET /products/images/:productId/next`, `POST /products/images/:productId` multipart `image` plus `rightsConfirmed`, `PATCH /products/images/:productId` `{ images, thumbnail, confirmRemove }`.
+- External import allows only http/https, resolves DNS, blocks private/metadata addresses, pins the resolved IP, rechecks redirects, limits size to 12MB and time to 20s, and accepts JPEG/PNG/WebP by file signature. Local finder uploads accept JPEG/PNG/WebP up to 12MB; the saved edited file stays within the existing 5MB upload limit.
+- Confirmed images are standardized with Sharp to a white contain canvas (default 1600×1600, WebP quality about 88–92) and uploaded to `skynet-store/products`. Compression stays light so HD detail is kept, and quality is reduced only when the file is above 900KB. Product update writes only `images`, `thumbnail`, and optional `imageFingerprints`. If save fails, the new Cloudinary asset is removed. Replaced or removed assets are deleted only when unused by another product in the tenant.
+- Optional `imageFingerprints` (`url` + SHA-256) skips duplicate processed images. Existing products without the field stay valid.
+- Max 5 images, matching existing product upload. Storefront and mobile continue to read `thumbnail` and `images` URLs.
+- Background removal runs in the browser and clears a connected plain edge background. It is separate from white padding. No paid image API or background-removal package is used.
+- Image editor preview keeps the last rendered image while the next preview is prepared. The caption stays fixed, and preview refresh does not depend on parent callback identity. Wheel zoom uses a non-passive listener.
+- New dependency: backend `sharp` (Apache-2.0). Restart the API after deploy so the new routes load. No new environment variables.
+
 ## Admin light-mode labels
 
 - View field labels (`ViewField`, form labels) use `text-slate-600` in light mode and `text-slate-300` in dark mode so names such as Free Shipping, Digital, Featured stay readable on white cards.

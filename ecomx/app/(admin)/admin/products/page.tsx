@@ -32,6 +32,12 @@ import { ADMIN_ROUTES } from "@/lib/config";
 import { showError, showSuccess } from "@/lib/toast";
 import { formatPrice } from "@/lib/utils";
 import { productImageSurfaceClass, withProductImageBlend } from "@/lib/store/product-image-utils";
+import ProductImageFinderLoader from "@/components/admin/products/images/ProductImageFinderLoader";
+import {
+  deriveProductImageStatus,
+  productImageStatusClass,
+  productImageStatusLabel,
+} from "@/lib/admin/product-image-status";
 import type { ApiProduct, ProductStatus } from "@/types/product.types";
 
 const PAGE_SIZE = 10;
@@ -45,6 +51,12 @@ const STATUS_OPTIONS = [
 const SOURCE_OPTIONS = [
   { label: "Bulk upload", value: "bulk" },
   { label: "Manual", value: "manual" },
+];
+
+const IMAGE_STATUS_OPTIONS = [
+  { label: "Missing images", value: "missing" },
+  { label: "Partial images", value: "partial" },
+  { label: "Images complete", value: "complete" },
 ];
 
 function statusBadge(status: string) {
@@ -65,6 +77,8 @@ export default function AdminProductsPage() {
   const [status, setStatus] = useState("");
   const [categoryId, setCategoryId] = useState("");
   const [source, setSource] = useState("");
+  const [imageStatus, setImageStatus] = useState("");
+  const [finderProduct, setFinderProduct] = useState<ApiProduct | null>(null);
   const [page, setPage] = useState(1);
   const [bulkStatus, setBulkStatus] = useState("");
   const [statusOpen, setStatusOpen] = useState(false);
@@ -88,6 +102,10 @@ export default function AdminProductsPage() {
     status: status ? (status as ProductStatus) : "all",
     categoryId: categoryId || undefined,
     bulkImported: source === "bulk" ? true : source === "manual" ? false : undefined,
+    imageStatus:
+      imageStatus === "missing" || imageStatus === "partial" || imageStatus === "complete"
+        ? imageStatus
+        : undefined,
     page,
     limit: PAGE_SIZE,
     sortBy: "createdAt",
@@ -118,6 +136,11 @@ export default function AdminProductsPage() {
       },
       onSource: (value: string) => {
         setSource(value);
+        setPage(1);
+        selection.clear();
+      },
+      onImageStatus: (value: string) => {
+        setImageStatus(value);
         setPage(1);
         selection.clear();
       },
@@ -218,12 +241,30 @@ export default function AdminProductsPage() {
             options: SOURCE_OPTIONS,
             onChange: resetPage.onSource,
           },
+          {
+            key: "imageStatus",
+            value: imageStatus,
+            placeholder: "All image statuses",
+            options: IMAGE_STATUS_OPTIONS,
+            onChange: resetPage.onImageStatus,
+          },
         ]}
       >
         <button
           type="button"
+          onClick={() => {
+            setImageStatus("missing");
+            setPage(1);
+            selection.clear();
+          }}
+          className="ml-auto inline-flex items-center gap-2 rounded-md bg-[#0a255d] px-4 py-2 text-sm font-semibold text-white"
+        >
+          Find Images
+        </button>
+        <button
+          type="button"
           onClick={() => router.push(ADMIN_ROUTES.productsBulk)}
-          className="ml-auto inline-flex items-center gap-2 rounded-md border border-border bg-card px-4 py-2 text-sm font-semibold hover:bg-muted/60"
+          className="inline-flex items-center gap-2 rounded-md border border-border bg-card px-4 py-2 text-sm font-semibold hover:bg-muted/60"
         >
           Bulk upload
         </button>
@@ -274,6 +315,7 @@ export default function AdminProductsPage() {
               <th className="px-5 py-3 text-left">Price</th>
               <th className="px-5 py-3 text-left">Stock</th>
               <th className="px-5 py-3 text-left">Status</th>
+              <th className="px-5 py-3 text-left">Images</th>
             </tr>
           </thead>
           <tbody>
@@ -316,6 +358,16 @@ export default function AdminProductsPage() {
                       <div className="min-w-0">
                         <p className="font-medium text-gray-800">{product.name}</p>
                         <p className="text-xs text-gray-500">{product.sku ?? product.slug}</p>
+                        <button
+                          type="button"
+                          className="mt-1 rounded-md border border-border bg-card px-2.5 py-1 text-xs font-semibold hover:bg-muted/60"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setFinderProduct(product);
+                          }}
+                        >
+                          Find Images
+                        </button>
                       </div>
                     </div>
                   </td>
@@ -336,11 +388,27 @@ export default function AdminProductsPage() {
                       ) : null}
                     </div>
                   </td>
+                  <td className="px-5 py-4" onClick={(e) => e.stopPropagation()}>
+                    <div className="flex flex-col items-start gap-1.5">
+                      <span
+                        className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${productImageStatusClass(deriveProductImageStatus(product))}`}
+                      >
+                        {productImageStatusLabel(deriveProductImageStatus(product))}
+                      </span>
+                      <button
+                        type="button"
+                        className="rounded-md border border-border bg-card px-2.5 py-1 text-xs font-semibold hover:bg-muted/60"
+                        onClick={() => setFinderProduct(product)}
+                      >
+                        Find Images
+                      </button>
+                    </div>
+                  </td>
                 </tr>
               ))
             ) : (
               <tr>
-                <td colSpan={7} className="py-10 text-center text-gray-400">
+                <td colSpan={8} className="py-10 text-center text-gray-400">
                   No products found
                 </td>
               </tr>
@@ -348,6 +416,19 @@ export default function AdminProductsPage() {
           </tbody>
         </table>
       </ListTableCard>
+
+      {finderProduct ? (
+        <ProductImageFinderLoader
+          product={finderProduct}
+          filters={{
+            search: debouncedSearch || undefined,
+            status: status ? (status as ProductStatus) : "all",
+            categoryId: categoryId || undefined,
+            bulkImported: source === "bulk" ? true : source === "manual" ? false : undefined,
+          }}
+          onClose={() => setFinderProduct(null)}
+        />
+      ) : null}
 
       <AlertDialog open={statusOpen} onOpenChange={(open) => { if (!bulkBusy) setStatusOpen(open); }}>
         <AlertDialogContent className="z-[200] sm:max-w-md">

@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useCallback, useEffect, useMemo } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
+import ProductImageFinderLoader from "@/components/admin/products/images/ProductImageFinderLoader";
 import { useFormik } from "formik";
 import {
   FormCheckbox,
@@ -48,6 +49,7 @@ interface ProductFormProps {
   isEdit?: boolean;
   isPending?: boolean;
   onSubmit: (payload: CreateProductPayload) => void | Promise<void>;
+  onImagesUpdated?: () => void;
 }
 
 function ProductForm({
@@ -55,7 +57,9 @@ function ProductForm({
   isEdit = false,
   isPending = false,
   onSubmit,
+  onImagesUpdated,
 }: ProductFormProps) {
+  const [finderOpen, setFinderOpen] = useState(false);
   const { data: categoryData, isLoading: categoriesLoading } = useCategories({
     limit: 100,
     sortBy: "name",
@@ -397,6 +401,31 @@ function ProductForm({
 
         <FormSection id="media" title="Media">
           <div className="space-y-6">
+            {isEdit && initialProduct ? (
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  className="rounded-md bg-[#0a255d] px-3 py-2 text-sm font-semibold text-white"
+                  onClick={() => setFinderOpen(true)}
+                >
+                  Find Images
+                </button>
+                <p className="text-xs text-slate-600 dark:text-slate-300">
+                  Search Google Images, suggestions, URL, paste, or upload.
+                </p>
+              </div>
+            ) : null}
+            {finderOpen && initialProduct ? (
+              <ProductImageFinderLoader
+                product={initialProduct}
+                filters={{ status: "all" }}
+                onClose={() => {
+                  setFinderOpen(false);
+                  onImagesUpdated?.();
+                }}
+                onProductChange={() => onImagesUpdated?.()}
+              />
+            ) : null}
             <ImageUpload
               type="product"
               existingImages={imageUrls}
