@@ -64,6 +64,7 @@ Drawers and modals (no route): cart, wishlist, search, login prompt.
 ### 3.2 Catalog
 
 - Products have a **slug**, images (gallery + alt image), **colors** and **sizes** variants, price, stock, categories, and a status (`draft`, `active`, `archived`).
+- Admins can search images from the product screens (Google Images via SerpApi, which has a monthly search limit). On Edit, a picked image is cropped and saved to the product. On Add, it is cropped, uploaded and saved when the product is created.
 - **Quote-only products** (`quoteOnly: true`) cannot be bought. Their "Add to cart" and "Buy now" open the product page, where the **Request a quote** modal collects an enquiry instead.
 - Categories have a slug, an icon, and a count.
 - Homepage sections are driven by the storefront config (`/storefront/*` endpoints): hero slides, featured products, flash offers. Some live components (wishlist drawer, product purchase panel, related products) still read demo data from `lib/data.ts` (known gap).

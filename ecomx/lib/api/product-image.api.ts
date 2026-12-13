@@ -32,6 +32,11 @@ export type ImportedImagePreview = {
   kind: string;
 };
 
+export type ImageSearchResult = {
+  url: string;
+  thumbnail: string;
+};
+
 export type AssignImageResult = {
   product: ApiProduct;
   imageStatus: ProductImageStatus;
@@ -46,6 +51,14 @@ export const productImageApi = {
     const { data } = await apiClient.get<ApiResponse<{ groups: ImageSuggestionGroup[] }>>(
       "/products/images/suggestions",
       { params, signal, timeout: 20000 }
+    );
+    return data.data;
+  },
+
+  search: async (q: string, signal?: AbortSignal) => {
+    const { data } = await apiClient.get<ApiResponse<{ results: ImageSearchResult[] }>>(
+      "/products/images/search",
+      { params: { q }, signal, timeout: 20000 }
     );
     return data.data;
   },
@@ -87,3 +100,16 @@ export const productImageApi = {
     return res.data;
   },
 };
+
+/**
+ * Imports a search result. Many sites refuse downloads or serve oversized files,
+ * so fall back to the thumbnail when the full image fails.
+ */
+export async function importSearchImage(url: string, thumbnail?: string) {
+  try {
+    return { ...(await productImageApi.importUrl(url)), usedThumbnail: false };
+  } catch (err) {
+    if (!thumbnail || thumbnail === url) throw err;
+    return { ...(await productImageApi.importUrl(thumbnail)), usedThumbnail: true };
+  }
+}

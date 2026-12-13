@@ -44,17 +44,6 @@ export function productImageStatusClass(status: ProductImageStatus): string {
   return "bg-green-100 text-green-700 dark:bg-green-500/15 dark:text-green-400";
 }
 
-export function buildGoogleImageQuery(product: ApiProduct): string {
-  const category =
-    product.categoryId && typeof product.categoryId === "object" ? product.categoryId.name : "";
-  const size = product.displaySizes?.filter(Boolean).join(" ") ?? "";
-  const weight = product.dimensions?.weight ? `${product.dimensions.weight}g` : "";
-  return [product.brand, product.name, product.barcode, size, weight, category, "white background"]
-    .map((part) => String(part ?? "").trim())
-    .filter(Boolean)
-    .join(" ");
-}
-
 export function googleImageSearchUrl(query: string): string {
   const params = new URLSearchParams({
     tbm: "isch",

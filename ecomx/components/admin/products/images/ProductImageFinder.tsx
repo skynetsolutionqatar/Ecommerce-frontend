@@ -19,13 +19,12 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import GoogleImageSearch from "./GoogleImageSearch";
 import ProductImageEditor from "./ProductImageEditor";
 import { PRODUCT_KEY, PRODUCTS_KEY } from "@/hooks/useProducts";
 import { blobToFile } from "@/lib/admin/product-image-editor";
 import {
-  buildGoogleImageQuery,
   deriveProductImageStatus,
-  googleImageSearchUrl,
   imageUrlFromClipboardText,
   MAX_PRODUCT_IMAGES,
   preferHdImageUrl,
@@ -35,10 +34,11 @@ import {
 } from "@/lib/admin/product-image-status";
 import { resolveCategoryName } from "@/lib/admin/product-form";
 import {
+  importSearchImage,
   productImageApi,
   type ImageSuggestionGroup,
 } from "@/lib/api/product-image.api";
-import { showError, showSuccess } from "@/lib/toast";
+import { showError, showInfo, showSuccess } from "@/lib/toast";
 import type { ApiProduct, ProductQueryParams } from "@/types/product.types";
 
 interface ProductImageFinderProps {
@@ -60,7 +60,6 @@ export default function ProductImageFinder({
 }: ProductImageFinderProps) {
   const queryClient = useQueryClient();
   const [product, setProduct] = useState(initialProduct);
-  const [googleQuery, setGoogleQuery] = useState(() => buildGoogleImageQuery(initialProduct));
   const [urlValue, setUrlValue] = useState("");
   const [groups, setGroups] = useState<ImageSuggestionGroup[]>([]);
   const [suggestionState, setSuggestionState] = useState<"idle" | "loading" | "empty" | "error">("idle");
@@ -150,10 +149,11 @@ export default function ProductImageFinder({
     setDirty(true);
   };
 
-  const importRemote = async (url: string) => {
+  const importRemote = async (url: string, thumbnail?: string) => {
     setImporting(true);
     try {
-      const preview = await productImageApi.importUrl(preferHdImageUrl(url));
+      const preview = await importSearchImage(preferHdImageUrl(url), thumbnail);
+      if (preview.usedThumbnail) showInfo("Full image unavailable, using the small thumbnail.");
       openEditor(preview.preview);
     } catch (err) {
       showError(err, "Could not import that image");
@@ -362,7 +362,6 @@ export default function ProductImageFinder({
         return;
       }
       setProduct(data.product);
-      setGoogleQuery(buildGoogleImageQuery(data.product));
       setEditorSrc("");
       setEditedBlob(null);
       setDirty(false);
@@ -515,27 +514,12 @@ export default function ProductImageFinder({
             </p>
           ) : null}
 
-          <div className="space-y-2 rounded-xl border border-border p-3">
-            <p className="text-sm font-semibold text-slate-600 dark:text-slate-300">Search Google Images</p>
-            <input
-              value={googleQuery}
-              onChange={(event) => setGoogleQuery(event.target.value)}
-              className="w-full rounded-md border border-border bg-card px-3 py-2 text-sm"
-              aria-label="Google Images search query"
-            />
-            <button
-              type="button"
-              className={btn}
-              onClick={() => {
-                window.open(googleImageSearchUrl(googleQuery), "_blank", "noopener,noreferrer");
-              }}
-            >
-              Search Google Images
-            </button>
-            <p className="text-xs text-slate-600 dark:text-slate-300">
-              Search opens large images. Copy an image address, then click the URL field to fill it and preview.
-            </p>
-          </div>
+          <GoogleImageSearch
+            key={product._id}
+            initialQuery={product.name}
+            onSelect={(url, thumbnail) => void importRemote(url, thumbnail)}
+            disabled={importing}
+          />
 
           <div className="space-y-2 rounded-xl border border-border p-3">
             <p className="text-sm font-semibold text-slate-600 dark:text-slate-300">Product image suggestions</p>

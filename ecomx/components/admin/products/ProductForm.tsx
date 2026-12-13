@@ -1,7 +1,9 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
+import dynamic from "next/dynamic";
 import ProductImageFinderLoader from "@/components/admin/products/images/ProductImageFinderLoader";
+import { MAX_PRODUCT_IMAGES } from "@/lib/admin/product-image-status";
 import { useFormik } from "formik";
 import {
   FormCheckbox,
@@ -41,6 +43,11 @@ export const PRODUCT_FORM_TABS = [
   { key: "status", label: "Status" },
 ] as const;
 
+const ProductImageSearchDialog = dynamic(
+  () => import("@/components/admin/products/images/ProductImageSearchDialog"),
+  { ssr: false }
+);
+
 const formGridClass =
   "grid grid-cols-1 gap-x-16 gap-y-6 md:grid-cols-2 lg:grid-cols-3";
 
@@ -60,6 +67,7 @@ function ProductForm({
   onImagesUpdated,
 }: ProductFormProps) {
   const [finderOpen, setFinderOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
   const { data: categoryData, isLoading: categoriesLoading } = useCategories({
     limit: 100,
     sortBy: "name",
@@ -414,6 +422,23 @@ function ProductForm({
                   Search Google Images, suggestions, URL, paste, or upload.
                 </p>
               </div>
+            ) : null}
+            {!isEdit ? (
+              <button
+                type="button"
+                className="rounded-md bg-[#0a255d] px-3 py-2 text-sm font-semibold text-white disabled:opacity-50"
+                disabled={imageUrls.length >= MAX_PRODUCT_IMAGES}
+                onClick={() => setSearchOpen(true)}
+              >
+                Search Images
+              </button>
+            ) : null}
+            {searchOpen ? (
+              <ProductImageSearchDialog
+                initialQuery={values.name.trim()}
+                onUploaded={handleUploadImages}
+                onClose={() => setSearchOpen(false)}
+              />
             ) : null}
             {finderOpen && initialProduct ? (
               <ProductImageFinderLoader
