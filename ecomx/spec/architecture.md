@@ -170,6 +170,10 @@ app/(admin)/admin/layout.tsx
 
 Storefront URLs are plain paths (`lib/routes.ts`): `/shop?category=…&search=…`, `/product/[slug]`, `/orders/[id]`, `/pages/[slug]`.
 
+### Search engine files
+
+`app/robots.ts` serves `/robots.txt` and `app/sitemap.ts` serves `/sitemap.xml` (rules and entries in `lib/seo.ts`). The sitemap lists home, shop, published content pages and active products, and is rebuilt at most hourly. If the API is unreachable it lists the fixed pages only. Absolute URLs use `NEXT_PUBLIC_CLIENT_URL`, falling back to `https://store.skynetqatar.com`.
+
 ---
 
 ## 7. Auth and session
