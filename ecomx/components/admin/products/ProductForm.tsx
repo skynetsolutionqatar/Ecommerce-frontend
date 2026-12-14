@@ -419,7 +419,7 @@ function ProductForm({
                   Find Images
                 </button>
                 <p className="text-xs text-slate-600 dark:text-slate-300">
-                  Search Google Images, suggestions, URL, paste, or upload.
+                  Search Google Images, URL, paste, or upload.
                 </p>
               </div>
             ) : null}

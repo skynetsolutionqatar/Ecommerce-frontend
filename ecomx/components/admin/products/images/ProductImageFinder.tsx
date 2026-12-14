@@ -36,7 +36,6 @@ import { resolveCategoryName } from "@/lib/admin/product-form";
 import {
   importSearchImage,
   productImageApi,
-  type ImageSuggestionGroup,
 } from "@/lib/api/product-image.api";
 import { showError, showInfo, showSuccess } from "@/lib/toast";
 import type { ApiProduct, ProductQueryParams } from "@/types/product.types";
@@ -61,10 +60,6 @@ export default function ProductImageFinder({
   const queryClient = useQueryClient();
   const [product, setProduct] = useState(initialProduct);
   const [urlValue, setUrlValue] = useState("");
-  const [groups, setGroups] = useState<ImageSuggestionGroup[]>([]);
-  const [suggestionState, setSuggestionState] = useState<"idle" | "loading" | "empty" | "error">("idle");
-  const [suggestionError, setSuggestionError] = useState("");
-  const [selectedUrls, setSelectedUrls] = useState<string[]>([]);
   const [editorSrc, setEditorSrc] = useState("");
   const [editedBlob, setEditedBlob] = useState<Blob | null>(null);
   const [outputMeta, setOutputMeta] = useState({ width: 800, height: 800, quality: 85 });
@@ -104,44 +99,6 @@ export default function ProductImageFinder({
     onProductChange?.(next);
     refreshCaches();
   };
-
-  useEffect(() => {
-    const controller = new AbortController();
-    const timer = window.setTimeout(() => {
-      setSuggestionState("loading");
-      setSuggestionError("");
-      void productImageApi
-        .suggestions(
-          {
-            barcode: product.barcode || undefined,
-            name: product.name,
-            brand: product.brand || undefined,
-          },
-          controller.signal
-        )
-        .then((data) => {
-          if (controller.signal.aborted) return;
-          const next = data.groups ?? [];
-          setGroups(next);
-          const count = next.reduce(
-            (sum, group) => sum + group.products.reduce((inner, item) => inner + item.images.length, 0),
-            0
-          );
-          setSuggestionState(count ? "idle" : "empty");
-        })
-        .catch((err: unknown) => {
-          if (controller.signal.aborted) return;
-          setGroups([]);
-          setSuggestionState("error");
-          setSuggestionError(err instanceof Error ? err.message : "Suggestions unavailable");
-        });
-    }, 400);
-
-    return () => {
-      controller.abort();
-      window.clearTimeout(timer);
-    };
-  }, [product._id, product.barcode, product.brand, product.name]);
 
   const openEditor = (src: string) => {
     setEditorSrc(src);
@@ -365,7 +322,6 @@ export default function ProductImageFinder({
       setEditorSrc("");
       setEditedBlob(null);
       setDirty(false);
-      setSelectedUrls([]);
       setQueue([]);
       setReplaceUrl("");
       setRightsConfirmed(false);
@@ -520,64 +476,6 @@ export default function ProductImageFinder({
             onSelect={(url, thumbnail) => void importRemote(url, thumbnail)}
             disabled={importing}
           />
-
-          <div className="space-y-2 rounded-xl border border-border p-3">
-            <p className="text-sm font-semibold text-slate-600 dark:text-slate-300">Product image suggestions</p>
-            <p className="text-xs text-slate-600 dark:text-slate-300">
-              Suggestions come from Open Food Facts for matching grocery products. They are not Google Image results.
-            </p>
-            {suggestionState === "loading" ? <p className="text-sm text-slate-600 dark:text-slate-300">Loading suggestions...</p> : null}
-            {suggestionState === "empty" ? <p className="text-sm text-slate-600 dark:text-slate-300">No matching product images found.</p> : null}
-            {suggestionState === "error" ? <p className="text-sm text-red-600">{suggestionError || "Suggestions unavailable"}</p> : null}
-            {groups.map((group) => (
-              <div key={group.provider} className="space-y-2">
-                <p className="text-xs text-slate-600 dark:text-slate-300">{group.attribution}</p>
-                {group.products.map((item) => (
-                  <div key={`${item.barcode}-${item.name}`} className="rounded-lg border border-border p-2">
-                    <p className="text-sm font-medium">{item.name || "Untitled"}</p>
-                    <p className="text-xs text-slate-600 dark:text-slate-300">
-                      {[item.brand, item.barcode, item.quantity].filter(Boolean).join(" · ")}
-                    </p>
-                    <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
-                      {item.images.map((image) => {
-                        const checked = selectedUrls.includes(image.url);
-                        return (
-                          <button
-                            key={image.url}
-                            type="button"
-                            onClick={() =>
-                              setSelectedUrls((prev) =>
-                                checked ? prev.filter((url) => url !== image.url) : [...prev, image.url]
-                              )
-                            }
-                            className={`rounded-md border p-1 text-left ${checked ? "border-[#0a255d] ring-2 ring-[#0a255d]/20" : "border-border"}`}
-                          >
-                            {/* eslint-disable-next-line @next/next/no-img-element */}
-                            <img src={image.url} alt="" className="h-20 w-full object-contain" loading="lazy" />
-                            <span className="mt-1 block text-[11px] capitalize text-slate-600 dark:text-slate-300">
-                              {image.kind}
-                            </span>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            ))}
-            <button
-              type="button"
-              className={btn}
-              disabled={!selectedUrls.length || importing}
-              onClick={() => {
-                const [first, ...rest] = selectedUrls;
-                setQueue((prev) => [...prev, ...rest]);
-                void importRemote(first);
-              }}
-            >
-              {importing ? "Importing..." : "Use selected suggestions"}
-            </button>
-          </div>
 
           <div className="grid gap-3 md:grid-cols-2">
             <div className="space-y-2 rounded-xl border border-border p-3">

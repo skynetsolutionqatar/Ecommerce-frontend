@@ -4,26 +4,6 @@ import type { ApiResponse } from "@/types/api.types";
 import type { ApiProduct, ProductQueryParams } from "@/types/product.types";
 import type { ProductImageStatus } from "@/lib/admin/product-image-status";
 
-export type ImageSuggestion = {
-  url: string;
-  kind: string;
-};
-
-export type ImageSuggestionProduct = {
-  name: string;
-  brand: string;
-  barcode: string;
-  quantity: string;
-  images: ImageSuggestion[];
-};
-
-export type ImageSuggestionGroup = {
-  provider: string;
-  label: string;
-  attribution: string;
-  products: ImageSuggestionProduct[];
-};
-
 export type ImportedImagePreview = {
   preview: string;
   width: number;
@@ -44,17 +24,6 @@ export type AssignImageResult = {
 };
 
 export const productImageApi = {
-  suggestions: async (
-    params: { barcode?: string; name?: string; brand?: string },
-    signal?: AbortSignal
-  ) => {
-    const { data } = await apiClient.get<ApiResponse<{ groups: ImageSuggestionGroup[] }>>(
-      "/products/images/suggestions",
-      { params, signal, timeout: 20000 }
-    );
-    return data.data;
-  },
-
   search: async (q: string, signal?: AbortSignal) => {
     const { data } = await apiClient.get<ApiResponse<{ results: ImageSearchResult[] }>>(
       "/products/images/search",
