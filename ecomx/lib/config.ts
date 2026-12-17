@@ -76,6 +76,7 @@ export const ADMIN_ROUTES = {
   tenantEdit: (slug: string) => `${ROUTE_PREFIX.ADMIN}/tenants/edit/${slug}`,
   company: `${ROUTE_PREFIX.ADMIN}/company`,
   delivery: `${ROUTE_PREFIX.ADMIN}/delivery-settings`,
+  orderAlerts: `${ROUTE_PREFIX.ADMIN}/order-alerts`,
   faq: `${ROUTE_PREFIX.ADMIN}/faq`,
   terms: `${ROUTE_PREFIX.ADMIN}/terms-and-conditions`,
   cancellationPolicy: `${ROUTE_PREFIX.ADMIN}/cancellation-policy`,

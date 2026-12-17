@@ -237,3 +237,7 @@ Notifications are pushed over Socket.IO (`new-order`, `new-review`, `low-stock`)
 6. **SEO.** No per-product or per-category metadata, sitemap, or robots file yet.
 7. **Tests.** Vitest unit tests cover pure helpers. Decide whether to add Playwright E2E coverage for checkout, the cart and wishlist merge on login, and admin access control.
 8. **Stale README.** The README says the cart is local-only; it now syncs to the server when logged in.
+
+## WhatsApp order alerts
+
+Admins add up to 5 Qatar numbers under General Settings → Order alerts. Each new cash-on-delivery order sends those numbers a WhatsApp message with the order number, customer, phone, items, total, address and a link to the order. The page can turn alerts off, send a test message and shows the last send result per number.

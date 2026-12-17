@@ -205,3 +205,13 @@ For integration testing only (not pushed):
 | Backend | `master` | `fix/review-rating-breakdown` (changes staged, no commit) |
 
 **Undo:** Frontend — `git merge --abort` if `MERGE_HEAD` exists, else `git reset --hard origin/main`. Backend — `git restore --staged . && git checkout -- .` on `master`.
+
+## WhatsApp order alerts — FE + BE contract
+
+Full spec: `spec/whatsapp-order-alerts-spec.md`. Admin only (`admin`, `superadmin`, plus `developer`/`owner`).
+
+| Route | Body | Result |
+|---|---|---|
+| `GET /order-alerts` | | `{ orderAlerts: { enabled, configured, recipients[{ id, name, phone, lastSend }], version } }` |
+| `PATCH /order-alerts` | `{ enabled?, recipients?: [{ id?, name, phone }], version? }` (the whole list, max 5; `version` is required with it, and a stale one is a 409) | same as `GET` |
+| `POST /order-alerts/recipients/:id/test` | | `{ lastSend }`; 10 per hour per IP |

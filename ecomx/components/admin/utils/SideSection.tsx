@@ -23,6 +23,7 @@ import {
   Truck,
   Footprints,
   Images,
+  MessageCircle,
 } from "lucide-react";
 import { ADMIN_ROUTES } from "@/lib/config";
 import { REPORT_MENU } from "@/lib/admin/reports.config";
@@ -178,6 +179,11 @@ export const adminSections: AdminMenuSection[] = [
             name: "Delivery zones",
             path: ADMIN_ROUTES.delivery,
             icon: <Truck size={16} />,
+          },
+          {
+            name: "Order alerts",
+            path: ADMIN_ROUTES.orderAlerts,
+            icon: <MessageCircle size={16} />,
           },
           {
             name: "FAQ",
