@@ -420,3 +420,7 @@ Do not paste the key anywhere. Rotate it in Firebase/Google Cloud, then remove i
 ## 15. Agent handoff (FE ↔ BE)
 
 Cross-repo behavior (mobile web shell, orders, push, feature flags) is documented in [`agent-sync-fe-be.md`](./agent-sync-fe-be.md). Mobile UI-only deltas go in [`mobile-web-agent-changelog.md`](./mobile-web-agent-changelog.md). Backend mirror: `Ecommerce-Backend/store/spec/agent-sync-fe-be.md`.
+
+## WhatsApp order alerts
+
+Admin page `/admin/order-alerts`: `components/admin/order-alerts/`, `hooks/useOrderAlerts.ts`, `lib/api/order-alerts.api.ts`, `lib/admin/order-alerts-form.ts`, `types/order-alerts.types.ts`. The backend sends the messages; see `spec/whatsapp-order-alerts-spec.md`.
