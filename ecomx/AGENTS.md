@@ -20,5 +20,6 @@ Mobile UI: use `mobile-chrome-*` / `mobile-glass-*` on phone layouts; verify **l
 **Recent cross-repo behavior (details in `spec/agent-sync-fe-be.md`):**
 - `/shop` default order = admin-set product `displayOrder` (edited only in the admin product form; list shows it read-only).
 - Phone/WhatsApp OTP sign-ups have no email and no default name; customers add them in profile (`isPhoneOnlyAccountEmail` treats empty as phone-only). Backend needs the email-index migration before deploy.
+- Login/register hide the Text message (SMS) OTP choice (`SMS_CHOICE_ENABLED=false` in `OtpChannelPicker.tsx`). All UI changes must be mobile responsive (phone width, light and dark).
 - `OtpVerifyCard` keeps the number on one line and pads its circle row (the row clips overflow).
 - Before any task, read both `CLAUDE.md` and this file; workspace-wide rules live in `/Users/junairpt/SKYNET/CLAUDE.md` (not in git).

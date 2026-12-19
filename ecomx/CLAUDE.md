@@ -103,7 +103,8 @@ Concrete things already true in this repo:
 - Forms: Formik + Yup (`lib/admin/*-form.ts`, `lib/auth/password-rules.ts` hold the validation shapes).
 - Toasts: `lib/toast.ts` (`showError`, etc.) over react-hot-toast. Use `lib/api/errors.ts` / `auth-errors.ts` to turn API errors into messages.
 - Icons: `lucide-react` (or the local `components/Icons.tsx`). UI primitives: `components/ui/` (shadcn-style).
-- Mobile first: the storefront and admin must work at phone width without horizontal scroll.
+- Mobile first: **every change must be mobile responsive.** The storefront and admin must work at phone width without horizontal scroll, with usable tap targets and nothing clipped. Check the mobile web shell (`mobile-chrome-*`) and both light and dark themes after any UI change.
+- Login and register show only the WhatsApp and Email OTP choices. The Text message (SMS) choice is hidden via `SMS_CHOICE_ENABLED` in `components/auth/OtpChannelPicker.tsx`; don't re-add it to those screens without being asked.
 - Keep new code near its feature folder; don't create new top-level folders without a reason.
 
 ## Security rules (do not weaken)

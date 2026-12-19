@@ -29,7 +29,8 @@ export function AuthStoreFormShell({
   return (
     <div className="auth-page-shell auth-store-form-shell w-full bg-white">
       <div className="w-full px-3.5 pb-[max(calc(12px+env(safe-area-inset-bottom,0px)),16px)] pt-[max(8px,env(safe-area-inset-top,0px))] md:px-0 md:pb-0 md:pt-0">
-        <div className="md:hidden flex flex-col items-center px-3 pb-2 text-center">
+        {/* The logo PNG has ~35px of transparent padding top and bottom; pull it in so the form starts higher on phones. */}
+        <div className="-mb-4 -mt-6 flex flex-col items-center px-3 pb-2 text-center md:hidden">
           <BrandLogo
             preferredWidth={AUTH_LOGO_WIDTH_PX}
             variant="auth"
