@@ -244,45 +244,9 @@ export function useCart() {
     }
   }, [items, isLoggedIn]);
 
-  const buyNow = useCallback(
-    async (product: Product, color?: string, size?: string, quantity = 1) => {
-      const requestedQty = Math.max(1, quantity);
-      const currentItems = itemsRef.current;
-      const existing = currentItems.find((item) => item.productId === product.id);
-      const stock = product.stock ?? existing?.stock;
-      const inCartQty = existing?.qty ?? 0;
-
-      if (stock != null && stock <= 0) {
-        return false;
-      }
-
-      if (stock != null && inCartQty >= stock) {
-        return inCartQty > 0;
-      }
-
-      const qtyToAdd =
-        stock != null
-          ? Math.min(requestedQty, Math.max(stock - inCartQty, 0))
-          : requestedQty;
-
-      if (qtyToAdd <= 0) {
-        return inCartQty > 0;
-      }
-
-      const added = await addToCart(product, color, size, qtyToAdd);
-      if (added) {
-        return true;
-      }
-
-      return itemsRef.current.some((item) => item.productId === product.id);
-    },
-    [addToCart]
-  );
-
   return {
     cart: items,
     addToCart,
-    buyNow,
     updateCart,
     removeFromCart,
     clearCart,

@@ -73,7 +73,7 @@ Drawers and modals (no route): cart, wishlist, search, login prompt.
 
 - **Guest:** cart lives in `localStorage` (`skynet_guest_cart`). Quantity is capped by stock.
 - **Logged in:** cart lives on the server. On login, the guest cart is uploaded item by item, then localStorage is cleared, then the server cart is loaded.
-- Add to cart opens the cart drawer. Buy now adds the item and goes straight to `/checkout`.
+- Add to cart opens the cart drawer. Buy now does **not** use the cart. It saves that one product (quantity capped at stock) in `sessionStorage` and opens `/checkout?mode=buy-now`, which shows and orders only that product; the cart is left as it was. The order is placed with `items: [{ productId, quantity }]` and the server prices it. No coupon applies. Opening `/checkout` without the param shows the cart and discards the saved item. A guest logs in at "Place order", as with a cart checkout. Helpers: `lib/store/buy-now.ts`.
 - Quantity can be changed and items removed in the drawer and at checkout.
 
 ### 3.4 Wishlist

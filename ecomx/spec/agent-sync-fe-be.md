@@ -140,6 +140,7 @@ Active segmented pill uses **home navy** `#0a255d` (not emerald CTA from native)
 - New customer orders: `status: "pending"`, `paymentStatus: "pending"` (COD and online until confirmed).
 - Customer **cancel:** only when `status === "pending"` (`cancelOrder` in `order.service.js`).
 - Admin status transitions: validation in `order.validation.js` — do not reintroduce customer-cancel after confirmed or auto-confirm on COD without product approval.
+- **Place order:** `POST /orders` without `items` orders the server cart, then clears it. With `items: [{ productId, quantity }]` (1–10 lines) it orders **only** those lines ("Buy now"): the server takes name, price and stock from the DB, ignores any client price, applies no coupon, and does not read or clear the cart. Logic in `order.directItems.js`.
 
 **Frontend** (`ecomx`):
 

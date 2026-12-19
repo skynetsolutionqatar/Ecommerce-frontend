@@ -187,6 +187,7 @@ Storefront URLs are plain paths (`lib/routes.ts`): `/shop?category=…&search=�
 | `skynet_refresh_token` | `localStorage` | Refresh token (mirrored by the store) |
 | `admin-theme` | `localStorage` | Admin light/dark preference |
 | `skynet_guest_cart`, `skynet_guest_wishlist`, `skynet_checkout_address` | `localStorage` | Guest data (see §8) |
+| `skynet_buy_now_item` | `sessionStorage` | The single "Buy now" line. Read by checkout when the URL has `?mode=buy-now`; never merged into the cart (`lib/store/buy-now.ts`) |
 | `skynet_guest_id` | `localStorage` | Persistent anonymous ID |
 | `skynet_guest_session` | `sessionStorage` | Per-tab session ID |
 

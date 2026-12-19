@@ -5,6 +5,8 @@ export const ROUTES = {
   orders: "/orders",
   orderDetail: (id: string) => `/orders/${id}`,
   checkout: "/checkout",
+  /** Single-product checkout; the item comes from `lib/store/buy-now.ts`. */
+  checkoutBuyNow: "/checkout?mode=buy-now",
   account: "/account",
   accountAddresses: "/account/addresses",
   accountPassword: "/account/password",

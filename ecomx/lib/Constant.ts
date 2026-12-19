@@ -176,6 +176,8 @@ export const STORAGE_KEYS = {
   GUEST_ID: "skynet_guest_id",
   GUEST_SESSION: "skynet_guest_session",
   CHECKOUT_ADDRESS: "skynet_checkout_address",
+  /** "Buy now" line. Kept in sessionStorage so it never touches the cart. */
+  BUY_NOW_ITEM: "skynet_buy_now_item",
 } as const;
 
 /** Route prefixes */

@@ -118,6 +118,11 @@ export interface PlaceOrderPayload {
   utm_source?: string;
   utm_medium?: string;
   utm_campaign?: string;
+  /**
+   * "Buy now": order only these lines instead of the server cart. The server
+   * prices them, so never send a price. Omit to order the cart.
+   */
+  items?: { productId: string; quantity: number }[];
 }
 
 export function orderTotal(order: ApiOrder): number {
