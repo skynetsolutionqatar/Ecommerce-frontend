@@ -114,6 +114,8 @@ interface CheckoutPageProps {
   onUpdateQty: (id: string, qty: number) => void;
   onRemoveItem: (id: string) => void;
   initialContact?: Pick<CheckoutFormData, "fullName" | "email" | "phone">;
+  /** Shown instead of "Your cart is empty." when there is nothing to check out. */
+  emptyNotice?: string;
 }
 
 const INITIAL_FORM: CheckoutFormData = {
@@ -153,6 +155,7 @@ export default function CheckoutPage({
   onUpdateQty,
   onRemoveItem,
   initialContact,
+  emptyNotice = "Your cart is empty.",
 }: CheckoutPageProps) {
   const handleRegisterOpen = onRegisterOpen ?? onLoginOpen;
   const router = useRouter();
@@ -877,7 +880,7 @@ export default function CheckoutPage({
     setSubmitError("");
 
     if (cart.length === 0) {
-      setSubmitError("Your cart is empty.");
+      setSubmitError(emptyNotice);
       return;
     }
 
@@ -948,7 +951,7 @@ export default function CheckoutPage({
           <h1 className="pt-[max(16px,env(safe-area-inset-top))] text-[18px] font-extrabold text-gray-900">Checkout</h1>
           <div className="flex flex-1 flex-col items-center justify-center pb-16 text-center">
             <p className="text-lg font-extrabold text-gray-900">Nothing to check out</p>
-            <p className="mt-1 text-sm text-gray-500">Your cart is empty.</p>
+            <p className="mt-1 text-sm text-gray-500">{emptyNotice}</p>
             <button type="button" onClick={onBack} className="mt-4 h-12 w-full max-w-sm rounded-lg border-0 bg-[#0a255d] text-base font-bold text-white">
               Start shopping
             </button>
@@ -956,7 +959,7 @@ export default function CheckoutPage({
         </div>
         <div className={`${tw.pageTopOffset} hidden min-h-screen ${tw.sectionBg} pb-20 md:block`}>
           <div className="mx-auto max-w-[900px] px-3 py-16 text-center sm:px-5 md:px-8">
-            <p className="mb-4 text-sm text-muted">Your cart is empty.</p>
+            <p className="mb-4 text-sm text-muted">{emptyNotice}</p>
             <button type="button" onClick={onBack} className={tw.btnPrimary}>
               Continue Shopping
             </button>

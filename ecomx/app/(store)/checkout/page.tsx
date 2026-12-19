@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import dynamic from "next/dynamic";
 
 const CheckoutPageClient = dynamic(
@@ -6,5 +7,10 @@ const CheckoutPageClient = dynamic(
 );
 
 export default function CheckoutPage() {
-  return <CheckoutPageClient />;
+  // The client reads `?mode=buy-now`, so it needs a Suspense boundary.
+  return (
+    <Suspense fallback={null}>
+      <CheckoutPageClient />
+    </Suspense>
+  );
 }

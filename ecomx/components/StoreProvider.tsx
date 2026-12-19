@@ -15,6 +15,7 @@ import { fetchProduct } from "@/lib/api/product.api";
 import { showError, showSuccess } from "@/lib/toast";
 import { confirmRemoval } from "@/lib/store/confirm-dialog";
 import { clearCheckoutAddress } from "@/lib/store/checkout-address-cache";
+import { clearBuyNowItem, createBuyNowItem, saveBuyNowItem } from "@/lib/store/buy-now";
 import { authUserToStoreUser } from "@/lib/auth-utils";
 import { apiProductToStoreProduct } from "@/lib/store/product-mapper";
 import { isPhoneViewport } from "@/lib/store/mobile-chrome";
@@ -96,7 +97,7 @@ export default function StoreProvider({ children }: { children: ReactNode }) {
     router.push(authRegisterHref());
   }, [router]);
 
-  const { cart, addToCart, buyNow, updateCart, removeFromCart, refreshCart } = useCart();
+  const { cart, addToCart, updateCart, removeFromCart, refreshCart } = useCart();
 
   const {
     wishlist,
@@ -117,6 +118,7 @@ export default function StoreProvider({ children }: { children: ReactNode }) {
   const logout = useCallback(() => {
     useAuthStore.getState().clearAuth();
     clearCheckoutAddress();
+    clearBuyNowItem();
   }, []);
 
   useEffect(() => {
@@ -169,14 +171,16 @@ export default function StoreProvider({ children }: { children: ReactNode }) {
         router.push(ROUTES.product(product.slug));
         return false;
       }
-      const ok = await buyNow(product, color, size, qty);
-      if (!ok) return false;
+      // "Buy now" orders this one product. It never touches the cart, so
+      // whatever is already in the cart stays there and stays out of checkout.
+      const item = createBuyNowItem(product, color, size, qty);
+      if (!item || !saveBuyNowItem(item)) return false;
 
       setCartOpen(false);
-      router.replace(ROUTES.checkout);
+      router.replace(ROUTES.checkoutBuyNow);
       return true;
     },
-    [buyNow, router]
+    [router]
   );
 
   const handleUpdateCart = useCallback(
