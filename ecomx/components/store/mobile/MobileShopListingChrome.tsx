@@ -161,7 +161,7 @@ export function mobileSortToQuery(sort: MobileListingSort) {
     case "bestseller":
       return { sortBy: "totalSold" as const, sortOrder: "desc" as const };
     default:
-      return { sortBy: "createdAt" as const, sortOrder: "desc" as const };
+      return { sortBy: "displayOrder" as const, sortOrder: "asc" as const };
   }
 }
 

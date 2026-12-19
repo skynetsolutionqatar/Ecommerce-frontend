@@ -9,9 +9,10 @@ export function authUserToStoreUser(user: AuthUser): StoreUser {
   };
 }
 
-/** Phone OTP accounts get an internal mailbox the shopper never uses. */
+/** Phone/WhatsApp OTP accounts have no email (or, for legacy ones, an internal `.phone.local` placeholder). */
 export function isPhoneOnlyAccountEmail(email?: string | null): boolean {
-  return typeof email === "string" && /\.phone\.local$/i.test(email.trim());
+  if (!email || !email.trim()) return true;
+  return /\.phone\.local$/i.test(email.trim());
 }
 
 /** What to show as the account contact: phone for OTP accounts, otherwise email. */

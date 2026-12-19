@@ -13,7 +13,10 @@ import { useClientTheme } from "./ThemeProvider";
 import { Colors, type, tw } from "@/lib/theme";
 import { ADMIN_ROUTES, canAccessAdminPanel } from "@/lib/config";
 import { ROUTES } from "@/lib/routes";
-import { shouldHideHeaderOnAccount, shouldHideStoreHeaderOnMobile } from "@/lib/store/mobile-chrome";
+import {
+  shouldHideHeaderOnAccount,
+  shouldHideStoreHeaderOnMobile,
+} from "@/lib/store/mobile-chrome";
 import { useAuthStore } from "@/store/auth.store";
 import { usePublicDeliverySettings } from "@/hooks/useDeliverySettings";
 import { getDeliveryPromoText } from "@/lib/store/delivery-promo";
@@ -71,8 +74,8 @@ export default function Header({
   const headerVisibilityClass = hideOnAccount
     ? "max-lg:hidden"
     : hideOnMobileHome
-      ? "max-md:hidden"
-      : "";
+    ? "max-md:hidden"
+    : "";
   const authRole = useAuthStore((s) => s.user?.role);
   const showAdminPanel = canAccessAdminPanel(authRole);
   const { client } = useClientTheme();
@@ -211,7 +214,9 @@ export default function Header({
             <div className="flex min-w-0 flex-1 items-center gap-4 text-[11px] text-white/85 md:gap-5 md:text-[11px] sm:text-[12px]">
               <span className="flex min-w-0 items-center gap-1.5">
                 <Truck className="h-3.5 w-3.5 shrink-0" />
-                <span className="truncate whitespace-nowrap">{deliveryPromoText}</span>
+                <span className="truncate whitespace-nowrap">
+                  {deliveryPromoText}
+                </span>
               </span>
               <span className="hidden shrink-0 items-center gap-1.5 sm:flex">
                 <Lock className="h-3.5 w-3.5 shrink-0" />
@@ -233,7 +238,10 @@ export default function Header({
               >
                 English ▾
               </button>
-              <span className="hidden text-white/85 min-[360px]:inline" aria-hidden>
+              <span
+                className="hidden text-white/85 min-[360px]:inline"
+                aria-hidden
+              >
                 |
               </span>
               <button
@@ -362,7 +370,9 @@ export default function Header({
                 <Icons.Search />
               </span>
               <span className="hidden min-w-0 flex-1 items-center text-[12.5px] text-gray-400 min-[400px]:flex sm:flex">
-                <span className="shrink-0 max-sm:hidden sm:inline">Search for </span>
+                <span className="shrink-0 max-sm:hidden sm:inline">
+                  Search for{" "}
+                </span>
                 <span
                   className="ml-0.5 inline-block truncate font-medium text-gray-500 transition-opacity duration-500 sm:ml-1"
                   style={{ opacity: visible ? 1 : 0 }}
@@ -409,7 +419,6 @@ export default function Header({
                 )}
               </AnimatePresence>
             </motion.button>
-
           </div>
         </div>
 
@@ -418,7 +427,9 @@ export default function Header({
           className="hidden overflow-hidden border-b border-gray-200 bg-white md:block"
           initial={false}
           animate={{
-            height: catStripExpanded ? CATEGORY_STRIP_HEIGHT : CATEGORY_STRIP_COMPACT_HEIGHT,
+            height: catStripExpanded
+              ? CATEGORY_STRIP_HEIGHT
+              : CATEGORY_STRIP_COMPACT_HEIGHT,
           }}
           transition={{ duration: 0.22, ease: [0.4, 0, 0.2, 1] }}
         >
@@ -436,6 +447,34 @@ export default function Header({
                 </span>
               ) : categories.length > 0 ? (
                 <>
+                  <button
+                    type="button"
+                    onClick={() => goTo(ROUTES.shop)}
+                    className={`group flex shrink-0 items-center justify-center border-0 bg-transparent cursor-pointer transition-transform hover:-translate-y-px active:scale-95 ${
+                      catStripExpanded
+                        ? "w-[4.75rem] flex-col gap-0.5 px-1 py-1 sm:w-[5.25rem]"
+                        : "rounded-md px-2.5 py-1"
+                    }`}
+                  >
+                    <span
+                      className={`flex shrink-0 items-center justify-center text-gray-600 transition-all duration-200 group-hover:text-blue-600 ${
+                        catStripExpanded
+                          ? "h-6 w-6 md:h-5 md:w-5"
+                          : "h-0 w-0 overflow-hidden opacity-0"
+                      }`}
+                    >
+                      {CategoryIcons.More}
+                    </span>
+                    <span
+                      className={`min-w-0 truncate font-label font-medium text-gray-600 transition-colors group-hover:text-blue-600 ${
+                        catStripExpanded
+                          ? "w-full text-center text-[11px] leading-tight md:text-[9px]"
+                          : "max-w-[7.5rem] text-[11px] leading-none md:text-[10px]"
+                      }`}
+                    >
+                      All Categories
+                    </span>
+                  </button>
                   {categories.map((cat) => (
                     <button
                       key={cat._id}
@@ -467,34 +506,6 @@ export default function Header({
                       </span>
                     </button>
                   ))}
-                  <button
-                    type="button"
-                    onClick={() => goTo(ROUTES.shop)}
-                    className={`group flex shrink-0 items-center justify-center border-0 bg-transparent cursor-pointer transition-transform hover:-translate-y-px active:scale-95 ${
-                      catStripExpanded
-                        ? "w-[4.75rem] flex-col gap-0.5 px-1 py-1 sm:w-[5.25rem]"
-                        : "rounded-md px-2.5 py-1"
-                    }`}
-                  >
-                    <span
-                      className={`flex shrink-0 items-center justify-center text-gray-600 transition-all duration-200 group-hover:text-blue-600 ${
-                        catStripExpanded
-                          ? "h-6 w-6 md:h-5 md:w-5"
-                          : "h-0 w-0 overflow-hidden opacity-0"
-                      }`}
-                    >
-                      {CategoryIcons.More}
-                    </span>
-                    <span
-                      className={`min-w-0 truncate font-label font-medium text-gray-600 transition-colors group-hover:text-blue-600 ${
-                        catStripExpanded
-                          ? "w-full text-center text-[11px] leading-tight md:text-[9px]"
-                          : "max-w-[7.5rem] text-[11px] leading-none md:text-[10px]"
-                      }`}
-                    >
-                      More Categories
-                    </span>
-                  </button>
                 </>
               ) : (
                 <button
@@ -584,7 +595,9 @@ export default function Header({
                         <span className="flex h-4 w-4 shrink-0 items-center justify-center text-gray-500 [&_svg]:h-3.5 [&_svg]:w-3.5">
                           {resolveCategoryIcon(cat.name)}
                         </span>
-                        <span className="line-clamp-2 w-full min-w-0">{cat.name}</span>
+                        <span className="line-clamp-2 w-full min-w-0">
+                          {cat.name}
+                        </span>
                       </button>
                     ))}
                     <button
@@ -686,8 +699,14 @@ export default function Header({
                     {[
                       { label: "My Profile", href: ROUTES.account },
                       { label: "My Orders", href: ROUTES.orders },
-                      { label: "My Addresses", href: `${ROUTES.account}?section=addresses` },
-                      { label: "Change Password", href: `${ROUTES.account}?section=password` },
+                      {
+                        label: "My Addresses",
+                        href: `${ROUTES.account}?section=addresses`,
+                      },
+                      {
+                        label: "Change Password",
+                        href: `${ROUTES.account}?section=password`,
+                      },
                     ].map((item) => (
                       <button
                         key={item.href}

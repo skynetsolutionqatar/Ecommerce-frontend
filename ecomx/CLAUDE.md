@@ -64,7 +64,7 @@ Run these against a backend on a **non-production tenant**. Use fake customers a
 
 ### Test data
 
-Never use real customer data in fixtures, screenshots, or bug reports. Don't commit `tmp-*.pdf` files, which the repo already ignores.
+Never use real customer data in fixtures, screenshots, or bug reports. Don't commit new `tmp-*.pdf` files. They are gitignored, but `tmp-invoice-test.pdf` and `tmp-invoice-large-test.pdf` are already tracked.
 
 ### Writing unit tests
 
@@ -114,7 +114,7 @@ Concrete things already true in this repo:
 
 ## Known pitfalls
 
-- `README.md` contains a **Firebase service-account private key inside an HTML comment**. It is tracked in git. Do not copy it anywhere, and treat it as compromised (see `spec/architecture.md` §Known issues).
+- An older `README.md` held a **Firebase service-account private key in an HTML comment**. It is no longer in the working tree but may remain in git history; treat that key as compromised and never reuse it (see `spec/architecture.md` §Known issues).
 - `proxy.ts` reads an access-token **cookie** (`skynet_access_token`) that the frontend never sets — tokens live in `localStorage`. Do not assume proxy-level auth redirects work for logged-in users; the client guards (`AdminAuthGuard`, `useAuth`) are what actually enforce them.
 - `lib/data.ts` holds demo data still read by the wishlist drawer and the product-page purchase/related components. New features must use the API (`lib/api`), not `lib/data.ts`. Several root-level promo components are unreferenced; don't build on them.
 - Cart and wishlist behave differently for guests (localStorage) and logged-in users (server). Changes to either must keep both paths working, including the merge on login.

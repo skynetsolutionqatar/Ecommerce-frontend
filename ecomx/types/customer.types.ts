@@ -45,5 +45,7 @@ export interface CustomerQueryParams extends PaginationParams {
 export interface UpdateCustomerPayload {
   name?: string;
   phone?: string;
+  /** Can only be added while the account has no email; existing emails cannot be changed. */
+  email?: string;
   isAdmin?: boolean;
 }

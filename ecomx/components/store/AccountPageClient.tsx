@@ -76,6 +76,7 @@ export default function AccountPageClient() {
   const [editingProfile, setEditingProfile] = useState(false);
   const [profileName, setProfileName] = useState("");
   const [profilePhone, setProfilePhone] = useState("");
+  const [profileEmail, setProfileEmail] = useState("");
   const [profileSaving, setProfileSaving] = useState(false);
 
   const [addressFormMode, setAddressFormMode] = useState<"none" | "add" | "edit">("none");
@@ -119,8 +120,12 @@ export default function AccountPageClient() {
     );
   }
 
+  // Phone/WhatsApp sign-ups have no email; they may add one (existing emails stay read-only).
+  const canAddEmail = isPhoneOnlyAccountEmail(customer?.email);
+
   const startProfileEdit = () => {
     setProfileName(customer?.name ?? "");
+    setProfileEmail("");
     const digits = (customer?.phone ?? "").replace(/\D/g, "");
     setProfilePhone(
       digits.startsWith("974") && digits.length >= 11
@@ -135,6 +140,11 @@ export default function AccountPageClient() {
       showError("Name is required");
       return;
     }
+    const emailToAdd = canAddEmail ? profileEmail.trim().toLowerCase() : "";
+    if (emailToAdd && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailToAdd)) {
+      showError("Enter a valid email address");
+      return;
+    }
     if (profilePhone.trim() && !isValidQatarPhone(profilePhone)) {
       showError("Enter a valid 8-digit Qatar mobile number");
       return;
@@ -144,6 +154,7 @@ export default function AccountPageClient() {
       const res = await customerApi.updateProfile({
         name: profileName.trim(),
         phone: profilePhone.trim() ? normalizeRegisterPhone(profilePhone) : "",
+        ...(emailToAdd ? { email: emailToAdd } : {}),
       });
       const updated = res.data.customer;
       void queryClient.invalidateQueries({ queryKey: CUSTOMER_PROFILE_KEY });
@@ -151,6 +162,7 @@ export default function AccountPageClient() {
         const next: AuthUser = {
           ...authUser,
           name: updated.name,
+          email: updated.email ?? authUser.email,
           phone: updated.phone,
           avatar: updated.avatar,
         };
@@ -224,7 +236,7 @@ export default function AccountPageClient() {
 
         <StoreAccountLayout
           active={navActive}
-          userName={customer?.name ?? authUser?.name ?? "User"}
+          userName={customer?.name || authUser?.name || "User"}
           userEmail={accountContactLabel(
             customer?.email ?? authUser?.email,
             customer?.phone ?? authUser?.phone
@@ -289,6 +301,20 @@ export default function AccountPageClient() {
                               className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm"
                             />
                           </div>
+                          {canAddEmail ? (
+                            <div>
+                              <label className="mb-1 block text-xs font-semibold text-gray-600">
+                                Email (optional)
+                              </label>
+                              <input
+                                type="email"
+                                value={profileEmail}
+                                onChange={(e) => setProfileEmail(e.target.value)}
+                                autoComplete="email"
+                                className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm"
+                              />
+                            </div>
+                          ) : null}
                           <div className="flex flex-col-reverse gap-2 sm:flex-row">
                             <button
                               type="button"
@@ -311,7 +337,7 @@ export default function AccountPageClient() {
                         <dl className="grid gap-3 text-sm sm:grid-cols-2">
                           <div>
                             <dt className="text-gray-500">Name</dt>
-                            <dd className="font-semibold text-gray-900">{customer.name}</dd>
+                            <dd className="font-semibold text-gray-900">{customer.name || "—"}</dd>
                           </div>
                           <div>
                             <dt className="text-gray-500">Mobile</dt>
@@ -344,7 +370,7 @@ export default function AccountPageClient() {
                           <span className="font-semibold text-gray-900">
                             {customer.phone || "a mobile number"}
                           </span>
-                          .
+                          . Add an email from Edit above to receive order updates by email.
                         </p>
                       ) : (
                         <>

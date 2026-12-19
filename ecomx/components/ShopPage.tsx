@@ -63,7 +63,8 @@ function sortToQuery(sort: SortOption) {
     case "bestseller":
       return { sortBy: "totalSold" as const, sortOrder: "desc" as const };
     default:
-      return { sortBy: "createdAt" as const, sortOrder: "desc" as const };
+      // "Relevance" follows the admin-set display order (unpositioned products last, newest first).
+      return { sortBy: "displayOrder" as const, sortOrder: "asc" as const };
   }
 }
 

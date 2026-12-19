@@ -68,6 +68,8 @@ function statusBadge(status: string) {
   return map[status] ?? "border border-slate-200 bg-slate-100 text-slate-700 dark:border-white/10 dark:bg-white/10 dark:text-slate-200";
 }
 
+const SORT_OPTIONS = [{ label: "Shop order", value: "displayOrder" }];
+
 export default function AdminProductsPage() {
   const router = useRouter();
   const queryClient = useQueryClient();
@@ -78,6 +80,7 @@ export default function AdminProductsPage() {
   const [categoryId, setCategoryId] = useState("");
   const [source, setSource] = useState("");
   const [imageStatus, setImageStatus] = useState("");
+  const [sortKey, setSortKey] = useState("");
   const [finderProduct, setFinderProduct] = useState<ApiProduct | null>(null);
   const [page, setPage] = useState(1);
   const [bulkStatus, setBulkStatus] = useState("");
@@ -108,8 +111,8 @@ export default function AdminProductsPage() {
         : undefined,
     page,
     limit: PAGE_SIZE,
-    sortBy: "createdAt",
-    sortOrder: "desc",
+    sortBy: sortKey === "displayOrder" ? "displayOrder" : "createdAt",
+    sortOrder: sortKey === "displayOrder" ? "asc" : "desc",
   });
 
   const products = data?.products ?? [];
@@ -141,6 +144,11 @@ export default function AdminProductsPage() {
       },
       onImageStatus: (value: string) => {
         setImageStatus(value);
+        setPage(1);
+        selection.clear();
+      },
+      onSort: (value: string) => {
+        setSortKey(value);
         setPage(1);
         selection.clear();
       },
@@ -248,6 +256,13 @@ export default function AdminProductsPage() {
             options: IMAGE_STATUS_OPTIONS,
             onChange: resetPage.onImageStatus,
           },
+          {
+            key: "sort",
+            value: sortKey,
+            placeholder: "Newest first",
+            options: SORT_OPTIONS,
+            onChange: resetPage.onSort,
+          },
         ]}
       >
         <button
@@ -314,6 +329,7 @@ export default function AdminProductsPage() {
               <th className="px-5 py-3 text-left">Brand</th>
               <th className="px-5 py-3 text-left">Price</th>
               <th className="px-5 py-3 text-left">Stock</th>
+              <th className="px-5 py-3 text-left">Display order</th>
               <th className="px-5 py-3 text-left">Status</th>
               <th className="px-5 py-3 text-left">Images</th>
             </tr>
@@ -376,6 +392,9 @@ export default function AdminProductsPage() {
                   <td className={`px-5 py-4 font-medium ${product.isLowStock ? "text-red-600 dark:text-red-400" : ""}`}>
                     {product.stock ?? 0}
                   </td>
+                  <td className="px-5 py-4 text-gray-700">
+                    {product.displayOrder ?? "—"}
+                  </td>
                   <td className="px-5 py-4">
                     <div className="flex flex-wrap items-center gap-1.5">
                       <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium capitalize ${statusBadge(product.status)}`}>
@@ -408,7 +427,7 @@ export default function AdminProductsPage() {
               ))
             ) : (
               <tr>
-                <td colSpan={8} className="py-10 text-center text-gray-400">
+                <td colSpan={9} className="py-10 text-center text-gray-400">
                   No products found
                 </td>
               </tr>

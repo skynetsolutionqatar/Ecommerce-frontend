@@ -390,6 +390,19 @@ function ProductForm({
               onChange={handleChange}
               onBlur={handleBlur}
             />
+            <FormNumberInput
+              label="Display Order (/shop)"
+              name="displayOrder"
+              value={values.displayOrder}
+              placeholder="Not set"
+              min={0}
+              step={1}
+              blockNegative
+              error={errors.displayOrder}
+              touched={touched.displayOrder}
+              onChange={handleChange}
+              onBlur={handleBlur}
+            />
             <FormCheckbox
               label="Track Stock"
               name="trackInventory"

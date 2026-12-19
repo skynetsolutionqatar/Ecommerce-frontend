@@ -12,6 +12,7 @@ const REF_SIZE = 44;
 const REF_GAP = 8;
 const REF_MERGE_STEP = 8;
 const REF_MERGE_OFFSET = 12;
+const ROW_PAD = 8;
 const ORANGE = "#ec6a1c";
 const GREEN = "#78d13b";
 const RED = "#ff5a52";
@@ -148,9 +149,11 @@ export default function OtpVerifyCard({
 
   const mode: ThemeMode = theme === "system" ? (sysDark ? "dark" : "light") : theme;
   const palette = PALETTE[mode];
+  // The row clips overflow, so keep breathing room around the circles; otherwise the
+  // focus scale, spinner ring and glow get cut off and the circles look flattened.
   const { size, gap, pitch, mergeStep, mergeOffset, fontSize, checkSize } = otpRowLayout(
     length,
-    rowInnerWidth
+    rowInnerWidth - ROW_PAD * 2
   );
 
   const run = async (value: string) => {
@@ -213,12 +216,21 @@ export default function OtpVerifyCard({
     channel === "email" ? "email" : channel === "whatsapp" ? "WhatsApp number" : "number";
 
   const title = done ? "Verified successfully" : error ? "Incorrect code" : `Verify your ${subject}`;
-  const sentLine = sentTo ? ` to ${sentTo}` : "";
   const sub = done
     ? `Your ${subject} has been verified`
     : error
       ? errorText || "That code didn't match. Check it and try again."
-      : `Enter the ${length} digit verification code that we've just sent${sentLine}`;
+      : `Enter the ${length} digit verification code that we've just sent${sentTo ? ` to ${sentTo}` : ""}`;
+  // Keep the destination (phone number / email) on one line instead of breaking mid-value.
+  const subContent =
+    !done && !error && sentTo ? (
+      <>
+        Enter the {length} digit verification code that we&apos;ve just sent to{" "}
+        <span style={{ whiteSpace: channel === "email" ? "normal" : "nowrap", fontWeight: 600 }}>{sentTo}</span>
+      </>
+    ) : (
+      sub
+    );
 
   const cells = Array.from({ length }, (_, index) => {
     const digit = code[index] || "";
@@ -389,7 +401,7 @@ export default function OtpVerifyCard({
           key={sub}
           style={{
             margin: "10px auto 0",
-            maxWidth: 230,
+            maxWidth: 260,
             minHeight: 42,
             fontSize: 14.5,
             lineHeight: "21px",
@@ -398,18 +410,20 @@ export default function OtpVerifyCard({
             overflowWrap: "anywhere",
           }}
         >
-          {sub}
+          {subContent}
         </p>
 
         <div
           ref={rowRef}
           style={{
             position: "relative",
-            marginTop: 30,
+            marginTop: 30 - ROW_PAD,
             width: "100%",
             maxWidth: "100%",
+            boxSizing: "border-box",
+            padding: ROW_PAD,
             overflow: "hidden",
-            height: size,
+            height: size + ROW_PAD * 2,
             display: "flex",
             justifyContent: "center",
             alignItems: "center",

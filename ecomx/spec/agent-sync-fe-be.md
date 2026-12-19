@@ -30,6 +30,22 @@ Backend mirror of this doc: `Ecommerce-Backend/store/spec/agent-sync-fe-be.md` (
 
 ---
 
+## Product display order (/shop default order) — FE + BE contract
+
+- **BE:** `Product.displayOrder` (Number, `null`/missing = not positioned, 0–100000, validated on create/update). `GET /products?sortBy=displayOrder` (`sortOrder` defaults to `asc`): positioned products first by number, unpositioned after, newest first within ties. Existing products need no migration.
+- **FE:** edited **only** in the admin product form (`Display Order (/shop)`, `lib/admin/product-form.ts`; empty sends `null` to clear). The admin list shows it read-only; the toolbar filter "Shop order" sorts by it (default stays newest first). `/shop` default "Relevance" (desktop `ShopPage.tsx` and mobile `mobileSortToQuery`) uses `sortBy=displayOrder&sortOrder=asc`; other sort options are unchanged.
+- Deploy BE before FE (an old BE ignores the unknown sort and falls back to `createdAt`).
+
+## Phone / WhatsApp OTP accounts — no placeholder email or name — FE + BE contract
+
+- **BE:** `loginWithVerifiedPhone` (used by MSG91 and WhatsApp OTP verify) no longer creates `<digits>@<slug>.phone.local` or `Customer 1234`. New phone customers have **no `email` field** and `name: ""` unless the client sent a name. `Customer.name`/`email` are not required; the `{ tenantId, email }` unique index is **partial** (`email` is a string). **Existing databases need `scripts/migrate-customer-email-index.js --apply` (dry run by default; back up first; check the printed DB name) before deploying this code.** Legacy `.phone.local` customers are untouched; auth responses return their email as `""`.
+- **Profile:** `PATCH /customers/profile` accepts `email` only to **add** one when the account has none (or only a legacy placeholder): format-checked, unique per tenant, saved with `isEmailVerified=false`. Changing an existing real email is still rejected (400).
+- **FE:** `isPhoneOnlyAccountEmail` (`lib/auth-utils.ts`) is true for empty and `.phone.local` emails. The account page shows an optional Email field in Edit for those accounts and falls back to "—"/"User" for a blank name. `ApiCustomer.email` can be empty at runtime.
+
+## OTP modal UI (`components/auth/OtpVerifyCard.tsx`)
+
+- The destination (phone/WhatsApp number) is kept on one line (`nowrap`; emails may wrap). The circle row has `ROW_PAD` padding because the row clips overflow (focus scale, spinner ring and glow were being cut off). Keep that padding if you resize the row.
+
 ## Content pages (fixed CMS)
 
 - Fixed slugs: `faq`, `terms-and-conditions`, `cancellation-policy`, `cookie-policy` (`contentPage.defaults.js` / FE `FIXED_CONTENT_PAGE_RESOURCES`).

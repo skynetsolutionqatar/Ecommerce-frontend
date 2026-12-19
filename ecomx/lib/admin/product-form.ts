@@ -24,6 +24,7 @@ export type ProductFormValues = {
   images: string;
   stock: number | "";
   lowStockAlert: number | "";
+  displayOrder: number | "";
   trackInventory: boolean;
   isFreeShipping: boolean;
   weight: number | "";
@@ -61,6 +62,7 @@ export const defaultProductFormValues: ProductFormValues = {
   images: "",
   stock: "",
   lowStockAlert: "",
+  displayOrder: "",
   trackInventory: true,
   isFreeShipping: false,
   weight: "",
@@ -107,6 +109,13 @@ export const productValidationSchema = Yup.object({
     .transform((value, original) => (original === "" ? undefined : value)),
   stock: positiveNumberOptional,
   lowStockAlert: positiveNumberOptional,
+  displayOrder: Yup.number()
+    .typeError("Must be a number")
+    .integer("Must be a whole number")
+    .min(0, "Cannot be negative")
+    .max(100000, "Cannot exceed 100000")
+    .nullable()
+    .transform((value, original) => (original === "" ? undefined : value)),
   weight: positiveNumberOptional,
   length: positiveNumberOptional,
   width: positiveNumberOptional,
@@ -255,6 +264,7 @@ export function toProductFormValues(product?: ApiProduct): ProductFormValues {
     images: formatImagesField(product.images),
     stock: product.stock ?? "",
     lowStockAlert: product.lowStockAlert ?? "",
+    displayOrder: product.displayOrder ?? "",
     trackInventory: product.trackInventory ?? true,
     isFreeShipping: product.isFreeShipping ?? false,
     weight: product.dimensions?.weight ?? "",
@@ -309,6 +319,8 @@ export function toCreateProductPayload(values: ProductFormValues): CreateProduct
     images: imageUrls,
     stock: toOptionalNumber(values.stock),
     lowStockAlert: toOptionalNumber(values.lowStockAlert),
+    // null (not undefined) so clearing the field removes the product's shop position
+    displayOrder: values.displayOrder === "" ? null : Number(values.displayOrder),
     trackInventory: values.trackInventory,
     isFreeShipping: values.isFreeShipping,
     dimensions,

@@ -16,3 +16,9 @@ Backend copy: `Ecommerce-Backend/store/spec/agent-sync-fe-be.md`.
 Mobile UI: use `mobile-chrome-*` / `mobile-glass-*` on phone layouts; verify **light and dark** after chrome changes.
 
 **Admin panel** (`app/(admin)/admin`, `admin-globals.css`): sidebar width is toggled only via `useUiStore.sidebarCollapsed` on `components/admin/main/Sidebar.tsx` (no hover-expand — avoids layout shake). Theme toggle uses `runAdminThemeTransition` (CSS token cross-fade, not `startViewTransition`).
+
+**Recent cross-repo behavior (details in `spec/agent-sync-fe-be.md`):**
+- `/shop` default order = admin-set product `displayOrder` (edited only in the admin product form; list shows it read-only).
+- Phone/WhatsApp OTP sign-ups have no email and no default name; customers add them in profile (`isPhoneOnlyAccountEmail` treats empty as phone-only). Backend needs the email-index migration before deploy.
+- `OtpVerifyCard` keeps the number on one line and pads its circle row (the row clips overflow).
+- Before any task, read both `CLAUDE.md` and this file; workspace-wide rules live in `/Users/junairpt/SKYNET/CLAUDE.md` (not in git).

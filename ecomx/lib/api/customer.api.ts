@@ -12,7 +12,7 @@ export type CustomerAddressPayload = Omit<CustomerAddress, "_id">;
 export const customerApi = {
   getProfile: () => apiGet<{ customer: ApiCustomer }>("/customers/profile"),
 
-  updateProfile: (payload: Pick<UpdateCustomerPayload, "name" | "phone">) =>
+  updateProfile: (payload: Pick<UpdateCustomerPayload, "name" | "phone" | "email">) =>
     apiPatch<{ customer: ApiCustomer }>("/customers/profile", payload),
 
   getAddresses: () =>

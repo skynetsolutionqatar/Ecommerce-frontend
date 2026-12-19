@@ -67,6 +67,8 @@ export interface ApiProduct {
   /** Set when created via admin Excel bulk import */
   bulkImported?: boolean;
   isFeatured?: boolean;
+  /** Position in the /shop default order (lower first); null/absent = not positioned. */
+  displayOrder?: number | null;
   isDigital?: boolean;
   quoteOnly?: boolean;
   details?: { label: string; value: string }[];
@@ -103,7 +105,7 @@ export interface ProductQueryParams extends PaginationParams {
   brand?: string;
   sku?: string;
   tags?: string | string[];
-  sortBy?: "price" | "name" | "createdAt" | "totalSold" | "averageRating";
+  sortBy?: "price" | "name" | "createdAt" | "totalSold" | "averageRating" | "displayOrder";
   /** Catalog text search (backend query param). */
   search?: string;
 }
@@ -140,6 +142,8 @@ export interface CreateProductPayload {
   dimensions?: ProductDimensions;
   status?: ProductStatus;
   isFeatured?: boolean;
+  /** Position in the /shop default order (lower first); null/absent = not positioned. */
+  displayOrder?: number | null;
   isDigital?: boolean;
   quoteOnly?: boolean;
   details?: { label: string; value: string }[];
