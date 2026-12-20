@@ -21,10 +21,10 @@ interface HomeScrollProductCardProps {
 }
 
 function StarRating({ rating, reviews }: { rating: number; reviews: number }) {
-  if (rating <= 0 && reviews <= 0) return null;
+  if (rating <= 0 && reviews <= 0) return <div className="mb-1 h-3.5 md:h-2.5" aria-hidden />;
 
   return (
-    <div className="mb-1 flex items-center gap-1">
+    <div className="mb-1 flex h-3.5 items-center gap-1 md:h-2.5">
       <div className="flex items-center gap-0.5">
         {[1, 2, 3, 4, 5].map((i) => (
           <svg
@@ -152,13 +152,13 @@ export default function HomeScrollProductCard({
       </div>
 
       <div className="flex flex-1 flex-col px-2.5 pt-2 pb-2.5">
-        {showBrand && product.brand ? (
-          <div className={`mb-0.5 ${type.eyebrow} text-[9px] md:text-[7.5px] tracking-widest text-gray-600 uppercase`}>
-            {product.brand}
+        {showBrand ? (
+          <div className={`mb-0.5 h-[1.2em] truncate ${type.eyebrow} text-[9px] md:text-[7.5px] tracking-widest text-gray-600 uppercase`}>
+            {product.brand || "\u00A0"}
           </div>
         ) : null}
 
-        <div className="mb-1 line-clamp-2 font-sans text-[13px] md:text-[11.5px] font-semibold leading-snug text-gray-800">
+        <div className="mb-1 line-clamp-2 min-h-[2.75em] font-sans text-[13px] md:text-[11.5px] font-semibold leading-snug text-gray-800">
           {product.name}
         </div>
 
@@ -168,16 +168,18 @@ export default function HomeScrollProductCard({
           {formatPrice(product.price)}
         </div>
 
-        {compareAt && compareAt > product.price ? (
-          <div className="flex items-center gap-1.5">
-            <span className={`${type.price} text-[11px] md:text-[10px] text-gray-500 line-through`}>
-              {formatPrice(compareAt)}
-            </span>
-            {discount ? (
-              <span className="font-label text-[11px] md:text-[9.5px] font-bold text-emerald-700">{discount}% off</span>
-            ) : null}
-          </div>
-        ) : null}
+        <div className="flex min-h-[1.5em] items-center gap-1.5">
+          {compareAt && compareAt > product.price ? (
+            <>
+              <span className={`${type.price} text-[11px] md:text-[10px] text-gray-500 line-through`}>
+                {formatPrice(compareAt)}
+              </span>
+              {discount ? (
+                <span className="font-label text-[11px] md:text-[9.5px] font-bold text-emerald-700">{discount}% off</span>
+              ) : null}
+            </>
+          ) : null}
+        </div>
       </div>
     </motion.div>
   );

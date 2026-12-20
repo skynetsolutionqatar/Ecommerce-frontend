@@ -91,8 +91,8 @@ export default function RelatedProductsSection({
                   </button>
                 </div>
                 <div className="flex flex-1 flex-col px-2.5 pt-2 pb-2.5">
-                  <div className="mb-0.5 text-[10px] md:text-[8px] font-bold uppercase tracking-widest text-gray-400">
-                    {p.brand}
+                  <div className="mb-0.5 h-[1.2em] truncate text-[10px] md:text-[8px] font-bold uppercase tracking-widest text-gray-400">
+                    {p.brand || "\u00A0"}
                   </div>
                   <div className="mb-1 flex items-center gap-px">
                     {[1, 2, 3, 4, 5].map((s) => (
@@ -119,7 +119,7 @@ export default function RelatedProductsSection({
                     onClick={() => onProductClick(p)}
                     className="mb-1 cursor-pointer border-0 bg-transparent text-left"
                   >
-                    <span className="line-clamp-2 text-[12px] md:text-[11px] font-semibold leading-snug text-gray-800">
+                    <span className="line-clamp-2 min-h-[2.75em] text-[12px] md:text-[11px] font-semibold leading-snug text-gray-800">
                       {p.name}
                     </span>
                   </button>
@@ -131,12 +131,10 @@ export default function RelatedProductsSection({
                   <div className="text-[13px] font-extrabold text-gray-900">
                     {fmt(p.price)}
                   </div>
-                  {p.originalPrice ? (
-                    <div className="text-[11px] md:text-[10px] text-gray-400 line-through">
-                      {fmt(p.originalPrice)}
-                    </div>
-                  ) : null}
-                  <div className="mt-2 flex items-center gap-1">
+                  <div className="min-h-[1.4em] text-[11px] md:text-[10px] text-gray-400 line-through">
+                    {p.originalPrice ? fmt(p.originalPrice) : "\u00A0"}
+                  </div>
+                  <div className="mt-auto flex items-center gap-1 pt-2">
                     <button
                       type="button"
                       onClick={() =>

@@ -55,17 +55,13 @@ export default function MobileHomeDealCard({
       </div>
       <div className="space-y-0.5 px-2 pb-2.5">
         <p className="line-clamp-2 h-[30px] text-[11px] leading-[15px] text-gray-800">{product.name}</p>
-        <div className="flex flex-wrap items-baseline gap-x-1">
-          <span className="text-[13px] font-extrabold text-gray-900">{formatPrice(product.price)}</span>
-          {product.compareAtPrice != null && product.compareAtPrice > product.price ? (
-            <span className="text-[10px] text-gray-400 line-through">
-              {formatPrice(product.compareAtPrice)}
-            </span>
-          ) : null}
-        </div>
-        {unit ? (
-          <p className="line-clamp-1 h-[14px] text-[10px] leading-[14px] text-gray-400">{unit}</p>
-        ) : null}
+        <div className="truncate text-[13px] font-extrabold leading-[18px] text-gray-900">{formatPrice(product.price)}</div>
+        <p className="h-[14px] truncate text-[10px] leading-[14px] text-gray-400 line-through">
+          {product.compareAtPrice != null && product.compareAtPrice > product.price
+            ? formatPrice(product.compareAtPrice)
+            : "\u00A0"}
+        </p>
+        <p className="line-clamp-1 h-[14px] text-[10px] leading-[14px] text-gray-400">{unit || "\u00A0"}</p>
       </div>
     </button>
   );

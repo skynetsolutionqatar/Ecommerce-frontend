@@ -268,13 +268,13 @@ export default function StoreProductCard({
       </div>
 
       <div className="flex flex-1 flex-col border-t border-gray-100 p-3">
-        {categoryName ? (
-          <p className="mb-1 text-[12px] md:text-[10px] font-semibold uppercase tracking-wide text-gray-400">{categoryName}</p>
-        ) : null}
+        <p className="mb-1 h-[1.25em] truncate text-[12px] md:text-[10px] font-semibold uppercase leading-tight tracking-wide text-gray-400">
+          {categoryName || "\u00A0"}
+        </p>
 
-        <h3 className="mb-1 line-clamp-2 text-[13px] font-semibold leading-snug text-gray-900">{product.name}</h3>
+        <h3 className="mb-1 line-clamp-2 min-h-[2.75em] text-[13px] font-semibold leading-snug text-gray-900">{product.name}</h3>
 
-        <p className="mb-2 text-[12px] md:text-[11px] text-gray-500">{product.sku ?? product.slug}</p>
+        <p className="mb-2 h-[1.25em] truncate text-[12px] md:text-[11px] leading-tight text-gray-500">{product.sku || "\u00A0"}</p>
 
         <div className="mb-2 flex flex-wrap items-center gap-2">
           <span className="text-[15px] font-bold text-gray-900">{priceText}</span>
