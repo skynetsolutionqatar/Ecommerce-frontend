@@ -3,7 +3,7 @@
 import { type } from "@/lib/theme";
 
 const MARQUEE_ITEMS = [
-  { icon: "🖥️", text: "Qatar VAT Compliant" },
+  { icon: "🖥️", text: "Local Support in Qatar" },
   { icon: "📊", text: "atACC ERP Integration" },
   { icon: "🔒", text: "Secure POS Software" },
   { icon: "🌐", text: "Cloud-Based Backup" },

@@ -342,7 +342,7 @@ export const HERO_SLIDER_SLIDES = [
     eyebrow: "FEATURED PRINTER",
     title: "Premium Printing\nSolutions",
     sub: "Complete POS and printing bundles for modern Qatar businesses.",
-    note: "*Qatar VAT compliant",
+    note: "",
     cta: "Explore Range",
     img: heroImage("premium-printer"),
   },

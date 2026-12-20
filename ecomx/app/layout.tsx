@@ -33,7 +33,7 @@ export const viewport: Viewport = {
 
 export const metadata: Metadata = {
   title: `${client.name} — POS & IT Hardware Store Qatar`,
-  description: "Shop POS systems, printers, scanners, and atACC ERP solutions from Skynet Solution Qatar. Qatar VAT certified. Free installation.",
+  description: "Shop POS systems, printers, scanners, and atACC ERP solutions from Skynet Solution Qatar. Free installation.",
   keywords: "POS Qatar, Skynet, atACC ERP, thermal printer, barcode scanner, Doha",
   applicationName: client.name,
   formatDetection: {

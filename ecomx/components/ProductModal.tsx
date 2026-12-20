@@ -188,7 +188,7 @@ export default function ProductModal({ product, onClose, onAddToCart, onWishlist
           </div>
 
           <div className="flex gap-5 border-t border-border pt-4">
-            {[["🚚", "Free installation"], ["↩️", "1-year warranty"], ["🌱", "Qatar VAT certified"]].map(([icon, text]) => (
+            {[["🚚", "Free installation"], ["↩️", "1-year warranty"], ["🌱", "Local support in Qatar"]].map(([icon, text]) => (
               <div key={text} className="flex items-center gap-1.5 text-xs text-muted">
                 <span>{icon}</span> {text}
               </div>

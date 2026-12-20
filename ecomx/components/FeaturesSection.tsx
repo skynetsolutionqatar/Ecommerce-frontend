@@ -3,7 +3,7 @@ import * as Icons from "./Icons";
 import { tw, type } from "@/lib/theme";
 
 const FEATURES = [
-  { icon: <Icons.Shield />, title: "Qatar VAT Certified", desc: "All hardware and software solutions are fully Qatar VAT compliant. Generate VAT returns in minutes — not days." },
+  { icon: <Icons.Shield />, title: "Local Support in Qatar", desc: "Hardware and software backed by a local team in Doha, from setup and training to service after the sale." },
   { icon: <Icons.Zap />, title: "24/7 Technical Support", desc: "Our local Doha-based support team is available 24/7 for hardware service, software issues, and emergency replacements." },
   { icon: <Icons.Package />, title: "Same-Day Delivery", desc: "Products in stock are dispatched within 4 hours in Doha. Installation service available on the same day." },
   { icon: <Icons.Recycle />, title: "1-Year Hardware Warranty", desc: "All POS hardware comes with a full 1-year parts and labour warranty, serviced in Qatar by certified engineers." },

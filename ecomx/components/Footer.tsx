@@ -165,10 +165,10 @@ export default function Footer() {
               <li className="flex items-start gap-2 text-[13px] md:text-[11.5px] text-white/50">
                 <Mail className="mt-0.5 h-3.5 w-3.5 shrink-0 text-white/40" />
                 <a
-                  href="mailto:info@skynetintegration.com"
+                  href="mailto:info@skynetqatar.com"
                   className="no-underline text-white/50 transition-colors hover:text-white"
                 >
-                  info@skynetintegration.com
+                  info@skynetqatar.com
                 </a>
               </li>
               <li className="flex items-start gap-2 text-[13px] md:text-[11.5px] text-white/50">
@@ -186,7 +186,7 @@ export default function Footer() {
         <div className="flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-white/8 py-2.5">
           {[
             { icon: Lock, text: "Secure checkout" },
-            { icon: ShieldCheck, text: "Qatar VAT certified" },
+            { icon: ShieldCheck, text: "Local support in Qatar" },
             { icon: BadgeCheck, text: "Trusted supplier" },
           ].map(({ icon: Icon, text }) => (
             <span key={text} className="flex items-center gap-1.5 text-[12px] md:text-[10px] text-white/30">

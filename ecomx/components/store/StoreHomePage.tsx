@@ -228,7 +228,7 @@ export default function StoreHomePage() {
                 MEGA SALE — Up to 50% OFF
               </div>
               <div className="mt-2 font-label text-[12px] text-slate-300/60">
-                Free installation on all POS systems · Qatar VAT Compliant
+                Free installation on all POS systems
               </div>
               <div
                 className="mt-4 inline-flex items-center gap-2 rounded-lg px-6 py-2.5 font-label text-[13px] font-bold text-white transition-all hover:opacity-90"
