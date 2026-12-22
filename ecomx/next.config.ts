@@ -38,6 +38,8 @@ const googleFontsFileSrc = "https://fonts.gstatic.com";
 const firebaseConnectSrc =
   "https://fcmregistrations.googleapis.com https://firebaseinstallations.googleapis.com https://firebase.googleapis.com https://www.googleapis.com https://www.gstatic.com";
 const firebaseScriptSrc = "https://www.gstatic.com";
+/** Mapbox GL JS (styles, tiles, fonts) and Search Box API; events = Mapbox map-load telemetry. */
+const mapboxConnectSrc = "https://api.mapbox.com https://events.mapbox.com";
 
 const contentSecurityPolicy = [
   "default-src 'self'",
@@ -46,10 +48,10 @@ const contentSecurityPolicy = [
   `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' ${googleIdentitySrc} ${msg91ScriptSrc} ${captchaSrc} ${hcaptchaSrc} ${firebaseScriptSrc}${isDev ? " 'unsafe-eval'" : ""}`,
   // Tailwind/framer-motion/react-pdf all emit inline style attributes.
   `style-src 'self' 'unsafe-inline' ${googleIdentitySrc} ${captchaSrc} ${hcaptchaSrc} ${googleFontsStyleSrc}`,
-  // Remote product images (Cloudinary/Unsplash) and OpenStreetMap tiles.
+  // Remote product images (Cloudinary/Unsplash) and Mapbox tiles.
   "img-src 'self' data: blob: https:",
   `font-src 'self' data: ${googleFontsFileSrc}`,
-  `connect-src 'self' ${apiOrigin} ${socketOrigin} ${googleIdentitySrc} https://oauth2.googleapis.com ${msg91ConnectSrc} ${captchaSrc} ${hcaptchaSrc} ${firebaseConnectSrc}${isDev ? " ws: wss:" : ""}`,
+  `connect-src 'self' ${apiOrigin} ${socketOrigin} ${googleIdentitySrc} https://oauth2.googleapis.com ${msg91ConnectSrc} ${captchaSrc} ${hcaptchaSrc} ${firebaseConnectSrc} ${mapboxConnectSrc}${isDev ? " ws: wss:" : ""}`,
   "worker-src 'self' blob:",
   "media-src 'self' data: blob:",
   "manifest-src 'self'",
