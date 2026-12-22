@@ -14,7 +14,7 @@ import { notifyDeliveryAreaLabelChanged } from "@/lib/store/delivery-area-store"
 import { useValidateLocationMutation } from "@/hooks/useLocations";
 import { DEFAULT_COUNTRY_ID } from "@/types/location.types";
 import type { LocationValidationResult } from "@/types/location.types";
-import { formatAreaSearchLabel } from "@/components/store/LocationAreaSearchInput";
+import { formatAreaSearchLabel } from "@/lib/store/location-label";
 import PlaceSearchInput, { type PickedPlace } from "@/components/store/PlaceSearchInput";
 
 const DeliveryMapPicker = dynamic(

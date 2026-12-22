@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
-import { formatAreaSearchLabel } from "@/components/store/LocationAreaSearchInput";
+import { formatAreaSearchLabel } from "@/lib/store/location-label";
 import PlaceSearchInput, { type PickedPlace } from "@/components/store/PlaceSearchInput";
 import { Colors, tw } from "@/lib/theme";
 import { showError } from "@/lib/toast";

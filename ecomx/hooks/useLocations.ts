@@ -7,7 +7,6 @@ import {
   fetchDeliverableAreas,
   fetchDistricts,
   validateLocation,
-  checkDelivery,
 } from "@/lib/api/location.api";
 import { DEFAULT_COUNTRY_ID } from "@/types/location.types";
 
@@ -63,19 +62,5 @@ export function useValidateLocationMutation() {
       countryId?: string;
       subtotal?: number;
     }) => validateLocation(lat, lng, districtId, countryId, subtotal),
-  });
-}
-
-export function useCheckDeliveryMutation() {
-  return useMutation({
-    mutationFn: ({
-      countryId,
-      q,
-      subtotal,
-    }: {
-      countryId: string;
-      q: string;
-      subtotal?: number;
-    }) => checkDelivery(countryId, q, subtotal),
   });
 }

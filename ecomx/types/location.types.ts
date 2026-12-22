@@ -21,15 +21,6 @@ export interface ApiDeliverableArea extends ApiArea {
   districtName: string;
 }
 
-export interface ApiAreaSearchResult {
-  _id: string;
-  name: string;
-  districtId: string;
-  lat: number;
-  lng: number;
-  districtName?: string;
-}
-
 export interface LocationValidationResult {
   deliverable: boolean;
   message: string;

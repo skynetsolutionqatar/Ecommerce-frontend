@@ -1,5 +1,5 @@
 import type { CheckoutFormData } from "@/components/CheckoutPage";
-import { formatAreaSearchLabel } from "@/components/store/LocationAreaSearchInput";
+import { formatAreaSearchLabel } from "@/lib/store/location-label";
 import { DEFAULT_COUNTRY_ID } from "@/types/location.types";
 import type { CustomerAddress } from "@/types/customer.types";
 import { normalizeRegisterPhone, sanitizeQatarPhoneInput } from "@/lib/utils";

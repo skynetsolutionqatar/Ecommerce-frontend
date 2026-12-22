@@ -41,7 +41,7 @@ import {
   PIN_LOCATION_REQUIRED,
   QATAR_ONLY_LOCATION_ERROR,
 } from "@/types/location.types";
-import { formatAreaSearchLabel } from "@/components/store/LocationAreaSearchInput";
+import { formatAreaSearchLabel } from "@/lib/store/location-label";
 import PlaceSearchInput, { type PickedPlace } from "@/components/store/PlaceSearchInput";
 import {
   formatPrice,
