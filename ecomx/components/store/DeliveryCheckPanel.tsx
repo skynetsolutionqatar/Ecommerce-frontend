@@ -12,7 +12,7 @@ import {
 } from "@/lib/store/checkout-address-cache";
 import { notifyDeliveryAreaLabelChanged } from "@/lib/store/delivery-area-store";
 import { useValidateLocationMutation } from "@/hooks/useLocations";
-import { DEFAULT_COUNTRY_ID } from "@/types/location.types";
+import { CHOOSE_SUGGESTION_OR_PIN, DEFAULT_COUNTRY_ID } from "@/types/location.types";
 import type { LocationValidationResult } from "@/types/location.types";
 import { formatAreaSearchLabel } from "@/lib/store/location-label";
 import PlaceSearchInput, { type PickedPlace } from "@/components/store/PlaceSearchInput";
@@ -141,7 +141,7 @@ export default function DeliveryCheckPanel({
       }
 
       setIsDeliverable(false);
-      setMessage("Choose a suggestion or pick a point on the map.");
+      setMessage(CHOOSE_SUGGESTION_OR_PIN);
     } catch {
       setIsDeliverable(false);
       setMessage("Could not verify delivery. Please try again.");

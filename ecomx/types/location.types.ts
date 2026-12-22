@@ -42,6 +42,9 @@ export const QATAR_ONLY_LOCATION_ERROR =
 /** Shown when an address has no map pin; orders need the pinned point. */
 export const PIN_LOCATION_REQUIRED = "Pin your exact delivery location to continue.";
 
+/** Typed text resolves nothing by itself: the customer must pick a suggestion or pin. */
+export const CHOOSE_SUGGESTION_OR_PIN = "Choose a suggestion or pick a point on the map.";
+
 export const MAP_DEFAULT_CENTER = { lat: 25.2854, lng: 51.531 };
 
 export const DISTRICT_MAP_CENTERS: Record<string, { lat: number; lng: number; zoom: number }> = {

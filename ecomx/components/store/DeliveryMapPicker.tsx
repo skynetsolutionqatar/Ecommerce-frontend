@@ -52,6 +52,8 @@ export default function DeliveryMapPicker({
   const pinRef = useRef<Marker | null>(null);
   const storeMarkerRef = useRef<Marker | null>(null);
   const justDraggedRef = useRef(false);
+  // isStyleLoaded() is also false while tiles load, so track the style itself.
+  const styleReadyRef = useRef(false);
   // Parents build `storeOrigin` inline, so track its values, not the object.
   const originLat = storeOrigin?.lat;
   const originLng = storeOrigin?.lng;
@@ -187,7 +189,10 @@ export default function DeliveryMapPicker({
           map.on("load", () => {
             loaded = true;
           });
-          map.on("style.load", () => syncStoreLayers(map));
+          map.on("style.load", () => {
+          styleReadyRef.current = true;
+          syncStoreLayers(map);
+        });
           map.on("click", (e) => {
             // Releasing a dragged pin also fires a map click; dragend already reported it.
             if (justDraggedRef.current) return;
@@ -223,6 +228,7 @@ export default function DeliveryMapPicker({
       mapRef.current?.remove();
       mapRef.current = null;
       libRef.current = null;
+      styleReadyRef.current = false;
     };
   }, []);
 
@@ -240,7 +246,8 @@ export default function DeliveryMapPicker({
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
-    if (map.isStyleLoaded()) syncStoreLayers(map);
+    // Before style.load the handler there adds the layers from originRef.
+    if (styleReadyRef.current) syncStoreLayers(map);
     if (originRef.current && positionRef.current.lat == null) {
       map.jumpTo({ center: [originRef.current.lng, originRef.current.lat], zoom: 11 });
     }
@@ -257,7 +264,14 @@ export default function DeliveryMapPicker({
   const switchStyle = (key: MapStyleKey) => {
     if (key === styleKey) return;
     setStyleKey(key);
-    mapRef.current?.setStyle(MAPBOX_STYLES[key]);
+    styleReadyRef.current = false;
+    // diff: false guarantees style.load, which re-adds the radius circle.
+    // The two font fields are required by the typings; these are mapbox-gl's own defaults.
+    mapRef.current?.setStyle(MAPBOX_STYLES[key], {
+      diff: false,
+      localFontFamily: undefined,
+      localIdeographFontFamily: "sans-serif",
+    });
   };
 
   if (failed) {

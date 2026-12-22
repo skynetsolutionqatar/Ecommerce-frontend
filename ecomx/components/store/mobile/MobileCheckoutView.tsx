@@ -4,6 +4,7 @@ import dynamic from "next/dynamic";
 import { ChevronLeft, Lock } from "lucide-react";
 import StoreImage from "@/components/StoreImage";
 import PlaceSearchInput, { type PickedPlace } from "@/components/store/PlaceSearchInput";
+import { CHOOSE_SUGGESTION_OR_PIN } from "@/types/location.types";
 import { productImageSurfaceClass } from "@/lib/store/product-image-utils";
 import { formatPrice, sanitizeQatarPhoneInput } from "@/lib/utils";
 import type { CartItem } from "@/lib/types";
@@ -218,6 +219,8 @@ export default function MobileCheckoutView({
               <span className="mt-1 block text-xs font-semibold text-emerald-700">{deliveryMessage}</span>
             ) : errors.areaId ? (
               <span className="mt-1 block text-xs font-medium text-red-600">{errors.areaId}</span>
+            ) : mapLat == null && locationQuery.trim() ? (
+              <span className="mt-1 block text-xs text-gray-500">{CHOOSE_SUGGESTION_OR_PIN}</span>
             ) : null}
           </label>
           <button type="button" onClick={onToggleMap} className="self-start border-0 bg-transparent text-xs font-semibold text-[#0a255d]">

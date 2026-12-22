@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { SearchBox } from "@mapbox/search-js-react";
 import { getMapboxToken } from "@/lib/store/mapbox-config";
 import { buildSearchBoxOptions, coordsFromRetrieve } from "@/lib/store/mapbox-geo";
@@ -24,6 +25,8 @@ export default function PlaceSearchInputClient({
   className = "",
 }: PlaceSearchInputProps) {
   const token = getMapboxToken();
+  // A revoked or URL-restricted pk. token fails every request; the widget only hides its list.
+  const [searchFailed, setSearchFailed] = useState(false);
 
   if (!token) {
     return (
@@ -47,11 +50,18 @@ export default function PlaceSearchInputClient({
         value={value}
         onChange={onChange}
         onClear={onClear}
+        onSuggest={() => setSearchFailed(false)}
+        onSuggestError={() => setSearchFailed(true)}
         onRetrieve={(res) => {
           const place = coordsFromRetrieve(res);
           if (place) onPick(place);
         }}
       />
+      {searchFailed ? (
+        <p role="status" className="mt-1 text-xs text-red-600">
+          {SEARCH_UNAVAILABLE}
+        </p>
+      ) : null}
     </div>
   );
 }

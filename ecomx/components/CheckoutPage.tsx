@@ -17,6 +17,7 @@ import { getCurrentCoords } from "@/lib/geolocation";
 import {
   clearDeliverySelection,
   hasVerifiedDeliverySelection,
+  restoredDeliveryStatus,
   loadCheckoutProgress,
   saveCheckoutAddress,
   saveCheckoutProgress,
@@ -38,6 +39,7 @@ import { useCountries, useValidateLocationMutation } from "@/hooks/useLocations"
 import { usePublicDeliverySettings } from "@/hooks/useDeliverySettings";
 import {
   DEFAULT_COUNTRY_ID,
+  CHOOSE_SUGGESTION_OR_PIN,
   PIN_LOCATION_REQUIRED,
   QATAR_ONLY_LOCATION_ERROR,
 } from "@/types/location.types";
@@ -486,7 +488,9 @@ export default function CheckoutPage({
         setSelectedSavedAddressId(progress.savedAddressId);
       }
       if (progress.deliveryStatus) {
-        setDeliveryStatus(progress.deliveryStatus);
+        const restored = restoredDeliveryStatus(cached, progress.deliveryStatus);
+        setDeliveryStatus(restored);
+        if (restored?.message === PIN_LOCATION_REQUIRED) setShowMap(true);
       } else {
         const label = formatLocationLabel(cached.areaName, cached.districtName);
         if (hasVerifiedDeliverySelection(cached) && label) {
@@ -556,7 +560,9 @@ export default function CheckoutPage({
           phone: toCheckoutPhoneDigits(progress.form.phone || prev.phone),
         }));
         if (progress.locationQuery) setLocationQuery(progress.locationQuery);
-        if (progress.deliveryStatus) setDeliveryStatus(progress.deliveryStatus);
+        if (progress.deliveryStatus) {
+          setDeliveryStatus(restoredDeliveryStatus(progress.form, progress.deliveryStatus));
+        }
         if (progress.savedAddressId) setSelectedSavedAddressId(progress.savedAddressId);
         if (progress.step >= 1 && progress.step <= 3) setStep(progress.step);
       }
@@ -1220,6 +1226,8 @@ export default function CheckoutPage({
                     </p>
                   ) : errors.areaId ? (
                     <p className="mt-1 text-sm md:text-xs text-red-600">{errors.areaId}</p>
+                  ) : form.mapLat == null && locationQuery.trim() ? (
+                    <p className="mt-1 text-sm md:text-xs text-muted">{CHOOSE_SUGGESTION_OR_PIN}</p>
                   ) : null}
                   <button
                     type="button"

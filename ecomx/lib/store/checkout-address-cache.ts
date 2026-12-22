@@ -1,6 +1,6 @@
 import { STORAGE_KEYS } from "@/lib/Constant";
 import type { CheckoutFormData } from "@/components/CheckoutPage";
-import { DEFAULT_COUNTRY_ID } from "@/types/location.types";
+import { DEFAULT_COUNTRY_ID, PIN_LOCATION_REQUIRED } from "@/types/location.types";
 import type { LocationValidationResult } from "@/types/location.types";
 
 const EMPTY_FORM: CheckoutFormData = {
@@ -192,12 +192,32 @@ export function hasVerifiedDeliverySelection(
   return cached.mapLat != null && cached.mapLng != null;
 }
 
+type PinFields = Pick<CheckoutFormData, "districtId" | "areaId" | "mapLat" | "mapLng">;
+
+/**
+ * A cached status from before pins were required can say "deliverable" with no pin.
+ * Restore it as the pin prompt so checkout explains why Continue is disabled.
+ */
+export function restoredDeliveryStatus<S extends { deliverable: boolean; message: string }>(
+  form: PinFields,
+  status: S | null
+): S | null {
+  if (!status || hasVerifiedDeliverySelection(form)) return status;
+  return { ...status, deliverable: false, message: PIN_LOCATION_REQUIRED };
+}
+
+/** A saved selection is verified only with a pin the backend did not reject. */
+export function isSavedDeliveryVerified(progress: {
+  form: PinFields;
+  deliveryStatus: { deliverable: boolean } | null;
+}): boolean {
+  return hasVerifiedDeliverySelection(progress.form) && progress.deliveryStatus?.deliverable !== false;
+}
+
 /** Saved delivery area from product/cart sheet or checkout — do not re-prompt when true. */
 export function hasSavedDeliveryArea(): boolean {
   const progress = loadCheckoutProgress();
-  if (!progress) return false;
-  if (progress.deliveryStatus?.deliverable === true) return true;
-  return hasVerifiedDeliverySelection(progress.form);
+  return progress ? isSavedDeliveryVerified(progress) : false;
 }
 
 function formatSavedAreaLabel(form: CheckoutFormData, locationQuery?: string): string {
@@ -223,13 +243,14 @@ export function readDeliveryAreaPanelSnapshot(): {
   }
   const { form, deliveryStatus, locationQuery } = progress;
   const query = formatSavedAreaLabel(form, locationQuery);
+  const status = restoredDeliveryStatus(form, deliveryStatus);
   const verified = hasVerifiedDeliverySelection(form);
   return {
     query,
     mapLat: form.mapLat ?? null,
     mapLng: form.mapLng ?? null,
-    deliverable: deliveryStatus?.deliverable ?? (verified ? true : null),
-    message: deliveryStatus?.message ?? null,
+    deliverable: status?.deliverable ?? (verified ? true : null),
+    message: status?.message ?? null,
   };
 }
 
