@@ -1,20 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
-import type { Map, Marker } from "leaflet";
-import { Search } from "lucide-react";
-import { searchAreas } from "@/lib/api/location.api";
-import { STORE_MAP_TILE } from "@/lib/store/map-basemap";
-import { MAP_DEFAULT_CENTER, DISTRICT_MAP_CENTERS } from "@/types/location.types";
-import type { ApiAreaSearchResult } from "@/types/location.types";
-import "leaflet/dist/leaflet.css";
-import markerIcon from "leaflet/dist/images/marker-icon.png";
-import markerIconRetina from "leaflet/dist/images/marker-icon-2x.png";
-import markerShadow from "leaflet/dist/images/marker-shadow.png";
-
-/** Image imports are a URL string or a `{ src }` object depending on the bundler. */
-const assetUrl = (asset: string | { src: string }) =>
-  typeof asset === "string" ? asset : asset.src;
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import type { Map as MapboxMap, Marker } from "mapbox-gl";
+import "mapbox-gl/dist/mapbox-gl.css";
+import { Colors } from "@/lib/theme";
+import { getMapboxToken, MAPBOX_STYLES, type MapStyleKey } from "@/lib/store/mapbox-config";
+import { circlePolygon } from "@/lib/store/mapbox-geo";
+import { DISTRICT_MAP_CENTERS, MAP_DEFAULT_CENTER } from "@/types/location.types";
 
 export interface StoreMapOrigin {
   lat: number;
@@ -26,304 +18,268 @@ export interface StoreMapOrigin {
 interface DeliveryMapPickerProps {
   lat: number | null;
   lng: number | null;
-  countryId?: string;
   districtId?: string;
-  districtName?: string;
   storeOrigin?: StoreMapOrigin;
   onPick: (lat: number, lng: number) => void;
+}
+
+type MapboxModule = typeof import("mapbox-gl").default;
+
+const MAP_UNAVAILABLE = "Map is unavailable right now. Use your location instead.";
+const RADIUS_SOURCE = "store-radius";
+const RADIUS_FILL = "store-radius-fill";
+const RADIUS_LINE = "store-radius-line";
+/** Brand colour without the alpha byte: map paint properties expect #rrggbb. */
+const BRAND = Colors.base_color.slice(0, 7);
+const PIN_ZOOM = 14;
+
+function startView(origin: StoreMapOrigin | null, districtId?: string) {
+  if (origin) return { lat: origin.lat, lng: origin.lng, zoom: 11 };
+  if (districtId && DISTRICT_MAP_CENTERS[districtId]) return DISTRICT_MAP_CENTERS[districtId];
+  return { ...MAP_DEFAULT_CENTER, zoom: 11 };
 }
 
 export default function DeliveryMapPicker({
   lat,
   lng,
-  countryId,
   districtId,
-  districtName,
   storeOrigin,
   onPick,
 }: DeliveryMapPickerProps) {
   const containerRef = useRef<HTMLDivElement>(null);
-  const mapRef = useRef<Map | null>(null);
-  const markerRef = useRef<Marker | null>(null);
-  const onPickRef = useRef(onPick);
-  const searchWrapRef = useRef<HTMLDivElement>(null);
-  const mapReadyRef = useRef(false);
-  const leafletRef = useRef<typeof import("leaflet") | null>(null);
-  const pendingPosRef = useRef<{ lat: number; lng: number; zoom: number } | null>(null);
-  const skipSearchAfterSelectRef = useRef(false);
-  const [query, setQuery] = useState("");
-  const [results, setResults] = useState<ApiAreaSearchResult[]>([]);
-  const [searching, setSearching] = useState(false);
-  const [openResults, setOpenResults] = useState(false);
-
-  onPickRef.current = onPick;
-  const positionRef = useRef({ lat, lng });
-
-  // Parents build `storeOrigin` inline, so depend on its values: depending on the object
-  // would rebuild the map (dropping the pin and zoom) on every parent render.
+  const mapRef = useRef<MapboxMap | null>(null);
+  const libRef = useRef<MapboxModule | null>(null);
+  const pinRef = useRef<Marker | null>(null);
+  const storeMarkerRef = useRef<Marker | null>(null);
+  const justDraggedRef = useRef(false);
+  // Parents build `storeOrigin` inline, so track its values, not the object.
   const originLat = storeOrigin?.lat;
   const originLng = storeOrigin?.lng;
   const originRadiusKm = storeOrigin?.maxRadiusKm;
   const originLabel = storeOrigin?.label;
+  const origin: StoreMapOrigin | null =
+    originLat != null && originLng != null && originRadiusKm != null
+      ? { lat: originLat, lng: originLng, maxRadiusKm: originRadiusKm, label: originLabel }
+      : null;
 
-  const canSearch = !!(districtId || countryId);
+  // Map event handlers outlive renders, so they read the latest props through refs.
+  const onPickRef = useRef(onPick);
+  const originRef = useRef(origin);
+  const positionRef = useRef({ lat, lng });
+  const districtIdRef = useRef(districtId);
+  useLayoutEffect(() => {
+    onPickRef.current = onPick;
+    originRef.current = origin;
+    positionRef.current = { lat, lng };
+    districtIdRef.current = districtId;
+  });
 
-  const syncPosition = useCallback((pickedLat: number, pickedLng: number, zoom = 15) => {
-    const map = mapRef.current;
-    const L = leafletRef.current;
-    if (!map || !L || !mapReadyRef.current) {
-      pendingPosRef.current = { lat: pickedLat, lng: pickedLng, zoom };
+  const [styleKey, setStyleKey] = useState<MapStyleKey>("street");
+  const [failed, setFailed] = useState(() => getMapboxToken() === null);
+
+  /** Circle + store marker; re-run after every style load because setStyle drops custom layers. */
+  const syncStoreLayers = (map: MapboxMap) => {
+    const mapboxgl = libRef.current;
+    const current = originRef.current;
+
+    if (!current) {
+      if (map.getLayer(RADIUS_FILL)) map.removeLayer(RADIUS_FILL);
+      if (map.getLayer(RADIUS_LINE)) map.removeLayer(RADIUS_LINE);
+      if (map.getSource(RADIUS_SOURCE)) map.removeSource(RADIUS_SOURCE);
+      storeMarkerRef.current?.remove();
+      storeMarkerRef.current = null;
       return;
     }
 
-    pendingPosRef.current = null;
-    const pos: [number, number] = [pickedLat, pickedLng];
-
-    try {
-      if (markerRef.current) {
-        markerRef.current.setLatLng(pos);
-      } else {
-        // Leaflet guesses its icon path from the CSS, which the bundler breaks.
-        const icon = L.icon({
-          iconUrl: assetUrl(markerIcon),
-          iconRetinaUrl: assetUrl(markerIconRetina),
-          shadowUrl: assetUrl(markerShadow),
-          iconSize: [25, 41],
-          iconAnchor: [12, 41],
-        });
-        markerRef.current = L.marker(pos, { icon }).addTo(map);
-      }
-      // Move to the pick without zooming out from where the shopper already is.
-      map.setView(pos, Math.max(map.getZoom(), zoom), { animate: false });
-    } catch {
-      pendingPosRef.current = { lat: pickedLat, lng: pickedLng, zoom };
+    const data = circlePolygon(current, current.maxRadiusKm);
+    const source = map.getSource(RADIUS_SOURCE);
+    if (source && source.type === "geojson") {
+      source.setData(data);
+    } else {
+      map.addSource(RADIUS_SOURCE, { type: "geojson", data });
+      map.addLayer({
+        id: RADIUS_FILL,
+        type: "fill",
+        source: RADIUS_SOURCE,
+        paint: { "fill-color": BRAND, "fill-opacity": 0.07 },
+      });
+      map.addLayer({
+        id: RADIUS_LINE,
+        type: "line",
+        source: RADIUS_SOURCE,
+        paint: { "line-color": BRAND, "line-width": 2 },
+      });
     }
-  }, []);
 
-  const flushPendingPosition = useCallback(() => {
-    const pending = pendingPosRef.current;
-    if (pending) syncPosition(pending.lat, pending.lng, pending.zoom);
-  }, [syncPosition]);
+    if (!mapboxgl) return;
+    if (!storeMarkerRef.current) {
+      const dot = document.createElement("div");
+      dot.style.cssText = `width:14px;height:14px;border-radius:9999px;background:${BRAND};border:2px solid #fff;box-shadow:0 0 0 1px ${BRAND}`;
+      storeMarkerRef.current = new mapboxgl.Marker({ element: dot }).setLngLat([current.lng, current.lat]).addTo(map);
+    } else {
+      storeMarkerRef.current.setLngLat([current.lng, current.lat]);
+    }
+    storeMarkerRef.current.getElement().title = current.label ?? "Store";
+  };
 
+  /** Move (or create) the draggable pin. Never calls onPick: callers decide that. */
+  const placePin = (pinLat: number, pinLng: number) => {
+    const map = mapRef.current;
+    const mapboxgl = libRef.current;
+    if (!map || !mapboxgl) return;
+
+    if (!pinRef.current) {
+      const pin = new mapboxgl.Marker({ draggable: true, color: BRAND });
+      pin.on("dragend", () => {
+        // The browser dispatches the release's click before any timer runs.
+        justDraggedRef.current = true;
+        window.setTimeout(() => {
+          justDraggedRef.current = false;
+        }, 0);
+        const at = pin.getLngLat();
+        onPickRef.current(at.lat, at.lng);
+      });
+      pinRef.current = pin;
+    }
+    pinRef.current.setLngLat([pinLng, pinLat]).addTo(map);
+    map.easeTo({ center: [pinLng, pinLat], zoom: Math.max(map.getZoom(), PIN_ZOOM) });
+  };
+
+  // One map per mount: every Map construction is a billed Mapbox map load.
   useEffect(() => {
+    const token = getMapboxToken();
+    if (!token) return;
+
     let cancelled = false;
-    mapReadyRef.current = false;
-    pendingPosRef.current = null;
+    let loaded = false;
+    let resizeObserver: ResizeObserver | null = null;
 
-    void import("leaflet").then((leaflet) => {
-      if (cancelled || !containerRef.current) return;
+    void import("mapbox-gl")
+      .then(({ default: mapboxgl }) => {
+        const container = containerRef.current;
+        if (cancelled || !container) return;
+        libRef.current = mapboxgl;
 
-      leafletRef.current = leaflet;
-
-      if (mapRef.current) {
-        markerRef.current?.remove();
-        markerRef.current = null;
-        mapRef.current.remove();
-        mapRef.current = null;
-      }
-
-      const origin =
-        originLat != null && originLng != null && originRadiusKm != null
-          ? { lat: originLat, lng: originLng, maxRadiusKm: originRadiusKm, label: originLabel }
-          : null;
-      const center =
-        origin != null
-          ? { lat: origin.lat, lng: origin.lng, zoom: 11 }
-          : districtId && DISTRICT_MAP_CENTERS[districtId]
-            ? DISTRICT_MAP_CENTERS[districtId]
-            : { ...MAP_DEFAULT_CENTER, zoom: 11 };
-      const map = leaflet.map(containerRef.current, {
-        preferCanvas: true,
-        zoomControl: false,
-      }).setView([center.lat, center.lng], center.zoom);
-
-      leaflet.control.zoom({ position: "bottomright" }).addTo(map);
-
-      leaflet
-        .tileLayer(STORE_MAP_TILE.url, {
-          attribution: STORE_MAP_TILE.attribution,
-          maxZoom: STORE_MAP_TILE.maxZoom,
-        })
-        .addTo(map);
-
-      if (origin) {
-        leaflet
-          .circle([origin.lat, origin.lng], {
-            radius: origin.maxRadiusKm * 1000,
-            color: "#0a255dff",
-            fillColor: "#0a255dff",
-            fillOpacity: 0.07,
-            weight: 2,
-          })
-          .addTo(map);
-        leaflet
-          .circleMarker([origin.lat, origin.lng], {
-            radius: 7,
-            color: "#ffffff",
-            weight: 2,
-            fillColor: "#0a255dff",
-            fillOpacity: 1,
-          })
-          .addTo(map)
-          .bindTooltip(origin.label ?? "Store", { direction: "top" });
-      }
-
-      map.on("click", (e) => {
-        const { lat: pickedLat, lng: pickedLng } = e.latlng;
-        syncPosition(pickedLat, pickedLng, 15);
-        onPickRef.current(pickedLat, pickedLng);
-      });
-
-      mapRef.current = map;
-
-      map.whenReady(() => {
-        if (cancelled || mapRef.current !== map) return;
-        requestAnimationFrame(() => {
-          if (cancelled || mapRef.current !== map) return;
-          map.invalidateSize();
-          mapReadyRef.current = true;
-          // A rebuilt map has no marker yet: put the current pick back.
-          const current = positionRef.current;
-          if (!pendingPosRef.current && current.lat != null && current.lng != null) {
-            syncPosition(current.lat, current.lng, 14);
-          }
-          flushPendingPosition();
+        const view = startView(originRef.current, districtIdRef.current);
+        const map = new mapboxgl.Map({
+          container,
+          accessToken: token,
+          style: MAPBOX_STYLES.street,
+          center: [view.lng, view.lat],
+          zoom: view.zoom,
+          language: "en",
+          cooperativeGestures: false,
         });
+        mapRef.current = map;
+        map.addControl(new mapboxgl.NavigationControl({ showCompass: false }), "bottom-right");
+
+        // Before the first load an error means a bad token or blocked network: show the fallback.
+        map.on("error", () => {
+          if (loaded || mapRef.current !== map) return;
+          map.remove();
+          mapRef.current = null;
+          setFailed(true);
+        });
+        map.on("load", () => {
+          loaded = true;
+        });
+        map.on("style.load", () => syncStoreLayers(map));
+        map.on("click", (e) => {
+          // Releasing a dragged pin also fires a map click; dragend already reported it.
+          if (justDraggedRef.current) return;
+          placePin(e.lngLat.lat, e.lngLat.lng);
+          onPickRef.current(e.lngLat.lat, e.lngLat.lng);
+        });
+
+        const current = positionRef.current;
+        if (current.lat != null && current.lng != null) placePin(current.lat, current.lng);
+
+        // A map created inside a hidden or animating container starts at zero size.
+        resizeObserver = new ResizeObserver(() => map.resize());
+        resizeObserver.observe(container);
+      })
+      .catch(() => {
+        if (!cancelled) setFailed(true);
       });
-    });
 
     return () => {
       cancelled = true;
-      mapReadyRef.current = false;
-      pendingPosRef.current = null;
-      leafletRef.current = null;
-      markerRef.current?.remove();
-      markerRef.current = null;
+      resizeObserver?.disconnect();
+      pinRef.current?.remove();
+      pinRef.current = null;
+      storeMarkerRef.current?.remove();
+      storeMarkerRef.current = null;
       mapRef.current?.remove();
       mapRef.current = null;
+      libRef.current = null;
     };
-  }, [
-    districtId,
-    originLat,
-    originLng,
-    originRadiusKm,
-    originLabel,
-    flushPendingPosition,
-    syncPosition,
-  ]);
-
-  useEffect(() => {
-    positionRef.current = { lat, lng };
-    if (lat == null || lng == null) return;
-    syncPosition(lat, lng, 14);
-  }, [lat, lng, syncPosition]);
-
-  useEffect(() => {
-    if (skipSearchAfterSelectRef.current) {
-      skipSearchAfterSelectRef.current = false;
-      return;
-    }
-
-    const term = query.trim();
-    if (!canSearch || term.length < 1) {
-      setResults([]);
-      setSearching(false);
-      return;
-    }
-
-    setSearching(true);
-    const timer = window.setTimeout(() => {
-      void searchAreas({
-        ...(countryId ? { countryId } : districtId ? { districtId } : {}),
-        q: term,
-      })
-        .then((areas) => {
-          setResults(areas);
-          if (areas.length > 0) setOpenResults(true);
-        })
-        .catch(() => setResults([]))
-        .finally(() => setSearching(false));
-    }, 300);
-
-    return () => window.clearTimeout(timer);
-  }, [canSearch, countryId, districtId, query]);
-
-  useEffect(() => {
-    const handleClickOutside = (e: MouseEvent) => {
-      if (searchWrapRef.current && !searchWrapRef.current.contains(e.target as Node)) {
-        setOpenResults(false);
-      }
-    };
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  const handleSelectResult = (area: ApiAreaSearchResult) => {
-    skipSearchAfterSelectRef.current = true;
-    setResults([]);
-    setSearching(false);
-    setOpenResults(false);
-    setQuery(area.districtName ? `${area.name}, ${area.districtName}` : area.name);
-    syncPosition(area.lat, area.lng, 15);
-    onPick(area.lat, area.lng);
+  // Follow the parent's pick (search result, "Use my location", saved address).
+  useEffect(() => {
+    if (lat != null && lng != null) {
+      placePin(lat, lng);
+    } else {
+      pinRef.current?.remove();
+      pinRef.current = null;
+    }
+  }, [lat, lng]);
+
+  // Store origin arrives after delivery settings load, or changes: update in place.
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+    if (map.isStyleLoaded()) syncStoreLayers(map);
+    if (originRef.current && positionRef.current.lat == null) {
+      map.jumpTo({ center: [originRef.current.lng, originRef.current.lat], zoom: 11 });
+    }
+  }, [originLat, originLng, originRadiusKm, originLabel]);
+
+  // A district change recentres an empty map; it never rebuilds it.
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || originRef.current || positionRef.current.lat != null) return;
+    const view = startView(null, districtId);
+    map.jumpTo({ center: [view.lng, view.lat], zoom: view.zoom });
+  }, [districtId]);
+
+  const switchStyle = (key: MapStyleKey) => {
+    if (key === styleKey) return;
+    setStyleKey(key);
+    mapRef.current?.setStyle(MAPBOX_STYLES[key]);
   };
 
-  // Not a <form>: the picker sits inside the address form, and forms cannot nest.
-  const handleSearchKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key !== "Enter") return;
-    e.preventDefault();
-    // Only accept an explicit single strong match — never auto-pick a vague first hit
-    if (results.length === 1) handleSelectResult(results[0]);
-  };
+  if (failed) {
+    return (
+      <div className="flex h-64 w-full items-center justify-center rounded-xl border border-border bg-white px-4 text-center text-sm text-muted sm:h-72">
+        {MAP_UNAVAILABLE}
+      </div>
+    );
+  }
 
   return (
-    <div className="flex flex-col gap-2">
-      {canSearch ? (
-        <div ref={searchWrapRef} className="relative">
-          <div className="relative">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
-            <input
-              type="search"
-              value={query}
-              onChange={(e) => {
-                setQuery(e.target.value);
-                setOpenResults(true);
-              }}
-              onFocus={() => results.length > 0 && setOpenResults(true)}
-              onKeyDown={handleSearchKeyDown}
-              placeholder={
-                districtName
-                  ? `Search area in ${districtName}...`
-                  : "Search deliverable area..."
-              }
-              className="w-full rounded-xl border border-border bg-white py-2.5 pl-9 pr-3 text-sm text-primary outline-none focus:border-accent"
-            />
-          </div>
-          {openResults && query.trim().length >= 2 && (searching || results.length > 0) ? (
-            <div className="absolute z-[1100] mt-1 max-h-44 w-full overflow-y-auto rounded-xl border border-border bg-white shadow-lg">
-              {searching ? (
-                <p className="px-3 py-2.5 text-sm text-muted">Searching...</p>
-              ) : (
-                results.map((area) => (
-                  <button
-                    key={area._id}
-                    type="button"
-                    onClick={() => handleSelectResult(area)}
-                    className="flex w-full px-3 py-2.5 text-left text-sm text-primary hover:bg-gray-50"
-                  >
-                    {area.districtName ? `${area.name}, ${area.districtName}` : area.name}
-                  </button>
-                ))
-              )}
-            </div>
-          ) : null}
-        </div>
-      ) : null}
-
+    <div className="relative h-64 w-full overflow-hidden rounded-xl border border-border sm:h-72">
+      <div ref={containerRef} className="h-full w-full" />
       <div
-        ref={containerRef}
-        className="h-64 w-full overflow-hidden rounded-xl border border-border sm:h-72"
-      />
+        role="group"
+        aria-label="Map view"
+        className="absolute left-2 top-2 z-10 flex overflow-hidden rounded-lg border border-border bg-white text-xs font-semibold shadow-sm"
+      >
+        {(["street", "satellite"] as const).map((key) => (
+          <button
+            key={key}
+            type="button"
+            onClick={() => switchStyle(key)}
+            aria-pressed={styleKey === key}
+            className={`min-h-11 px-3 md:min-h-8 ${
+              styleKey === key ? "text-white" : "text-gray-700 hover:bg-gray-50"
+            }`}
+            style={styleKey === key ? { background: BRAND } : undefined}
+          >
+            {key === "street" ? "Street" : "Satellite"}
+          </button>
+        ))}
+      </div>
     </div>
   );
 }

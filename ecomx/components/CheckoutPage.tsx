@@ -1029,7 +1029,6 @@ export default function CheckoutPage({
         onUseMyLocation={() => void handleUseMyLocation()}
         mapLat={form.mapLat}
         mapLng={form.mapLng}
-        countryId={form.countryId}
         deliverySettings={deliverySettings}
         onMapPick={handleMapPick}
         showSaveDefault={showSaveAsDefaultCheckbox}
@@ -1300,7 +1299,6 @@ export default function CheckoutPage({
                     <DeliveryMapPicker
                       lat={form.mapLat}
                       lng={form.mapLng}
-                      countryId={form.countryId}
                       storeOrigin={
                         deliverySettings
                           ? {

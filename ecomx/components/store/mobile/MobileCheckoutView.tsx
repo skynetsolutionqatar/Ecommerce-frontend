@@ -60,7 +60,6 @@ export default function MobileCheckoutView({
   onUseMyLocation,
   mapLat,
   mapLng,
-  countryId,
   deliverySettings,
   onMapPick,
   showSaveDefault,
@@ -104,7 +103,6 @@ export default function MobileCheckoutView({
   onUseMyLocation: () => void;
   mapLat: number | null;
   mapLng: number | null;
-  countryId: string;
   deliverySettings?: PublicDeliverySettings | null;
   onMapPick: (lat: number, lng: number) => void;
   showSaveDefault: boolean;
@@ -236,7 +234,6 @@ export default function MobileCheckoutView({
               <DeliveryMapPicker
                 lat={mapLat}
                 lng={mapLng}
-                countryId={countryId}
                 storeOrigin={
                   deliverySettings
                     ? {

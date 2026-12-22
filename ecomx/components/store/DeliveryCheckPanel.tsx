@@ -258,7 +258,6 @@ export default function DeliveryCheckPanel({
           <DeliveryMapPicker
             lat={mapLat}
             lng={mapLng}
-            countryId={DEFAULT_COUNTRY_ID}
             onPick={handleMapPick}
           />
         </div>

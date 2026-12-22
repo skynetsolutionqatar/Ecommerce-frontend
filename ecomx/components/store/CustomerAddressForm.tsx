@@ -392,7 +392,6 @@ export default function CustomerAddressForm({
           <DeliveryMapPicker
             lat={mapLat}
             lng={mapLng}
-            countryId={DEFAULT_COUNTRY_ID}
             storeOrigin={
               deliverySettings
                 ? {
