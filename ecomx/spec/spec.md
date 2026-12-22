@@ -86,7 +86,7 @@ Drawers and modals (no route): cart, wishlist, search, login prompt.
 ### 3.5 Checkout and orders
 
 1. **Cart review** — items, quantities, subtotal.
-2. **Delivery location** — pick a country, district, and area (`/locations/*`), or search for an address (`/locations/search`), or pin it on a map (Leaflet + OpenStreetMap tiles). Saved addresses can be picked (`CheckoutAddressPickerModal`). The last address is cached in `localStorage` and cleared on logout.
+2. **Delivery location** — the customer types the street and building by hand, then sets the delivery point by searching a building, landmark or area (Mapbox Search Box, Qatar only), by tapping or dragging the pin on the map (Mapbox, Street/Satellite), or with "Use my location". A search pick only moves the pin. The backend checks the pin with `/locations/validate`, which also returns the area and district. Only the pin's `lat`/`lng` is stored: Mapbox results are temporary geocoding and none of their text is copied into address fields. A selection without a pin is not valid: a saved address with no pin shows "Pin your exact delivery location to continue." until the customer pins it. Saved addresses can be picked (`CheckoutAddressPickerModal`). The last address is cached in `localStorage` and cleared on logout. The product-page "Check Delivery" panel uses the same search and map; Check with typed text but no pick shows "Choose a suggestion or pick a point on the map."
 3. **Delivery quote** — `/delivery-settings/quote` returns whether the location is deliverable, the distance, and the charge. Delivery promo text is driven by settings. If the charge is unknown, the UI does not show "FREE delivery".
 4. **Coupon** — validated against `/coupons/validate` and applied with `/coupons/apply`. Discount types: percentage, fixed amount, free shipping.
 5. **Place order** — `POST /orders`. The only payment method offered in the UI is **cash on delivery** (`cash_on_delivery`). The type file also lists `stripe`, `razorpay`, `myfatoorah`, but they are not wired up.
@@ -211,7 +211,7 @@ Notifications are pushed over Socket.IO (`new-order`, `new-review`, `low-stock`)
 | Backend REST API | All data and auth | `NEXT_PUBLIC_API_URL`; Bearer token + `x-tenant-id` |
 | Backend Socket.IO | Admin notifications, live order tracking | Same origin as the API |
 | Google Identity Services | Sign in with Google | `NEXT_PUBLIC_GOOGLE_CLIENT_ID` (public half only) |
-| OpenStreetMap tiles | Delivery location map | Via Leaflet |
+| Mapbox (GL JS, Search Box) | Delivery map and place search | Public `NEXT_PUBLIC_MAPBOX_TOKEN`; temporary geocoding only; billed per map load and per search session |
 | Google Fonts / local fonts | Typography | Urbanist self-hosted via `next/font` |
 | Resend | Transactional email | Used by the backend (noted in README) |
 | Unsplash / Cloudinary | Product and hero image hosts | Allowed in `next.config.ts` image patterns |

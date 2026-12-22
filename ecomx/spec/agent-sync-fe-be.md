@@ -55,6 +55,13 @@ Backend mirror of this doc: `Ecommerce-Backend/store/spec/agent-sync-fe-be.md` (
 
 ---
 
+## Delivery location (Mapbox) — FE + BE contract
+
+- The storefront finds the delivery point with Mapbox in the browser (map + Search Box, temporary geocoding) and sends only the pin to `GET /locations/validate?lat&lng`, which stays the single source of deliverability, distance, charge, area and district.
+- The storefront no longer calls `GET /locations/search` or `GET /locations/check-delivery`. The backend keeps serving them (unused by the storefront); remove only after confirming no other client uses them.
+- A delivery selection needs `lat`/`lng`; saved addresses without a pin must be re-pinned before checkout. Orders already require `deliveryAddress.lat`/`lng`.
+- The admin store-origin lookup (`GET /delivery-settings/geocode`) stays on Nominatim.
+
 ## Product image finder
 
 - Admin products list supports `imageStatus=missing|partial|complete`, derived from existing `thumbnail` and `images` (no stored status). Missing: no thumbnail and no images. Complete: thumbnail and at least one image. Partial: any other combination.

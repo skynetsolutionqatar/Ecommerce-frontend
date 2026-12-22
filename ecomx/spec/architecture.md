@@ -45,7 +45,7 @@ The frontend is a thin client over a separate backend. It holds no database. The
 | Realtime | socket.io-client **4** |
 | Forms | Formik **2** + Yup **1** |
 | Charts | Recharts **3** |
-| Maps | Leaflet **1** (OpenStreetMap tiles) |
+| Maps | Mapbox GL JS **3** (`mapbox-gl`) + Mapbox Search Box (`@mapbox/search-js-react`) |
 | PDF / QR | `@react-pdf/renderer` **4**, `qrcode` |
 | Animation | framer-motion **12** |
 | Toasts | react-hot-toast **2** (`lib/toast.ts`) |
@@ -237,7 +237,8 @@ Events are queued in memory (max 40), flushed every 4 s to `POST /guest-activity
 
 ### Checkout (`components/CheckoutPage.tsx` ~1.4k lines, `components/store/CheckoutPageClient.tsx`)
 
-- Location: `lib/api/location.api.ts` (`/locations/countries`, `/districts`, `/areas`, `/search`, `/validate`, `/check-delivery`, `/deliverable-areas`). Map picker: `DeliveryMapPicker` (Leaflet).
+- Location: `lib/api/location.api.ts` (`/locations/countries`, `/districts`, `/areas`, `/validate`, `/deliverable-areas`). The storefront no longer calls `/locations/search` or `/locations/check-delivery` (the backend still serves them).
+- Delivery map and search: `DeliveryMapPicker` (Mapbox GL: draggable pin, store radius circle, Street/Satellite toggle, one map per open, created only once visible) and `PlaceSearchInput` (Mapbox Search Box, Qatar only, English, biased to the store). Helpers: `lib/store/mapbox-config.ts` (token, styles, Qatar bbox), `lib/store/mapbox-geo.ts` (radius circle, search options, retrieve → pin), `lib/store/mapbox-search-theme.ts`. Both talk to Mapbox from the browser with the public token; delivery is decided only by `/locations/validate` for the pin.
 - Quote: `lib/api/delivery-settings.api.ts` → `GET /delivery-settings/quote?lat&lng&subtotal`. Public settings: `GET /delivery-settings/public`.
 - Coupons: `POST /coupons/validate`, `POST /coupons/apply`.
 - Order: `orderApi.place` → `POST /orders` with `paymentMethod: "cash_on_delivery"`. Success invalidates order queries.
@@ -304,7 +305,7 @@ Pagination: `{ total, page, limit, totalPages, hasNextPage, hasPrevPage }`.
 | `review.api.ts` | `/reviews`, `/reviews/my`, `/reviews/:id/moderate`, `/reviews/:id/admin` | |
 | `hero-slider.api.ts` | `/hero-sliders`, `/hero-sliders/:id` | |
 | `delivery-settings.api.ts` | `/delivery-settings`, `/delivery-settings/public`, `/delivery-settings/quote` | |
-| `location.api.ts` | `/locations/countries`, `/districts`, `/areas`, `/deliverable-areas`, `/search`, `/validate`, `/check-delivery` | |
+| `location.api.ts` | `/locations/countries`, `/districts`, `/areas`, `/deliverable-areas`, `/validate` | |
 | `inventory.api.ts` | `/inventory/:productId` and stock movement routes | |
 | `content-page.api.ts` | `/content-pages/:id`, `/content-pages/slug/:slug`, `/content-pages/manage/slug/:slug`, `/content-pages/add` | |
 | `company.api.ts` | `/company` | |
@@ -342,6 +343,7 @@ Realtime (Socket.IO, origin derived from `NEXT_PUBLIC_API_URL` with `/api/v1` re
 | `NEXT_PUBLIC_CLIENT_ID` | no | Brand profile; default `skynet` |
 | `NEXT_PUBLIC_GOOGLE_CLIENT_ID` | for Google login | Public OAuth client ID |
 | `NEXT_PUBLIC_CLOCK_TIMEZONE`, `NEXT_PUBLIC_CLOCK_TIMEZONE_LABEL` | no | Admin clock; defaults Asia/Qatar, Doha |
+| `NEXT_PUBLIC_MAPBOX_TOKEN` | for the delivery map | Public Mapbox `pk.` token, URL-restricted per environment (separate dev and prod tokens). Any value not starting with `pk.` is ignored. Without it the map and search show a fallback and "Use my location" still works. CSP allows `api.mapbox.com` and `events.mapbox.com` in `connect-src` |
 | `NEXT_PUBLIC_DEVELOPER_PORTAL` | no | `"true"` restricts admin to platform hub roles |
 | `NEXT_PUBLIC_APP_URL` | no | Fallback for `clientUrl` |
 | `APPLE_TEAM_ID`, `ANDROID_SHA256_CERT_FINGERPRINTS` | server-only, for `.well-known` routes | Universal / app links |

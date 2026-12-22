@@ -5,6 +5,14 @@ Track incremental mobile storefront (`store-shell--mobile-web`) changes.
 
 ---
 
+## 2026-12-22 — Mapbox delivery map and search (replaces Leaflet + area search)
+
+- **Change:** `LocationAreaSearchInput` (and its full-screen phone modal) is removed. Every delivery-location field uses `PlaceSearchInput` (Mapbox Search Box, inline suggestion list). The map is `DeliveryMapPicker` on Mapbox GL with a Street/Satellite toggle (44 px tap targets on phones).
+- **Checked (390 px):** suggestion list renders above `MobileDeliveryAreaSheet` and is not clipped; mobile checkout map has no horizontal scroll.
+- **Open risk:** the 2026-12-09 entry below moved search into a full-screen modal because the keypad hid an inline dropdown. The Mapbox list is inline again. Verify on a real Android and iPhone that suggestions stay visible with the keyboard open; if not, wrap `PlaceSearchInput` in the same full-screen modal on phones.
+
+---
+
 ## 2026-12-09 — Location search modal (phone)
 
 - **Problem:** Bottom-sheet + absolute dropdown hid under the keypad.

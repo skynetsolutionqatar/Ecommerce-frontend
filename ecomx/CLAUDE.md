@@ -38,6 +38,8 @@ Existing coverage (run `npm test`):
 - `tests/unit/rules.test.ts`: redirect sanitization, order status transitions, admin access, password rules.
 - `tests/unit/whatsapp-otp.test.ts`: Qatar-only WhatsApp phone parsing, paste sanitizing, display format.
 - `tests/unit/buy-now.test.ts`: the single-item "Buy now" line (build, stock cap, storage round-trip, order payload, checkout mode).
+- `tests/unit/mapbox-config.test.ts`, `tests/unit/mapbox-geo.test.ts`: Mapbox token check, styles, Qatar bbox, store radius circle, Search Box options, retrieve → pin.
+- `tests/unit/checkout-address-cache.test.ts`: a delivery selection counts only with a map pin.
 
 Playwright (browser end-to-end) is **not** installed yet. Adding it is a dependency decision, so ask first.
 
