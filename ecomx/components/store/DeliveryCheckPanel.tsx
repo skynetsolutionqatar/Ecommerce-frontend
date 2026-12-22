@@ -11,15 +11,11 @@ import {
   readDeliveryAreaPanelSnapshot,
 } from "@/lib/store/checkout-address-cache";
 import { notifyDeliveryAreaLabelChanged } from "@/lib/store/delivery-area-store";
-import {
-  useCheckDeliveryMutation,
-  useValidateLocationMutation,
-} from "@/hooks/useLocations";
+import { useValidateLocationMutation } from "@/hooks/useLocations";
 import { DEFAULT_COUNTRY_ID } from "@/types/location.types";
-import type { ApiAreaSearchResult, LocationValidationResult } from "@/types/location.types";
-import LocationAreaSearchInput, {
-  formatAreaSearchLabel,
-} from "@/components/store/LocationAreaSearchInput";
+import type { LocationValidationResult } from "@/types/location.types";
+import { formatAreaSearchLabel } from "@/components/store/LocationAreaSearchInput";
+import PlaceSearchInput, { type PickedPlace } from "@/components/store/PlaceSearchInput";
 
 const DeliveryMapPicker = dynamic(
   () => import("@/components/store/DeliveryMapPicker"),
@@ -51,7 +47,6 @@ export default function DeliveryCheckPanel({
   const [locating, setLocating] = useState(false);
 
   const validateLocationMut = useValidateLocationMutation();
-  const checkDeliveryMut = useCheckDeliveryMutation();
 
   const formatLocationLabel = (result: LocationValidationResult) => {
     if (!result.area || !result.district) return "";
@@ -80,27 +75,10 @@ export default function DeliveryCheckPanel({
     }
   };
 
-  const handleAreaSelect = (area: ApiAreaSearchResult) => {
-    setMapLat(area.lat);
-    setMapLng(area.lng);
-    setMessage(null);
-    setIsDeliverable(null);
-    setQuery(formatAreaSearchLabel(area));
-    void (async () => {
-      setResolvingMap(true);
-      try {
-        const result = await validateLocationMut.mutateAsync({
-          lat: area.lat,
-          lng: area.lng,
-          countryId: DEFAULT_COUNTRY_ID,
-        });
-        applyResult(result, { lat: area.lat, lng: area.lng });
-      } catch {
-        setMessage("Could not verify delivery. Tap Check to try again.");
-      } finally {
-        setResolvingMap(false);
-      }
-    })();
+  /** A search pick only moves the pin; the backend decides delivery for that point. */
+  const handlePlacePick = (place: PickedPlace) => {
+    setQuery(place.label);
+    handleMapPick(place.lat, place.lng);
   };
 
   const resolveMapLocation = async (lat: number, lng: number) => {
@@ -162,18 +140,8 @@ export default function DeliveryCheckPanel({
         return;
       }
 
-      const term = query.trim();
-      if (!term) {
-        setIsDeliverable(false);
-        setMessage("Enter your area or pick a location on the map.");
-        return;
-      }
-
-      const result = await checkDeliveryMut.mutateAsync({
-        countryId: DEFAULT_COUNTRY_ID,
-        q: term,
-      });
-      applyResult(result);
+      setIsDeliverable(false);
+      setMessage("Choose a suggestion or pick a point on the map.");
     } catch {
       setIsDeliverable(false);
       setMessage("Could not verify delivery. Please try again.");
@@ -189,7 +157,7 @@ export default function DeliveryCheckPanel({
       </div>
 
       <div className="flex gap-2">
-        <LocationAreaSearchInput
+        <PlaceSearchInput
           value={query}
           onChange={(value) => {
             setQuery(value);
@@ -208,14 +176,8 @@ export default function DeliveryCheckPanel({
             clearDeliverySelection();
             notifyDeliveryAreaLabelChanged();
           }}
-          onSelect={handleAreaSelect}
-          showSearchIcon
-          clearable
-          openDropdownOnlyAfterUserInput
-          presentation="auto"
-          modalTitle="Search delivery area"
-          wrapperClassName="flex-1"
-          className="rounded-lg border border-gray-200 bg-white py-2.5 text-[13px] outline-none focus:border-blue-400 md:py-2 md:text-[12px]"
+          onPick={handlePlacePick}
+          className="flex-1"
         />
         <button
           type="button"

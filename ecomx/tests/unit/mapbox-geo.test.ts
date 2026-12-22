@@ -38,7 +38,14 @@ describe("buildSearchBoxOptions", () => {
       language: "en",
       bbox: [50.7, 24.45, 51.7, 26.25],
       limit: 8,
+      types: "poi,address,street,neighborhood,locality,place,district,postcode",
     });
+  });
+
+  it("never suggests categories or brands (they have no single point to pin)", () => {
+    const types = buildSearchBoxOptions().types.split(",");
+    expect(types).not.toContain("category");
+    expect(types).not.toContain("brand");
   });
 
   it("biases toward the store as [lng, lat]", () => {

@@ -32,8 +32,12 @@ export interface QatarSearchOptions {
   language: "en";
   bbox: [number, number, number, number];
   limit: 8;
+  types: string;
   proximity?: [number, number];
 }
+
+/** Places with a single point. Excludes `category`/`brand` suggestions, which expand to many places. */
+const PINNABLE_TYPES = "poi,address,street,neighborhood,locality,place,district,postcode";
 
 /** Search Box options: Qatar only, English, biased toward the store when known. */
 export function buildSearchBoxOptions(origin?: LatLng): QatarSearchOptions {
@@ -42,6 +46,7 @@ export function buildSearchBoxOptions(origin?: LatLng): QatarSearchOptions {
     language: "en",
     bbox: QATAR_BBOX,
     limit: 8,
+    types: PINNABLE_TYPES,
   };
   if (origin) options.proximity = [origin.lng, origin.lat];
   return options;
