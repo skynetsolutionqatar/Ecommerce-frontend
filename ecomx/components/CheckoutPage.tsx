@@ -34,17 +34,15 @@ import {
   useCustomerAddresses,
 } from "@/hooks/useCustomerAddresses";
 import type { CustomerAddress } from "@/types/customer.types";
-import {
-  useCheckDeliveryMutation,
-  useCountries,
-  useValidateLocationMutation,
-} from "@/hooks/useLocations";
+import { useCountries, useValidateLocationMutation } from "@/hooks/useLocations";
 import { usePublicDeliverySettings } from "@/hooks/useDeliverySettings";
-import { DEFAULT_COUNTRY_ID, QATAR_ONLY_LOCATION_ERROR } from "@/types/location.types";
-import type { ApiAreaSearchResult } from "@/types/location.types";
-import LocationAreaSearchInput, {
-  formatAreaSearchLabel,
-} from "@/components/store/LocationAreaSearchInput";
+import {
+  DEFAULT_COUNTRY_ID,
+  PIN_LOCATION_REQUIRED,
+  QATAR_ONLY_LOCATION_ERROR,
+} from "@/types/location.types";
+import { formatAreaSearchLabel } from "@/components/store/LocationAreaSearchInput";
+import PlaceSearchInput, { type PickedPlace } from "@/components/store/PlaceSearchInput";
 import {
   formatPrice,
   isValidQatarPhone,
@@ -250,11 +248,8 @@ export default function CheckoutPage({
 
   const { data: countries = [] } = useCountries();
   const validateLocationMut = useValidateLocationMutation();
-  const checkDeliveryMut = useCheckDeliveryMutation();
   const validateLocationRef = useRef(validateLocationMut.mutateAsync);
   validateLocationRef.current = validateLocationMut.mutateAsync;
-  const checkDeliveryRef = useRef(checkDeliveryMut.mutateAsync);
-  checkDeliveryRef.current = checkDeliveryMut.mutateAsync;
   const lastValidatedKeyRef = useRef<string | null>(null);
   const debounceTimerRef = useRef<number | null>(null);
   const formRef = useRef(form);
@@ -359,18 +354,14 @@ export default function CheckoutPage({
   );
 
   const runDeliveryValidation = useCallback(
-    async (override?: { mapLat?: number | null; mapLng?: number | null; query?: string }) => {
+    async (override?: { mapLat?: number | null; mapLng?: number | null }) => {
       const currentForm = formRef.current;
-      const query = (override?.query ?? locationQueryRef.current).trim();
       const mapLat = override?.mapLat ?? currentForm.mapLat;
       const mapLng = override?.mapLng ?? currentForm.mapLng;
       const hasCoords = mapLat != null && mapLng != null;
       const orderSubtotal = subRef.current;
-      const key = hasCoords
-        ? `map:${mapLat.toFixed(5)},${mapLng.toFixed(5)}:${orderSubtotal.toFixed(2)}`
-        : `text:${query.toLowerCase()}:${orderSubtotal.toFixed(2)}`;
-
-      if (!hasCoords && !query) {
+      // Delivery is checked only for a pinned point; typed text never resolves on its own.
+      if (!hasCoords) {
         lastValidatedKeyRef.current = null;
         setDeliveryStatus(null);
         setForm((prev) => ({
@@ -383,29 +374,20 @@ export default function CheckoutPage({
         return;
       }
 
+      const key = `map:${mapLat.toFixed(5)},${mapLng.toFixed(5)}:${orderSubtotal.toFixed(2)}`;
       if (lastValidatedKeyRef.current === key) return;
       lastValidatedKeyRef.current = key;
 
       setLocationChecking(true);
       setDeliveryStatus(null);
       try {
-        if (hasCoords) {
-          const result = await validateLocationRef.current({
-            lat: mapLat,
-            lng: mapLng,
-            countryId: currentForm.countryId || DEFAULT_COUNTRY_ID,
-            subtotal: orderSubtotal,
-          });
-          applyDeliveryResult(result, { lat: mapLat, lng: mapLng });
-          return;
-        }
-
-        const result = await checkDeliveryRef.current({
+        const result = await validateLocationRef.current({
+          lat: mapLat,
+          lng: mapLng,
           countryId: currentForm.countryId || DEFAULT_COUNTRY_ID,
-          q: query,
           subtotal: orderSubtotal,
         });
-        applyDeliveryResult(result);
+        applyDeliveryResult(result, { lat: mapLat, lng: mapLng });
       } catch {
         setDeliveryStatus({
           deliverable: false,
@@ -467,25 +449,18 @@ export default function CheckoutPage({
 
       if (patch.mapLat != null && patch.mapLng != null) {
         void runDeliveryValidation({ mapLat: patch.mapLat, mapLng: patch.mapLng });
-      } else if (patch.locationQuery.trim()) {
-        void runDeliveryValidation({ query: patch.locationQuery });
-      } else if (patch.districtId && patch.areaId) {
-        const interimStatus: DeliveryStatus = {
-          deliverable: true,
-          message: `Delivery available in ${patch.locationQuery || "saved address"}`,
+      } else {
+        // Older saved addresses have an area but no pin: ask for one (D1).
+        const pinStatus: DeliveryStatus = {
+          deliverable: false,
+          message: PIN_LOCATION_REQUIRED,
           districtId: patch.districtId,
           areaId: patch.areaId,
           districtName: patch.districtName ?? "",
           areaName: patch.areaName ?? "",
         };
-        setDeliveryStatus(interimStatus);
-        saveCheckoutProgress({
-          form: nextForm,
-          step: stepRef.current,
-          locationQuery: patch.locationQuery,
-          deliveryStatus: interimStatus,
-          savedAddressId: addressId,
-        });
+        setDeliveryStatus(pinStatus);
+        setShowMap(true);
       }
     },
     [initialContact?.email, runDeliveryValidation]
@@ -667,9 +642,7 @@ export default function CheckoutPage({
 
   useEffect(() => {
     if (!addressLoaded) return;
-    const hasCoords = form.mapLat != null && form.mapLng != null;
-    const query = locationQuery.trim();
-    if (!hasCoords && !query) return;
+    if (form.mapLat == null || form.mapLng == null) return;
     lastValidatedKeyRef.current = null;
     void runDeliveryValidation();
     // eslint-disable-next-line react-hooks/exhaustive-deps -- re-quote when cart subtotal changes
@@ -706,38 +679,14 @@ export default function CheckoutPage({
     }
   };
 
-  const handleAreaSelect = (area: ApiAreaSearchResult) => {
-    const label = formatAreaSearchLabel(area);
-    setLocationQuery(label);
+  /** A search pick only moves the pin; the backend decides delivery for that point. */
+  const handlePlacePick = (place: PickedPlace) => {
+    setLocationQuery(place.label);
     setDeliveryStatus(null);
-    lastValidatedKeyRef.current = null;
     if (errors.areaId) {
       setErrors((prev) => ({ ...prev, areaId: undefined }));
     }
-    setForm((prev) => ({
-      ...prev,
-      mapLat: area.lat,
-      mapLng: area.lng,
-      locationMode: "map",
-      districtId: "",
-      areaId: "",
-      districtName: "",
-      areaName: "",
-    }));
-    void runDeliveryValidation({
-      mapLat: area.lat,
-      mapLng: area.lng,
-      query: label,
-    });
-  };
-
-  const handleLocationBlur = () => {
-    if (debounceTimerRef.current != null) {
-      window.clearTimeout(debounceTimerRef.current);
-      debounceTimerRef.current = null;
-    }
-    lastValidatedKeyRef.current = null;
-    void runDeliveryValidation();
+    handleMapPick(place.lat, place.lng);
   };
 
   const handleMapPick = (lat: number, lng: number) => {
@@ -790,8 +739,8 @@ export default function CheckoutPage({
   const validateStep2 = () => {
     const next: Partial<Record<keyof CheckoutFormData, string>> = {};
     if (!form.line1.trim()) next.line1 = "Street address is required";
-    if (!locationQuery.trim() && form.mapLat == null) {
-      next.areaId = "Enter your delivery location or pick on the map";
+    if (form.mapLat == null || form.mapLng == null) {
+      next.areaId = PIN_LOCATION_REQUIRED;
     } else if (!deliveryReady) {
       next.areaId =
         deliveryStatus?.message ??
@@ -1018,8 +967,7 @@ export default function CheckoutPage({
         onPhone={(value) => setField("phone", value)}
         onLine1={(value) => setField("line1", value)}
         onLocationChange={handleLocationQueryChange}
-        onLocationSelect={handleAreaSelect}
-        onLocationBlur={handleLocationBlur}
+        onLocationSelect={handlePlacePick}
         locationChecking={locationChecking}
         deliveryMessage={deliveryStatus?.message}
         deliveryOk={deliveryStatus?.deliverable === true}
@@ -1246,18 +1194,17 @@ export default function CheckoutPage({
                   <label className={labelClass} htmlFor="locationQuery">
                     Delivery Location <span className="text-red-500">*</span>
                   </label>
-                  <LocationAreaSearchInput
+                  <PlaceSearchInput
                     id="locationQuery"
                     value={locationQuery}
                     onChange={handleLocationQueryChange}
-                    onSelect={handleAreaSelect}
-                    onBlur={handleLocationBlur}
+                    onPick={handlePlacePick}
                     onClear={() => handleLocationQueryChange("")}
-                    showSearchIcon
-                    clearable
-                    presentation="auto"
-                    modalTitle="Delivery location"
-                    className={inputClass("areaId")}
+                    origin={
+                      deliverySettings
+                        ? { lat: deliverySettings.originLat, lng: deliverySettings.originLng }
+                        : undefined
+                    }
                   />
                   {locationChecking ? (
                     <p className="mt-1 text-sm md:text-xs text-muted">

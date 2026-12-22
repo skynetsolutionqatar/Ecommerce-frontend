@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { formatCustomerAddressLines } from "@/lib/store/customer-address-checkout";
+import {
+  customerAddressToCheckoutPatch,
+  formatCustomerAddressLines,
+} from "@/lib/store/customer-address-checkout";
 import type { CustomerAddress } from "@/types/customer.types";
 
 const base: CustomerAddress = {
@@ -21,5 +24,14 @@ describe("BUG-address-repeats-district", () => {
   it("keeps a real state on an address without delivery metadata", () => {
     const address = { ...base, state: "Ad Dawhah", zipCode: "12345" };
     expect(formatCustomerAddressLines(address)).toBe("Building 1, West Bay, Doha, Ad Dawhah, Qatar");
+  });
+});
+
+describe("saved address without a map pin (D1)", () => {
+  it("restores with no coordinates, so checkout must ask for a pin", () => {
+    const patch = customerAddressToCheckoutPatch({ ...base, state: "doha", zipCode: "west-bay" }, "");
+    expect(patch.mapLat).toBeNull();
+    expect(patch.mapLng).toBeNull();
+    expect(patch.locationMode).toBe("list");
   });
 });

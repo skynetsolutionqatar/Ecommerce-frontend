@@ -3,11 +3,10 @@
 import dynamic from "next/dynamic";
 import { ChevronLeft, Lock } from "lucide-react";
 import StoreImage from "@/components/StoreImage";
-import LocationAreaSearchInput from "@/components/store/LocationAreaSearchInput";
+import PlaceSearchInput, { type PickedPlace } from "@/components/store/PlaceSearchInput";
 import { productImageSurfaceClass } from "@/lib/store/product-image-utils";
 import { formatPrice, sanitizeQatarPhoneInput } from "@/lib/utils";
 import type { CartItem } from "@/lib/types";
-import type { ApiAreaSearchResult } from "@/types/location.types";
 import type { PublicDeliverySettings } from "@/types/delivery-settings.types";
 import CheckoutPaymentMethodPicker from "@/components/store/CheckoutPaymentMethodPicker";
 import {
@@ -50,7 +49,6 @@ export default function MobileCheckoutView({
   onLine1,
   onLocationChange,
   onLocationSelect,
-  onLocationBlur,
   locationChecking,
   deliveryMessage,
   deliveryOk,
@@ -92,8 +90,7 @@ export default function MobileCheckoutView({
   onPhone: (value: string) => void;
   onLine1: (value: string) => void;
   onLocationChange: (value: string) => void;
-  onLocationSelect: (area: ApiAreaSearchResult) => void;
-  onLocationBlur: () => void;
+  onLocationSelect: (place: PickedPlace) => void;
   locationChecking: boolean;
   deliveryMessage?: string;
   deliveryOk: boolean;
@@ -202,18 +199,18 @@ export default function MobileCheckoutView({
           </label>
           <label className="block text-sm font-bold text-gray-800">
             Delivery location
-            <LocationAreaSearchInput
+            <PlaceSearchInput
               id="m-location"
               value={locationQuery}
               onChange={onLocationChange}
-              onSelect={onLocationSelect}
-              onBlur={onLocationBlur}
+              onPick={onLocationSelect}
               onClear={() => onLocationChange("")}
-              showSearchIcon
-              clearable
-              presentation="auto"
-              modalTitle="Delivery location"
-              className={`${fieldClass} mt-1.5`}
+              origin={
+                deliverySettings
+                  ? { lat: deliverySettings.originLat, lng: deliverySettings.originLng }
+                  : undefined
+              }
+              className="mt-1.5"
             />
             {locationChecking ? (
               <span className="mt-1 block text-xs text-gray-500">Checking delivery availability...</span>

@@ -185,13 +185,11 @@ export function clearDeliverySelection(): void {
   });
 }
 
+/** A delivery selection counts only with a map pin: orders store the pin, never an area guess. */
 export function hasVerifiedDeliverySelection(
   cached: Pick<CheckoutFormData, "districtId" | "areaId" | "mapLat" | "mapLng">
 ): boolean {
-  return (
-    (cached.mapLat != null && cached.mapLng != null) ||
-    (!!cached.districtId && !!cached.areaId)
-  );
+  return cached.mapLat != null && cached.mapLng != null;
 }
 
 /** Saved delivery area from product/cart sheet or checkout — do not re-prompt when true. */

@@ -150,61 +150,72 @@ export default function DeliveryMapPicker({
     const token = getMapboxToken();
     if (!token) return;
 
+    const container = containerRef.current;
+    if (!container) return;
+
     let cancelled = false;
     let loaded = false;
-    let resizeObserver: ResizeObserver | null = null;
+    let created = false;
 
-    void import("mapbox-gl")
-      .then(({ default: mapboxgl }) => {
-        const container = containerRef.current;
-        if (cancelled || !container) return;
-        libRef.current = mapboxgl;
+    const createMap = () => {
+      created = true;
+      void import("mapbox-gl")
+        .then(({ default: mapboxgl }) => {
+          if (cancelled) return;
+          libRef.current = mapboxgl;
 
-        const view = startView(originRef.current, districtIdRef.current);
-        const map = new mapboxgl.Map({
-          container,
-          accessToken: token,
-          style: MAPBOX_STYLES.street,
-          center: [view.lng, view.lat],
-          zoom: view.zoom,
-          language: "en",
-          cooperativeGestures: false,
+          const view = startView(originRef.current, districtIdRef.current);
+          const map = new mapboxgl.Map({
+            container,
+            accessToken: token,
+            style: MAPBOX_STYLES.street,
+            center: [view.lng, view.lat],
+            zoom: view.zoom,
+            language: "en",
+            cooperativeGestures: false,
+          });
+          mapRef.current = map;
+          map.addControl(new mapboxgl.NavigationControl({ showCompass: false }), "bottom-right");
+
+          // Before the first load an error means a bad token or blocked network: show the fallback.
+          map.on("error", () => {
+            if (loaded || mapRef.current !== map) return;
+            map.remove();
+            mapRef.current = null;
+            setFailed(true);
+          });
+          map.on("load", () => {
+            loaded = true;
+          });
+          map.on("style.load", () => syncStoreLayers(map));
+          map.on("click", (e) => {
+            // Releasing a dragged pin also fires a map click; dragend already reported it.
+            if (justDraggedRef.current) return;
+            placePin(e.lngLat.lat, e.lngLat.lng);
+            onPickRef.current(e.lngLat.lat, e.lngLat.lng);
+          });
+
+          const current = positionRef.current;
+          if (current.lat != null && current.lng != null) placePin(current.lat, current.lng);
+        })
+        .catch(() => {
+          if (!cancelled) setFailed(true);
         });
-        mapRef.current = map;
-        map.addControl(new mapboxgl.NavigationControl({ showCompass: false }), "bottom-right");
+    };
 
-        // Before the first load an error means a bad token or blocked network: show the fallback.
-        map.on("error", () => {
-          if (loaded || mapRef.current !== map) return;
-          map.remove();
-          mapRef.current = null;
-          setFailed(true);
-        });
-        map.on("load", () => {
-          loaded = true;
-        });
-        map.on("style.load", () => syncStoreLayers(map));
-        map.on("click", (e) => {
-          // Releasing a dragged pin also fires a map click; dragend already reported it.
-          if (justDraggedRef.current) return;
-          placePin(e.lngLat.lat, e.lngLat.lng);
-          onPickRef.current(e.lngLat.lat, e.lngLat.lng);
-        });
-
-        const current = positionRef.current;
-        if (current.lat != null && current.lng != null) placePin(current.lat, current.lng);
-
-        // A map created inside a hidden or animating container starts at zero size.
-        resizeObserver = new ResizeObserver(() => map.resize());
-        resizeObserver.observe(container);
-      })
-      .catch(() => {
-        if (!cancelled) setFailed(true);
-      });
+    // Create the map only once its container is visible: the checkout mounts both the
+    // desktop and the mobile layout, and a hidden map would still be a billed load.
+    // After creation the same observer keeps the canvas sized (sheets, toggles, rotation).
+    const resizeObserver = new ResizeObserver(() => {
+      if (container.clientWidth === 0 || container.clientHeight === 0) return;
+      if (!created) createMap();
+      else mapRef.current?.resize();
+    });
+    resizeObserver.observe(container);
 
     return () => {
       cancelled = true;
-      resizeObserver?.disconnect();
+      resizeObserver.disconnect();
       pinRef.current?.remove();
       pinRef.current = null;
       storeMarkerRef.current?.remove();

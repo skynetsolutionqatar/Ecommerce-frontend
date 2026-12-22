@@ -48,6 +48,9 @@ export const MAP_PICK_AREA_ID = "__map__";
 export const QATAR_ONLY_LOCATION_ERROR =
   "Please choose a location inside Qatar only.";
 
+/** Shown when an address has no map pin; orders need the pinned point. */
+export const PIN_LOCATION_REQUIRED = "Pin your exact delivery location to continue.";
+
 export const MAP_DEFAULT_CENTER = { lat: 25.2854, lng: 51.531 };
 
 export const DISTRICT_MAP_CENTERS: Record<string, { lat: number; lng: number; zoom: number }> = {
