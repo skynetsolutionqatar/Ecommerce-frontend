@@ -53,6 +53,11 @@ import {
 } from "@/lib/utils";
 import { trackGuestActivityIfAnonymous } from "@/lib/store/guest-activity-helpers";
 import { submitGuestPhone } from "@/lib/store/guest-activity-link";
+import AddressDetailFields from "@/components/store/AddressDetailFields";
+import {
+  validateAddressDetails,
+  type AddressDetailValues,
+} from "@/lib/store/address-form-config";
 import CheckoutPaymentMethodPicker from "@/components/store/CheckoutPaymentMethodPicker";
 import {
   DEFAULT_CHECKOUT_PAYMENT,
@@ -75,6 +80,8 @@ export interface CheckoutFormData {
   email: string;
   phone: string;
   line1: string;
+  landmark?: string;
+  alternatePhone?: string;
   countryId: string;
   districtId: string;
   areaId: string;
@@ -426,6 +433,8 @@ export default function CheckoutPage({
         email: patch.email || formRef.current.email,
         phone: patch.phone,
         line1: patch.line1,
+        landmark: patch.landmark,
+        alternatePhone: patch.alternatePhone,
         countryId: patch.countryId,
         districtId: patch.districtId,
         areaId: patch.areaId,
@@ -659,6 +668,11 @@ export default function CheckoutPage({
       errors[field] ? "border-red-400" : "border-border"
     }`;
   const labelClass = "mb-1.5 block text-sm font-bold text-gray-800";
+  const addressDetails: AddressDetailValues = {
+    line1: form.line1,
+    landmark: form.landmark ?? "",
+    alternatePhone: form.alternatePhone ?? "",
+  };
 
   const handleLocationQueryChange = (value: string) => {
     // Do not auto-resolve while typing — mid-query fuzzy match was overwriting
@@ -744,7 +758,7 @@ export default function CheckoutPage({
 
   const validateStep2 = () => {
     const next: Partial<Record<keyof CheckoutFormData, string>> = {};
-    if (!form.line1.trim()) next.line1 = "Street address is required";
+    Object.assign(next, validateAddressDetails(addressDetails));
     if (form.mapLat == null || form.mapLng == null) {
       next.areaId = PIN_LOCATION_REQUIRED;
     } else if (!deliveryReady) {
@@ -794,6 +808,8 @@ export default function CheckoutPage({
       fullName: current.fullName,
       phone: current.phone,
       line1: current.line1,
+      landmark: current.landmark,
+      alternatePhone: current.alternatePhone,
       districtName: resolvedDistrictName || current.districtName || "",
       areaName: resolvedAreaName || current.areaName || "",
       districtId: current.districtId,
@@ -874,6 +890,10 @@ export default function CheckoutPage({
           fullName: form.fullName.trim(),
           phone: normalizeRegisterPhone(form.phone),
           line1: form.line1.trim(),
+          landmark: form.landmark?.trim() || undefined,
+          alternatePhone: form.alternatePhone?.trim()
+            ? normalizeRegisterPhone(form.alternatePhone)
+            : undefined,
           line2: resolvedAreaName ?? "",
           city: resolvedDistrictName ?? "",
           state: resolvedDistrictName ?? "",
@@ -965,13 +985,13 @@ export default function CheckoutPage({
         fullName={form.fullName}
         email={form.email}
         phone={form.phone}
-        line1={form.line1}
+        addressDetails={addressDetails}
         locationQuery={locationQuery}
         errors={errors}
         onFullName={(value) => setField("fullName", value)}
         onEmail={(value) => setField("email", value)}
         onPhone={(value) => setField("phone", value)}
-        onLine1={(value) => setField("line1", value)}
+        onAddressDetail={(key, value) => setField(key, value)}
         onLocationChange={handleLocationQueryChange}
         onLocationSelect={handlePlacePick}
         locationChecking={locationChecking}
@@ -1180,22 +1200,17 @@ export default function CheckoutPage({
                     )}
                   </div>
                 ) : null}
-                <div>
-                  <label className={labelClass} htmlFor="line1">
-                    Street Address <span className="text-red-500">*</span>
-                  </label>
-                  <input
-                    id="line1"
-                    required
-                    value={form.line1}
-                    onChange={(e) => setField("line1", e.target.value)}
-                    placeholder="Street Address"
-                    className={inputClass("line1")}
-                  />
-                  {errors.line1 ? (
-                    <p className="mt-1 text-sm md:text-xs text-red-600">{errors.line1}</p>
-                  ) : null}
-                </div>
+                <AddressDetailFields
+                  values={addressDetails}
+                  errors={errors}
+                  onChange={(key, value) => setField(key, value)}
+                  inputClassName={(hasError) =>
+                    `w-full rounded-xl border bg-bg px-3.5 py-3 text-sm text-primary outline-none focus:border-accent ${
+                      hasError ? "border-red-400" : "border-border"
+                    }`
+                  }
+                  labelClassName={labelClass}
+                />
                 <div>
                   <label className={labelClass} htmlFor="locationQuery">
                     Delivery Location <span className="text-red-500">*</span>

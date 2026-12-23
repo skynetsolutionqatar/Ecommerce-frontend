@@ -9,6 +9,8 @@ import { productImageSurfaceClass } from "@/lib/store/product-image-utils";
 import { formatPrice, sanitizeQatarPhoneInput } from "@/lib/utils";
 import type { CartItem } from "@/lib/types";
 import type { PublicDeliverySettings } from "@/types/delivery-settings.types";
+import AddressDetailFields from "@/components/store/AddressDetailFields";
+import type { AddressDetailKey, AddressDetailValues } from "@/lib/store/address-form-config";
 import CheckoutPaymentMethodPicker from "@/components/store/CheckoutPaymentMethodPicker";
 import {
   checkoutPaymentLabel,
@@ -41,13 +43,13 @@ export default function MobileCheckoutView({
   fullName,
   email,
   phone,
-  line1,
+  addressDetails,
   locationQuery,
   errors,
   onFullName,
   onEmail,
   onPhone,
-  onLine1,
+  onAddressDetail,
   onLocationChange,
   onLocationSelect,
   locationChecking,
@@ -83,13 +85,15 @@ export default function MobileCheckoutView({
   fullName: string;
   email: string;
   phone: string;
-  line1: string;
+  addressDetails: AddressDetailValues;
   locationQuery: string;
-  errors: Partial<Record<"fullName" | "email" | "phone" | "line1" | "areaId", string>>;
+  errors: Partial<
+    Record<"fullName" | "email" | "phone" | "line1" | "landmark" | "alternatePhone" | "areaId", string>
+  >;
   onFullName: (value: string) => void;
   onEmail: (value: string) => void;
   onPhone: (value: string) => void;
-  onLine1: (value: string) => void;
+  onAddressDetail: (key: AddressDetailKey, value: string) => void;
   onLocationChange: (value: string) => void;
   onLocationSelect: (place: PickedPlace) => void;
   locationChecking: boolean;
@@ -193,11 +197,13 @@ export default function MobileCheckoutView({
             </span>
             {errors.phone ? <span className="mt-1 block text-xs font-medium text-red-600">{errors.phone}</span> : null}
           </label>
-          <label className="block text-sm font-bold text-gray-800">
-            Building, street, zone
-            <input id="m-line1" value={line1} onChange={(e) => onLine1(e.target.value)} className={`${fieldClass} mt-1.5`} />
-            {errors.line1 ? <span className="mt-1 block text-xs font-medium text-red-600">{errors.line1}</span> : null}
-          </label>
+          <AddressDetailFields
+            values={addressDetails}
+            errors={errors}
+            onChange={onAddressDetail}
+            inputClassName={(hasError) => `${fieldClass} ${hasError ? "border-red-400" : ""}`}
+            labelClassName="mb-1.5 block text-sm font-bold text-gray-800"
+          />
           <label className="block text-sm font-bold text-gray-800">
             Delivery location
             <PlaceSearchInput

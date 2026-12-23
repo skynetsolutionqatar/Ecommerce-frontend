@@ -12,6 +12,8 @@ export interface CustomerAddress {
   state?: string;
   country: string;
   zipCode?: string;
+  landmark?: string;
+  alternatePhone?: string;
   isDefault?: boolean;
 }
 

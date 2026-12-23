@@ -40,6 +40,14 @@ export function decodeAddressDeliveryMeta(address: CustomerAddress): SavedAddres
   };
 }
 
+/** "+97433..." (saved) -> "33..." (8-digit local input). */
+function checkoutPhoneFromSaved(phone: string): string {
+  const digits = phone.replace(/\D/g, "");
+  return digits.startsWith("974") && digits.length >= 11
+    ? sanitizeQatarPhoneInput(digits.slice(3))
+    : sanitizeQatarPhoneInput(digits);
+}
+
 export function customerAddressToCheckoutPatch(
   address: CustomerAddress,
   contactEmail: string
@@ -49,6 +57,8 @@ export function customerAddressToCheckoutPatch(
   | "email"
   | "phone"
   | "line1"
+  | "landmark"
+  | "alternatePhone"
   | "countryId"
   | "districtId"
   | "areaId"
@@ -66,17 +76,17 @@ export function customerAddressToCheckoutPatch(
       ? formatAreaSearchLabel({ name: areaName, districtName })
       : districtName || areaName;
 
-  const phoneDigits = address.phone.replace(/\D/g, "");
-  const localPhone =
-    phoneDigits.startsWith("974") && phoneDigits.length >= 11
-      ? sanitizeQatarPhoneInput(phoneDigits.slice(3))
-      : sanitizeQatarPhoneInput(phoneDigits);
+  const localPhone = checkoutPhoneFromSaved(address.phone);
 
   return {
     fullName: address.fullName,
     email: contactEmail,
     phone: localPhone,
     line1: address.line1,
+    landmark: address.landmark ?? "",
+    alternatePhone: address.alternatePhone
+      ? checkoutPhoneFromSaved(address.alternatePhone)
+      : "",
     countryId: DEFAULT_COUNTRY_ID,
     districtId: meta.districtId,
     areaId: meta.areaId,
@@ -94,6 +104,8 @@ export function buildCustomerAddressPayload(input: {
   fullName: string;
   phone: string;
   line1: string;
+  landmark?: string;
+  alternatePhone?: string;
   districtName: string;
   areaName: string;
   districtId: string;
@@ -115,6 +127,10 @@ export function buildCustomerAddressPayload(input: {
     fullName: input.fullName.trim(),
     phone: normalizeRegisterPhone(input.phone),
     line1: input.line1.trim(),
+    landmark: input.landmark?.trim() ?? "",
+    alternatePhone: input.alternatePhone?.trim()
+      ? normalizeRegisterPhone(input.alternatePhone)
+      : "",
     line2: input.areaName.trim(),
     city: input.districtName.trim(),
     state: meta.state,
@@ -136,6 +152,7 @@ function isDeliveryMetaToken(value: string | undefined): boolean {
 export function formatCustomerAddressLines(address: CustomerAddress): string {
   const parts = [
     address.line1?.trim(),
+    address.landmark?.trim() ? `Landmark: ${address.landmark.trim()}` : null,
     isDeliveryMetaToken(address.line2) ? null : address.line2?.trim(),
     isDeliveryMetaToken(address.city) ? null : address.city?.trim(),
     // With delivery metadata, `state` holds the district id, not something to show.

@@ -55,6 +55,11 @@ Backend mirror of this doc: `Ecommerce-Backend/store/spec/agent-sync-fe-be.md` (
 
 ---
 
+## Address detail fields (landmark, alternate phone) — 2026-12-23
+
+- Customer addresses (`POST/PUT /customers/addresses`) and the order `deliveryAddress` snapshot accept two optional fields: `landmark` (max 100) and `alternatePhone` (E.164, 7–20 chars; empty allowed). Both default to `""`, so existing documents and older clients are unaffected.
+- The storefront renders these with the main address box from one config, `ecomx/lib/store/address-form-config.ts`. `line1` stays the single "Address (Area and Street)" text. The mobile app does not send the new fields yet.
+
 ## Delivery location (Mapbox) — FE + BE contract
 
 - The storefront finds the delivery point with Mapbox in the browser (map + Search Box, temporary geocoding) and sends only the pin to `GET /locations/validate?lat&lng`, which stays the single source of deliverability, distance, charge, area and district.

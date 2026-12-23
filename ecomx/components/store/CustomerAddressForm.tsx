@@ -3,6 +3,11 @@
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { formatAreaSearchLabel } from "@/lib/store/location-label";
+import AddressDetailFields from "@/components/store/AddressDetailFields";
+import {
+  validateAddressDetails,
+  type AddressDetailKey,
+} from "@/lib/store/address-form-config";
 import PlaceSearchInput, { type PickedPlace } from "@/components/store/PlaceSearchInput";
 import { Colors, tw } from "@/lib/theme";
 import { showError } from "@/lib/toast";
@@ -77,6 +82,10 @@ export default function CustomerAddressForm({
     return sanitizeQatarPhoneInput(digits);
   });
   const [line1, setLine1] = useState(initial?.line1 ?? "");
+  const [landmark, setLandmark] = useState(initial?.landmark ?? "");
+  const [alternatePhone, setAlternatePhone] = useState(() =>
+    checkoutPhoneFromAddressPhone(initial?.alternatePhone ?? "")
+  );
   const [locationQuery, setLocationQuery] = useState(() => {
     if (!initial) return "";
     const district = initial.city?.trim() ?? "";
@@ -172,7 +181,7 @@ export default function CustomerAddressForm({
     if (!fullName.trim()) next.fullName = "Full name is required";
     if (!phone.trim()) next.phone = "Phone is required";
     else if (!isValidQatarPhone(phone)) next.phone = "Enter a valid 8-digit Qatar mobile";
-    if (!line1.trim() || line1.trim().length < 5) next.line1 = "Street address is required";
+    Object.assign(next, validateAddressDetails({ line1, landmark, alternatePhone }));
     if (mapLat == null || mapLng == null) {
       next.location = PIN_LOCATION_REQUIRED;
     } else if (deliverable !== true) {
@@ -192,6 +201,8 @@ export default function CustomerAddressForm({
         fullName,
         phone,
         line1,
+        landmark,
+        alternatePhone,
         districtName,
         areaName,
         districtId,
@@ -302,21 +313,6 @@ export default function CustomerAddressForm({
       </div>
 
       <div>
-        <label htmlFor={`${id}-line1`} className="mb-1 block text-sm font-semibold text-gray-800">Street / building</label>
-        <input
-          id={`${id}-line1`}
-          value={line1}
-          onChange={(e) => {
-            setLine1(e.target.value);
-            setErrors((prev) => ({ ...prev, line1: "" }));
-          }}
-          placeholder="House, building, street"
-          className={inputClass(!!errors.line1)}
-        />
-        {errors.line1 ? <p className="mt-1 text-xs text-red-600">{errors.line1}</p> : null}
-      </div>
-
-      <div>
         <label className="mb-1 block text-sm font-semibold text-gray-800">Delivery location</label>
         <PlaceSearchInput
           value={locationQuery}
@@ -395,6 +391,32 @@ export default function CustomerAddressForm({
           />
         </div>
       ) : null}
+
+      {areaName || districtName ? (
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label className="mb-1 block text-sm font-semibold text-gray-800">Locality</label>
+            <input readOnly value={areaName} className={`${inputClass(false)} bg-gray-50 text-gray-600`} />
+          </div>
+          <div>
+            <label className="mb-1 block text-sm font-semibold text-gray-800">City / District</label>
+            <input readOnly value={districtName} className={`${inputClass(false)} bg-gray-50 text-gray-600`} />
+          </div>
+        </div>
+      ) : null}
+
+      <AddressDetailFields
+        values={{ line1, landmark, alternatePhone }}
+        errors={errors}
+        onChange={(key: AddressDetailKey, value: string) => {
+          if (key === "line1") setLine1(value);
+          else if (key === "landmark") setLandmark(value);
+          else setAlternatePhone(value);
+          setErrors((prev) => ({ ...prev, [key]: "" }));
+        }}
+        inputClassName={inputClass}
+        labelClassName="mb-1 block text-sm font-semibold text-gray-800"
+      />
 
       {showDefaultToggle ? (
         <label className="flex cursor-pointer items-center gap-2 text-sm text-gray-700">

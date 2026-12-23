@@ -35,6 +35,8 @@ export interface OrderAddress {
   state?: string;
   country: string;
   zipCode?: string;
+  landmark?: string;
+  alternatePhone?: string;
   lat?: number;
   lng?: number;
 }
